@@ -186,8 +186,10 @@ window.openTourMatchModal = function(tourId, matchId, p1Name, p2Name, stage) {
 
   var picker = document.getElementById('tour-match-score-picker');
   if (picker) {
-      // Отборочные (Группы) И 1/4 финала играются быстро — до 2 побед!
-      if (stage === 'group' || stage === 'quarter') {
+      // 1/2 финала, матч за 3-е место и Финал играются до 3 побед (из 5 партий)!
+      var isBo5 = (stage === 'semi' || stage === 'final' || matchId === 'first' || matchId === 'third' || matchId === 'semi1' || matchId === 'semi2');
+      if (!isBo5) {
+          // Группы, 1/4, все отборочные и утешительные круги олимпийки — до 2 побед (из 3 партий)!
           picker.style.gridTemplateColumns = 'repeat(2, 1fr)';
           picker.innerHTML =
               '<button class="score-btn tour-score-btn" onclick="selectTourScore(2, 0)">2 : 0</button>' +
@@ -196,7 +198,7 @@ window.openTourMatchModal = function(tourId, matchId, p1Name, p2Name, stage) {
               '<button class="score-btn tour-score-btn" onclick="selectTourScore(0, 2)">0 : 2</button>';
           selectTourScore(2, 0);
       } else {
-          // 1/2 финала, матч за 3-е место и Финал — до 3 побед!
+          // 1/2 финала, матч за 3-е место и Финал — до 3 побед (из 5 партий)!
           picker.style.gridTemplateColumns = 'repeat(3, 1fr)';
           picker.innerHTML =
               '<button class="score-btn tour-score-btn" onclick="selectTourScore(3, 0)">3 : 0</button>' +
