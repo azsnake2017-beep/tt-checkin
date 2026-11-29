@@ -335,3 +335,258 @@ window.submitTourMatchScore = function() {
       }).catch(function(e){});
   });
 };
+
+
+// ==========================================
+// 5. ИСПРАВЛЕНИЕ АРХИВА ТУРНИРОВ, ТАБЛИЦ И ЭКСПОРТА PNG / PDF
+// ==========================================
+(function injectArchiveFixesCss() {
+  if (document.getElementById('tt-archive-fixes-css')) return;
+  var style = document.createElement('style');
+  style.id = 'tt-archive-fixes-css';
+  style.textContent = [
+    /* Кнопки PNG / PDF в шапке отчёта турнира — без наложений */
+    '[id^="archive-details-"] button[onclick*="downloadTournament"] {',
+    '  width: auto !important; height: auto !important; min-width: 66px !important;',
+    '  padding: 6px 10px !important; border-radius: 8px !important;',
+    '  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 5px !important;',
+    '  white-space: nowrap !important; line-height: 1.1 !important;',
+    '}',
+    /* Перенос длинных имён на подиуме, чтобы не обрезались */
+    '[id^="archive-details-"] > div:first-child > div:nth-child(5) > div > div:first-child {',
+    '  white-space: normal !important; overflow: visible !important; text-overflow: clip !important;',
+    '  word-break: break-word !important; line-height: 1.2 !important; min-height: 26px;',
+    '  display: flex; align-items: flex-end; justify-content: center;',
+    '}',
+    /* Таблицы протокола и групп — без наложений и обрезки */
+    '.tour-summary-table, .tour-group-table { width: 100%; table-layout: auto !important; border-collapse: collapse; }',
+    '.tour-summary-table td, .tour-group-table td, .tour-summary-table th, .tour-group-table th {',
+    '  white-space: normal !important; word-break: break-word !important; vertical-align: middle !important;',
+    '}',
+    /* Дерево турнира — аккуратные имена и заголовки */
+    '.bracket-round-col { min-width: 185px !important; }',
+    '.bracket-player-name { max-width: 150px !important; }',
+    '.bracket-match-node > div:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }'
+  ].join('\n');
+  document.head.appendChild(style);
+})();
+
+window.cleanArchiveDetails = function(tourId) {
+  var box = document.getElementById('archive-details-' + tourId);
+  if (!box) return;
+
+  // Помечаем панель с кнопками PNG/PDF, чтобы они не попадали на сам постер
+  var expBtns = box.querySelectorAll('button[onclick*="downloadTournament"]');
+  if (expBtns.length > 0 && expBtns[0].parentElement) {
+    expBtns[0].parentElement.setAttribute('data-html2canvas-ignore', 'true');
+    expBtns[0].parentElement.style.gap = '6px';
+  }
+
+  // Убираем повтор заголовка "ИТОГИ ТУРНИРА" в таблице протокола
+  var sumTitle = box.querySelector('.tour-summary-title span:first-child');
+  if (sumTitle && sumTitle.textContent.indexOf('Итоги турнира') !== -1) {
+    sumTitle.textContent = '📊 Протокол матчей';
+  }
+
+  // Если есть "Дерево турнира", удаляем дублирующий список "⚔️ Сетка Плей-Офф:"
+  if (box.querySelector('.bracket-tree')) {
+    var allDivs = box.querySelectorAll('div');
+    for (var i = 0; i < allDivs.length; i++) {
+      var el = allDivs[i];
+      if (el.children.length === 0 && el.textContent && el.textContent.indexOf('Сетка Плей-Офф') !== -1) {
+        var cur = el.nextElementSibling;
+        el.remove();
+        while (cur) {
+          var next = cur.nextElementSibling;
+          if (cur.textContent && cur.textContent.indexOf('Матчи группового этапа') !== -1) break;
+          cur.remove();
+          cur = next;
+        }
+        break;
+      }
+    }
+  }
+};
+
+// Перехватываем раскрытие истории в архиве, чтобы сразу чистить дубли
+(function hookToggleArchiveTour() {
+  var origToggle = window.toggleArchiveTour;
+  window.toggleArchiveTour = function(tourId) {
+    if (typeof window.cleanArchiveDetails === 'function') {
+      window.cleanArchiveDetails(tourId);
+    }
+    if (typeof origToggle === 'function') {
+      return origToggle.apply(this, arguments);
+    }
+    var el = document.getElementById('archive-details-' + tourId);
+    if (el) el.style.display = (el.style.display === 'none' || !el.style.display) ? 'block' : 'none';
+  };
+})();
+
+function renderArchiveCanvasForExport(tourId) {
+  if (typeof window.cleanArchiveDetails === 'function') window.cleanArchiveDetails(tourId);
+  var targetBlock = document.getElementById('archive-details-' + tourId);
+  return html2canvas(targetBlock, {
+    backgroundColor: '#0b1120',
+    scale: 2,
+    useCORS: true,
+    logging: false,
+    windowWidth: 780,
+    onclone: function(clonedDoc) {
+      var cloned = clonedDoc.getElementById('archive-details-' + tourId);
+      if (!cloned) return;
+      cloned.style.display = 'block';
+      cloned.style.width = '720px';
+      cloned.style.maxWidth = 'none';
+      cloned.style.background = '#0b1120';
+      cloned.style.border = '2px solid #f59e0b';
+      cloned.style.padding = '24px';
+      cloned.style.borderRadius = '16px';
+      cloned.style.boxSizing = 'border-box';
+
+      var scrolls = cloned.querySelectorAll('.bracket-scroll');
+      for (var i = 0; i < scrolls.length; i++) {
+        scrolls[i].style.overflow = 'visible';
+        scrolls[i].style.width = 'auto';
+      }
+      var trees = cloned.querySelectorAll('.bracket-tree');
+      for (var j = 0; j < trees.length; j++) {
+        trees[j].style.flexWrap = 'wrap';
+        trees[j].style.gap = '14px';
+        trees[j].style.justifyContent = 'center';
+      }
+      var texts = cloned.querySelectorAll('.bracket-player-name, .tour-summary-table td, .tour-group-table td, .bracket-match-node > div:first-child');
+      for (var k = 0; k < texts.length; k++) {
+        texts[k].style.whiteSpace = 'normal';
+        texts[k].style.overflow = 'visible';
+        texts[k].style.textOverflow = 'clip';
+        texts[k].style.maxWidth = 'none';
+      }
+    }
+  });
+}
+
+window.downloadTournamentPoster = function(tourId, tourTitle) {
+  if (typeof vibrate === 'function') vibrate('medium');
+  var targetBlock = document.getElementById('archive-details-' + tourId);
+  if (!targetBlock || targetBlock.style.display === 'none') {
+    if (typeof customAlert === 'function') customAlert("Сначала разверните историю турнира!");
+    return;
+  }
+  if (typeof window.setAppProgress === 'function') window.setAppProgress(15, 'Создаем картинку...');
+
+  renderArchiveCanvasForExport(tourId).then(function(canvas) {
+    if (typeof window.setAppProgress === 'function') window.setAppProgress(100, 'Готово!');
+    var link = document.createElement('a');
+    var safeTitle = (tourTitle || 'Турнир').replace(/[^a-zа-яё0-9]/gi, '_');
+    link.download = "Клуб_ЧМЗ_" + safeTitle + ".png";
+    link.href = canvas.toDataURL("image/png");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    if (window.TTAudio && typeof window.TTAudio.playSuccess === 'function') window.TTAudio.playSuccess();
+  }).catch(function(err) {
+    if (typeof customAlert === 'function') customAlert("Ошибка сохранения: " + err.message);
+  });
+};
+
+window.downloadTournamentPDF = function(tourId, tourTitle) {
+  if (typeof vibrate === 'function') vibrate('medium');
+  var targetBlock = document.getElementById('archive-details-' + tourId);
+  if (!targetBlock || targetBlock.style.display === 'none') {
+    if (typeof customAlert === 'function') customAlert("Сначала разверните историю турнира!");
+    return;
+  }
+  if (typeof window.setAppProgress === 'function') window.setAppProgress(15, 'Формируем PDF...');
+
+  renderArchiveCanvasForExport(tourId).then(function(canvas) {
+    if (typeof window.setAppProgress === 'function') window.setAppProgress(100, 'Готово!');
+    var imgData = canvas.toDataURL('image/png');
+    var jsPDF = window.jspdf.jsPDF;
+    var pdf = new jsPDF('p', 'mm', 'a4');
+    var margin = 8;
+    var pdfWidth = pdf.internal.pageSize.getWidth() - margin * 2;
+    var pdfHeight = pdf.internal.pageSize.getHeight() - margin * 2;
+    var imgHeight = (canvas.height * pdfWidth) / canvas.width;
+    var heightLeft = imgHeight;
+    var position = margin;
+
+    pdf.addImage(imgData, 'PNG', margin, position, pdfWidth, imgHeight);
+    heightLeft -= pdfHeight;
+    while (heightLeft > 0) {
+      position = margin + (heightLeft - imgHeight);
+      pdf.addPage();
+      pdf.addImage(imgData, 'PNG', margin, position, pdfWidth, imgHeight);
+      heightLeft -= pdfHeight;
+    }
+
+    var safeTitle = (tourTitle || 'Турнир').replace(/[^a-zа-яё0-9]/gi, '_');
+    pdf.save("Клуб_ЧМЗ_" + safeTitle + ".pdf");
+    if (window.TTAudio && typeof window.TTAudio.playSuccess === 'function') window.TTAudio.playSuccess();
+  }).catch(function(err) {
+    if (typeof customAlert === 'function') customAlert("Ошибка PDF: " + err.message);
+  });
+};
+
+
+// ==========================================
+// 6. ОЧЕРЕДЬ НА 8 СТОЛОВ В ТУРНИРАХ
+// ==========================================
+window.getTournamentQueueMap = function(allMatches, tablesCount) {
+  var maxTables = (!tablesCount || tablesCount < 8) ? 8 : tablesCount;
+  var map = {};
+  if (!allMatches || allMatches.length === 0) return map;
+
+  var indexed = allMatches.map(function(m, idx) {
+    return { match: m, orderNum: m.orderNum || (idx + 1) };
+  });
+  indexed.sort(function(a, b) { return a.orderNum - b.orderNum; });
+
+  var busyLivePlayers = {};
+  var busyNextPlayers = {};
+  var liveCount = 0;
+  var nextCount = 0;
+
+  for (var i = 0; i < indexed.length; i++) {
+    var m = indexed[i].match;
+    var num = indexed[i].orderNum;
+
+    if (m.score1 !== null && m.score1 !== undefined) {
+      map[m.id] = { num: num, state: 'done', tableNum: null };
+      continue;
+    }
+
+    var p1 = m.p1Uid || m.p1Name;
+    var p2 = m.p2Uid || m.p2Name;
+
+    if (liveCount < maxTables && !busyLivePlayers[p1] && !busyLivePlayers[p2]) {
+      liveCount++;
+      busyLivePlayers[p1] = true;
+      busyLivePlayers[p2] = true;
+      map[m.id] = { num: num, state: 'live', tableNum: liveCount };
+    } else if (nextCount < maxTables && !busyNextPlayers[p1] && !busyNextPlayers[p2]) {
+      nextCount++;
+      busyNextPlayers[p1] = true;
+      busyNextPlayers[p2] = true;
+      map[m.id] = { num: num, state: 'next', tableNum: null };
+    } else {
+      map[m.id] = { num: num, state: 'wait', tableNum: null };
+    }
+  }
+  return map;
+};
+
+// Заменяем плашку "2 СТОЛА" на "8 СТОЛОВ" в активных турнирах
+document.addEventListener('DOMContentLoaded', function() {
+  var activeEl = document.getElementById('tournaments-list-active');
+  if (activeEl && typeof MutationObserver === 'function') {
+    new MutationObserver(function() {
+      var spans = activeEl.querySelectorAll('span');
+      for (var i = 0; i < spans.length; i++) {
+        if (spans[i].textContent.trim() === '2 СТОЛА') {
+          spans[i].textContent = '8 СТОЛОВ';
+        }
+      }
+    }).observe(activeEl, { childList: true, subtree: true });
+  }
+});
