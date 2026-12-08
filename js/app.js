@@ -2599,7 +2599,7 @@ document.addEventListener('DOMContentLoaded', function() {
   
   if (txt) txt.innerText = 'Инициализация Firebase и профиля...';
 
-  // ОТОБРАЖЕНИЕ ПРЕЛОАДЕРА (Оставляем 8 секунд для чтения шуток)
+  // ОТОБРАЖЕНИЕ ПРЕЛОАДЕРА (сразу GTA VI слайд клуба + шутка + полоса загрузки)
   if (isFirstStart) {
     sessionStorage.setItem('tt_app_loaded', 'true');
     if (jokeEl) {
@@ -2609,20 +2609,20 @@ document.addEventListener('DOMContentLoaded', function() {
         linesHtml += '<div class="joke-line" style="animation-delay: ' + (i * 0.3) + 's;">' + rawLines[i] + '</div>';
       }
       jokeEl.innerHTML = linesHtml;
-      jokeEl.style.display = 'none';
-      jokeEl.style.opacity = '0';
+      jokeEl.style.display = 'flex';
+      jokeEl.style.opacity = '1';
     }
     if (bar) {
-      bar.style.transition = 'width 10s linear';
+      bar.style.transition = 'width 6s linear';
       setTimeout(function() { bar.style.width = '100%'; }, 50);
     }
 
     var bootStages = [
-      { ms: 1600, text: 'Загрузка радара площадок и погоды...' },
-      { ms: 3600, text: 'Синхронизация рейтинга Эло и турниров...' },
-      { ms: 5600, text: 'Загрузка новостей и заданий недели...' },
-      { ms: 7600, text: 'Подготовка 3D-арены и кэша...' },
-      { ms: 9400, text: 'Готово! Добро пожаловать в клуб!' }
+      { ms: 1200, text: 'Загрузка радара площадок и погоды...' },
+      { ms: 2500, text: 'Синхронизация рейтинга Эло и турниров...' },
+      { ms: 3900, text: 'Загрузка новостей и заданий недели...' },
+      { ms: 5000, text: 'Подготовка 3D-арены и кэша...' },
+      { ms: 5700, text: 'Готово! Добро пожаловать в клуб!' }
     ];
     bootStages.forEach(function(st) {
       setTimeout(function() {
@@ -2632,32 +2632,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Этапы идут строго по порядку, ранние вызовы setAppProgress не перебивают текст на "Готово!"
     window.setAppProgress = function() {};
-
-    // Первые 5 секунд — «Люди в курсе» (без шутки про теннис и без полосы загрузки), затем 5 секунд — наш слайд GTA VI + шутка
-    setTimeout(function() {
-      var lvkOverlay = document.getElementById('lvk-overlay');
-      var gtaTop = document.getElementById('gta-top');
-      var jEl = document.getElementById('preloader-joke');
-      var bottomBar = document.getElementById('gta-bottom-bar');
-      if (lvkOverlay) lvkOverlay.classList.add('hidden');
-      if (gtaTop) gtaTop.classList.remove('is-hidden');
-      // Показываем полосу загрузки и текст только когда уходим на GTA VI слайд
-      if (bottomBar) bottomBar.style.display = 'flex';
-      if (lvkOverlay) lvkOverlay.classList.add('hidden');
-      if (gtaTop) gtaTop.classList.remove('is-hidden');
-      if (jEl) {
-        jEl.style.display = 'flex';
-        requestAnimationFrame(function() { jEl.style.opacity = '1'; });
-      }
-      var gtaSlides = document.querySelectorAll('#gta-preloader-slides .gta-slide');
-      if (gtaSlides.length > 1) {
-        gtaSlides[0].style.transition = 'opacity 0.9s ease-in-out';
-        gtaSlides[0].classList.remove('active');
-        gtaSlides[1].classList.remove('playing');
-        void gtaSlides[1].offsetWidth;
-        gtaSlides[1].classList.add('active', 'playing');
-      }
-    }, 5000);
 
     setTimeout(function() {
       if (typeof vibrate === 'function') vibrate('medium');
@@ -2672,7 +2646,7 @@ document.addEventListener('DOMContentLoaded', function() {
           if (slidesBox) slidesBox.innerHTML = '';
         }, 600);
       }
-    }, 10000); // 5 сек ЛВК + 5 сек GTA VI слайд = 10 секунд
+    }, 6200);
   } else {
     if (jokeEl) jokeEl.style.display = 'none';
     if (bar) bar.style.width = '100%';
