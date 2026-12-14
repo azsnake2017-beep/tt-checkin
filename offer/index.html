@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Пивные турниры по настольному теннису в вашем баре — Клуб любителей настольного тенниса Челябинск</title>
+  <meta name="description" content="Готовый вечерний формат для баров и пабов Челябинска: привозим компактные мини-столы, приводим гостей и ведём турнир в своём приложении. Полная посадка в будние дни без нагрузки на персонал.">
+
+  <!-- Open Graph для красивого превью в Telegram и MAX -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://azsnake2017-beep.github.io/tt-checkin/offer/">
+  <meta property="og:title" content="Пивные турниры по настольному теннису в вашем баре">
+  <meta property="og:description" content="Полная посадка в будний вечер: привозим компактные мини-столы, приводим гостей и ведём живую сетку в клубном приложении. Начнём с 1 тестового вечера.">
+  <meta property="og:image" content="https://azsnake2017-beep.github.io/tt-checkin/offer/img/bar-table.jpg">
+
+  <link rel="icon" type="image/jpeg" href="img/club-logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0c0f14;
+      --bg-elevated: #141922;
+      --bg-card: #181f2b;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(245, 158, 11, 0.35);
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --amber: #f59e0b;
+      --amber-light: #fbbf24;
+      --red: #ef4444;
+      --green: #10b981;
+      --tg: #26a5e4;
+      --max: #6d28d9;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --max-w: 960px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(245, 158, 11, 0.14), transparent 70%),
+        radial-gradient(ellipse 60% 40% at 95% 20%, rgba(239, 68, 68, 0.08), transparent 65%);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Шапка */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(12, 15, 20, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(245, 158, 11, 0.55);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.2);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .brand-city {
+      font-size: 12px;
+      color: var(--amber-light);
+      font-weight: 500;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+      text-align: center;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--amber), #ea580c);
+      color: #0c0f14;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.28);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 10px 28px rgba(245, 158, 11, 0.42);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .btn-sm {
+      padding: 9px 14px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
+    .btn-tg {
+      background: var(--tg);
+      color: #ffffff;
+    }
+
+    .btn-tg:hover {
+      background: #1e94cf;
+    }
+
+    .btn-max {
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      color: #ffffff;
+    }
+
+    .btn-max:hover {
+      filter: brightness(1.08);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 44px 0 28px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: var(--amber-light);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 46px);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      margin-bottom: 16px;
+      max-width: 820px;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--amber-light), #fb923c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: clamp(16px, 2.2vw, 19px);
+      color: var(--text-muted);
+      max-width: 700px;
+      margin-bottom: 26px;
+    }
+
+    .hero-sub strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    /* 3 цифры-якоря */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+    }
+
+    .stat-value {
+      font-size: clamp(20px, 3vw, 26px);
+      font-weight: 800;
+      color: var(--amber-light);
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Секции */
+    section {
+      padding: 28px 0;
+    }
+
+    .section-head {
+      margin-bottom: 20px;
+    }
+
+    .section-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+
+    .section-title {
+      font-size: clamp(22px, 3.2vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .section-desc {
+      margin-top: 8px;
+      color: var(--text-muted);
+      font-size: 15px;
+      max-width: 680px;
+    }
+
+    /* Фото-витрина стола */
+    .showcase-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .showcase-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #0a0c10;
+      overflow: hidden;
+    }
+
+    .showcase-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .showcase-caption-bar {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      right: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .photo-pill {
+      background: rgba(12, 15, 20, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .specs-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+    }
+
+    .spec-item {
+      background: var(--bg-card);
+      padding: 16px;
+    }
+
+    .spec-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .spec-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Выгоды и снятие страхов */
+    .cards-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      margin-bottom: 12px;
+    }
+
+    .card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      line-height: 1.25;
+    }
+
+    .card p {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .card p strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Распределение задач */
+    .split-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    .split-card.club {
+      border-color: var(--border-accent);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.07), var(--bg-card) 60%);
+    }
+
+    .split-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14.5px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .check-mark {
+      color: var(--amber-light);
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .check-mark.green {
+      color: var(--green);
+    }
+
+    /* О клубе + QR-коды */
+    .trust-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .trust-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+    }
+
+    .trust-item strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .trust-item span {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      display: block;
+    }
+
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .qr-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .qr-box {
+      width: 148px;
+      height: 148px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .qr-box img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .qr-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .qr-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.35;
+      min-height: 36px;
+    }
+
+    .qr-card .btn {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      margin-top: auto;
+    }
+
+    .qr-url {
+      font-size: 11px;
+      color: var(--text-muted);
+      word-break: break-all;
+      opacity: 0.8;
+    }
+
+    /* Условия и финал CTA */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .pricing-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+    }
+
+    .pricing-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--amber-light);
+      background: rgba(245, 158, 11, 0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .pricing-card h3 {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .pricing-card p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .cta-box {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(234, 88, 12, 0.08) 50%, var(--bg-card));
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+
+    .cta-top {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .cta-logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--amber);
+      flex-shrink: 0;
+    }
+
+    .cta-box h2 {
+      font-size: clamp(20px, 3vw, 26px);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .cta-box p {
+      font-size: 15px;
+      color: var(--text-muted);
+      max-width: 660px;
+    }
+
+    .cta-box p strong {
+      color: var(--text);
+    }
+
+    .contact-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .contact-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .contact-meta strong {
+      color: var(--text);
+    }
+
+    .copy-hint {
+      color: var(--green);
+      font-weight: 600;
+      margin-left: 6px;
+      display: none;
+    }
+
+    footer {
+      padding: 24px 0 40px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Адаптив под смартфоны */
+    @media (max-width: 760px) {
+      .stats-grid,
+      .cards-2,
+      .trust-strip,
+      .qr-grid,
+      .pricing-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .specs-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .hero {
+        padding: 28px 0 20px;
+      }
+
+      .hero-cta .btn,
+      .contact-actions .btn {
+        width: 100%;
+      }
+
+      .topbar-actions .btn-print {
+        display: none;
+      }
+
+      .cta-top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .qr-card {
+        flex-direction: row;
+        text-align: left;
+        align-items: center;
+        padding: 14px;
+      }
+
+      .qr-box {
+        width: 96px;
+        height: 96px;
+        flex-shrink: 0;
+        padding: 6px;
+      }
+
+      .qr-info {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .qr-desc {
+        min-height: auto;
+        font-size: 12.5px;
+      }
+    }
+
+    @media (min-width: 761px) {
+      .qr-info {
+        display: contents;
+      }
+    }
+
+    /* Печать / сохранение в PDF */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      .topbar, .hero-cta, .topbar-actions, .btn-print {
+        display: none !important;
+      }
+      .card, .stat-card, .split-card, .trust-item, .qr-card, .pricing-card, .cta-box, .showcase-card, .spec-item {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border-color: #d1d5db !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .hero h1 span {
+        -webkit-text-fill-color: #b45309 !important;
+      }
+      .stat-value, .section-kicker, .pricing-tag, .check-mark {
+        color: #b45309 !important;
+      }
+      .hero-sub, .card p, .stat-label, .spec-sub, .trust-item span, .qr-desc, .pricing-card p, .cta-box p, .contact-meta, footer {
+        color: #4b5563 !important;
+      }
+      .btn {
+        border: 1px solid #d1d5db !important;
+        background: #f9fafb !important;
+        color: #111827 !important;
+        box-shadow: none !important;
+      }
+      .photo-pill {
+        background: rgba(17, 24, 39, 0.85) !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Верхняя панель -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <img src="img/club-logo.jpg" alt="Логотип Клуба любителей настольного тенниса Челябинск" class="brand-logo">
+        <div class="brand-text">
+          <span class="brand-name">Клуб любителей настольного тенниса</span>
+          <span class="brand-city">Челябинск • Партнёрство с барами</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-secondary btn-sm btn-print" onclick="window.print()">Сохранить PDF</button>
+        <a href="#contacts" class="btn btn-primary btn-sm">Обсудить вечер</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Экран 1: Оффер -->
+    <section class="hero">
+      <div class="badge">
+        <span class="badge-dot"></span>
+        Коммерческое предложение для баров и пабов
+      </div>
+      <h1>Пивные турниры по настольному теннису — <span>полная посадка в будний вечер</span></h1>
+      <p class="hero-sub">
+        Привозим компактные мини-столы, приводим активных гостей из нашего сообщества и ведём турнир в собственном приложении.
+        <strong>Ваша команда только наливает и отдаёт кухню.</strong>
+      </p>
+
+      <div class="hero-cta">
+        <a href="https://t.me/+79123235907" target="_blank" rel="noopener" class="btn btn-primary">
+          Обсудить тестовый вечер в Telegram
+        </a>
+        <a href="https://azsnake2017-beep.github.io/tt-checkin/" target="_blank" rel="noopener" class="btn btn-secondary">
+          Посмотреть клубное приложение →
+        </a>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value">2,5–4 часа</div>
+          <div class="stat-label">гости остаются в баре до финала и берут 2–3 круга</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">~2,5 × 3,5 м</div>
+          <div class="stat-label">игровая зона под 1 мини-стол, сборка за 5 минут</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">0 нагрузки</div>
+          <div class="stat-label">инвентарь, судейство, сетка и анонсы на нас</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Фото стола в интерьере бара -->
+    <section>
+      <div class="section-head">
+        <div class="section-kicker">Оборудование</div>
+        <h2 class="section-title">Встанет даже в компактный паб — без ущерба для посадки</h2>
+      </div>
+
+      <div class="showcase-card">
+        <div class="showcase-media">
+          <img src="img/bar-table.jpg" alt="Складной мини-стол VISTA MIDI FUN для настольного тенниса в интерьере бара">
+          <div class="showcase-caption-bar">
+            <span class="photo-pill">Складной мини-стол VISTA MIDI FUN</span>
+            <span class="photo-pill">152 × 76 см • Стильный тёмный корпус</span>
+          </div>
+        </div>
+        <div class="specs-row">
+          <div class="spec-item">
+            <div class="spec-title">Размер 152 × 76 см</div>
+            <div class="spec-sub">Чуть больше обычного стола на четверых — не нужен спортзал</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-title">Кейс 76 × 76 × 10 см</div>
+            <div class="spec-sub">Складывается за 2 минуты и сразу уезжает с нами — подсобка не нужна</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-title">Безопасно для посуды</div>
+            <div class="spec-sub">Лёгкий пластиковый мяч 40 мм не бьёт стекло, ставим в стороне от проходов</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-title">1–2 стола на вечер</div>
+            <div class="spec-sub">Комфортно на 12–24 участника — лимит согласуем под вашу смену</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Экран 2: Почему бар зарабатывает -->
+    <section>
+      <div class="section-head">
+        <div class="section-kicker">Экономика вечера</div>
+        <h2 class="section-title">Почему это приносит кассу, а не головную боль</h2>
+      </div>
+
+      <div class="cards-2">
+        <div class="card">
+          <div class="card-icon">🍻</div>
+          <h3>Гости не уходят после первого бокала</h3>
+          <p>
+            Турнир идёт в нашем приложении с <strong>розыгрышем всех мест</strong> — никто не вылетает после первого поражения.
+            Игроки следят за живой сеткой с телефона, болеют за друзей и остаются в зале до финала.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">💳</div>
+          <h3>Барная публика, а не «спортсмены с водой»</h3>
+          <p>
+            Это дружеский «пивной турнир» для отдыха и компаний, а не спортивная секция.
+            По вашему желанию закладываем <strong>депозит на бар/кухню</strong> для каждого участника — вы заранее понимаете выручку.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">📅</div>
+          <h3>Прокачка тихих будней (вт–чт)</h3>
+          <p>
+            Закрываем спокойные будние вечера <strong>без скидок и демпинга</strong>.
+            Также формат отлично заходит как драйвовый тематический вечер в выходные.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">⚡</div>
+          <h3>Без завала на баре и кухне</h3>
+          <p>
+            Заранее согласуем точный лимит участников (например, 16 или 24 человека) и время сбора,
+            чтобы ваша смена спокойно отработала все заказы.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Экран 3: Распределение задач -->
+    <section>
+      <div class="section-head">
+        <div class="section-kicker">Организация «под ключ»</div>
+        <h2 class="section-title">От вас — зал и сервис. Всё остальное берём на себя</h2>
+      </div>
+
+      <div class="cards-2">
+        <div class="split-card">
+          <div class="split-title">🏠 От вашего бара</div>
+          <ul class="check-list">
+            <li><span class="check-mark green">✓</span>Свободная зона под 1–2 мини-стола (~2,5 × 3,5 м на стол)</li>
+            <li><span class="check-mark green">✓</span>Работа бара и кухни в привычном режиме</li>
+            <li><span class="check-mark green">✓</span>По желанию — символический приз победителю (сертификат или сет закусок)</li>
+          </ul>
+        </div>
+
+        <div class="split-card club">
+          <div class="split-title">🏓 Берёт на себя наш клуб</div>
+          <ul class="check-list">
+            <li><span class="check-mark">✓</span>Доставка, быстрый монтаж и вывоз столов, ракеток и мячей</li>
+            <li><span class="check-mark">✓</span>Привлечение игроков: анонсы в чатах клуба и у инфопартнёра «Люди в курсе»</li>
+            <li><span class="check-mark">✓</span>Регистрация, живая турнирная сетка в приложении и судейство</li>
+            <li><span class="check-mark">✓</span>Ведение вечера, дружелюбная атмосфера и награждение</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Экран 4: О клубе + QR-коды и ссылки -->
+    <section>
+      <div class="section-head">
+        <div class="section-kicker">Кто мы и наши площадки</div>
+        <h2 class="section-title">Клуб любителей настольного тенниса Челябинска</h2>
+        <p class="section-desc">
+          Не случайные организаторы, а живое городское сообщество со своей аудиторией и технологией.
+        </p>
+      </div>
+
+      <div class="trust-strip">
+        <div class="trust-item">
+          <strong>Регулярные турниры в городе</strong>
+          <span>Постоянно проводим открытые игры и турниры в Челябинске — от классики до фановых форматов.</span>
+        </div>
+        <div class="trust-item">
+          <strong>Партнёрство с «Люди в курсе»</strong>
+          <span>Совместные анонсы расширяют охват и приводят в ваш бар новую, живую городскую аудиторию.</span>
+        </div>
+        <div class="trust-item">
+          <strong>Своё веб-приложение</strong>
+          <span>Автоматические сетки, порядок матчей и результаты в телефоне каждого гостя — никаких бумажек и задержек.</span>
+        </div>
+      </div>
+
+      <div class="qr-grid">
+        <!-- Приложение -->
+        <div class="qr-card">
+          <div class="qr-box">
+            <img src="img/qr-app.svg" alt="QR-код на клубное веб-приложение">
+          </div>
+          <div class="qr-info">
+            <div class="qr-title">Клубное приложение</div>
+            <div class="qr-desc">Посмотрите вживую, как устроены чекин и турнирные сетки</div>
+            <a href="https://azsnake2017-beep.github.io/tt-checkin/" target="_blank" rel="noopener" class="btn btn-primary">
+              Открыть приложение →
+            </a>
+            <div class="qr-url">azsnake2017-beep.github.io/tt-checkin</div>
+          </div>
+        </div>
+
+        <!-- Telegram -->
+        <div class="qr-card">
+          <div class="qr-box">
+            <img src="img/qr-tg.svg" alt="QR-код на Telegram-сообщество клуба">
+          </div>
+          <div class="qr-info">
+            <div class="qr-title">Сообщество в Telegram</div>
+            <div class="qr-desc">Анонсы турниров, фотоотчёты и активные игроки клуба</div>
+            <a href="https://t.me/ttchmz" target="_blank" rel="noopener" class="btn btn-tg">
+              Перейти в Telegram →
+            </a>
+            <div class="qr-url">t.me/ttchmz</div>
+          </div>
+        </div>
+
+        <!-- MAX -->
+        <div class="qr-card">
+          <div class="qr-box">
+            <img src="img/qr-max.svg" alt="QR-код на сообщество клуба в MAX">
+          </div>
+          <div class="qr-info">
+            <div class="qr-title">Сообщество в MAX</div>
+            <div class="qr-desc">Наш клубный чат и анонсы мероприятий в мессенджере MAX</div>
+            <a href="https://max.ru/join/2OpbO_PiUa9Q0AeQBpOXu4IoeA7IcxfCqi3Dldpan-E" target="_blank" rel="noopener" class="btn btn-max">
+              Открыть в MAX →
+            </a>
+            <div class="qr-url">max.ru/join/2OpbO_PiUa9Q...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Экран 5: Условия и CTA -->
+    <section id="contacts">
+      <div class="section-head">
+        <div class="section-kicker">Условия сотрудничества</div>
+        <h2 class="section-title">Начнём с одного тестового вечера</h2>
+        <p class="section-desc">
+          Не нужно подписываться на серию сразу — проведём 1 пилотный турнир в будний день, и вы сами оцените атмосферу и кассу.
+        </p>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <span class="pricing-tag">Вариант 1</span>
+          <h3>Фиксированная оплата «под ключ»</h3>
+          <p>
+            Понятная фиксированная стоимость за организацию вечера: доставка столов, приложение, судейство и анонсы в наших сообществах.
+          </p>
+        </div>
+
+        <div class="pricing-card">
+          <span class="pricing-tag">Вариант 2</span>
+          <h3>Депозитная модель или % от чеков участников</h3>
+          <p>
+            Вознаграждение строго от заказов игроков турнира (не затрагиваем ваших постоянных гостей). Прозрачная сверка за 2 минуты при закрытии смены.
+          </p>
+        </div>
+      </div>
+
+      <div class="cta-box">
+        <div class="cta-top">
+          <img src="img/club-logo.jpg" alt="Клуб любителей настольного тенниса Челябинск" class="cta-logo">
+          <div>
+            <h2>Давайте прикинем формат под ваш зал</h2>
+            <p>
+              Могу заехать к вам на <strong>15 минут с одним столом в кейсе</strong> — посмотрим площадку, примерим расстановку и обсудим условия тестового вечера.
+            </p>
+          </div>
+        </div>
+
+        <div class="contact-actions">
+          <a href="https://t.me/+79123235907" target="_blank" rel="noopener" class="btn btn-primary">
+            Написать в Telegram
+          </a>
+          <a href="tel:+79123235907" class="btn btn-secondary">
+            Позвонить +7 (912) 323-59-07
+          </a>
+          <button type="button" class="btn btn-secondary" onclick="copyPhone()">
+            Скопировать номер для MAX
+          </button>
+          <a href="mailto:azsnake2017@gmail.com" class="btn btn-secondary">
+            azsnake2017@gmail.com
+          </a>
+        </div>
+
+        <div class="contact-meta">
+          <div><strong>Контакт:</strong> Колчин Сергей, организатор сообщества</div>
+          <div><strong>Телефон / Telegram / MAX:</strong> +7 (912) 323-59-07<span id="copyHint" class="copy-hint">Скопировано!</span></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      Клуб любителей настольного тенниса Челябинск • Коммерческое предложение для баров
+    </div>
+  </footer>
+
+  <script>
+    function copyPhone() {
+      var phone = '+79123235907';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(phone).then(showHint);
+      } else {
+        var el = document.createElement('textarea');
+        el.value = phone;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+        showHint();
+      }
+    }
+
+    function showHint() {
+      var hint = document.getElementById('copyHint');
+      if (!hint) return;
+      hint.style.display = 'inline';
+      setTimeout(function() {
+        hint.style.display = 'none';
+      }, 2500);
+    }
+  </script>
+</body>
+</html>
