@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMM-панель прокачки @ttchmz — Клуб любителей настольного тенниса Челябинск</title>
+  <link rel="icon" type="image/jpeg" href="../offer/img/club-logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080b10;
+      --card: #111622;
+      --card-2: #161d2c;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-amber: rgba(245, 158, 11, 0.4);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --amber: #f59e0b;
+      --amber-l: #fbbf24;
+      --green: #10b981;
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
+      --red: #ef4444;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      background-image:
+        radial-gradient(ellipse 70% 40% at 15% -5%, rgba(245, 158, 11, 0.12), transparent 65%),
+        radial-gradient(ellipse 60% 35% at 90% 10%, rgba(59, 130, 246, 0.09), transparent 60%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 22px 20px 48px;
+    }
+
+    /* Шапка */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand img {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--amber);
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.25);
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+
+    .header-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      transition: 0.15s ease;
+    }
+
+    .btn:hover { background: rgba(255, 255, 255, 0.1); }
+    .btn-amber {
+      background: linear-gradient(135deg, var(--amber), #ea580c);
+      color: #090c12;
+      border: none;
+    }
+    .btn-amber:hover { filter: brightness(1.08); }
+
+    /* KPI сетка */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .kpi-val {
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .kpi-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .kpi-bar {
+      margin-top: 12px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .kpi-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--amber), #fb923c);
+      transition: width 0.8s ease;
+    }
+
+    /* Основная 2-колоночная сетка */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .tag-green { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .tag-amber { background: rgba(245, 158, 11, 0.16); color: var(--amber-l); }
+    .tag-blue  { background: rgba(59, 130, 246, 0.16); color: #60a5fa; }
+    .tag-muted { background: rgba(255, 255, 255, 0.07); color: var(--muted); }
+
+    /* Этапы пайплайна */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+
+    .step.active {
+      border-color: var(--border-amber);
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.09), var(--card-2));
+    }
+
+    .step-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .st-done { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .st-run  { background: rgba(245, 158, 11, 0.2); color: var(--amber-l); }
+    .st-wait { background: rgba(255, 255, 255, 0.08); color: var(--muted); }
+
+    .step-body { flex: 1; min-width: 0; }
+    .step-name { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+    .step-desc { font-size: 12.5px; color: var(--muted); }
+
+    /* График охватов (CSS Bars) */
+    .chart-box {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .bar-meta strong { font-weight: 700; }
+    .bar-meta span { color: var(--amber-l); font-weight: 700; }
+
+    .bar-track {
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* Таблица контент-плана */
+    .content-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    .content-table th {
+      text-align: left;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .content-table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .content-table tr:last-child td { border-bottom: none; }
+
+    /* Блок быстрых текстов */
+    .msg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .msg-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg-text {
+      font-size: 13px;
+      color: #d1d5db;
+      white-space: pre-line;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      flex: 1;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: var(--green);
+      color: #062118;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.35);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: 0.2s ease;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .main-grid, .msg-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Шапка -->
+    <header class="header">
+      <div class="brand">
+        <img src="../offer/img/club-logo.jpg" alt="@ttchmz">
+        <div>
+          <h1>SMM-панель прокачки @ttchmz</h1>
+          <p>Клуб любителей настольного тенниса Челябинска • Центр управления охватами</p>
+        </div>
+      </div>
+
+      <div class="header-links">
+        <span class="live-pill"><span class="dot"></span> Прокачка активна</span>
+        <a href="https://www.instagram.com/ttchmz/" target="_blank" rel="noopener" class="btn btn-amber">Открыть @ttchmz ↗</a>
+        <a href="../offer/" target="_blank" rel="noopener" class="btn">КП для баров</a>
+        <a href="../" target="_blank" rel="noopener" class="btn">Приложение</a>
+      </div>
+    </header>
+
+    <!-- Верхние KPI -->
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Готовность профиля</div>
+        <div class="kpi-val" style="color: var(--green);">90%</div>
+        <div class="kpi-sub">Логотип, спортивное Био и подписка на @sergey.kolchin готовы</div>
+        <div class="kpi-bar"><div class="kpi-fill" style="width: 90%; background: var(--green);"></div></div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-label">Стартовая сетка (1×3)</div>
+        <div class="kpi-val" style="color: var(--amber-l);">3 поста</div>
+        <div class="kpi-sub">2 реальных фото клуба + 1 барный Reels 60 fps со звуком</div>
+        <div class="kpi-bar"><div class="kpi-fill" style="width: 100%;"></div></div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-label">Банк готовых Reels</div>
+        <div class="kpi-val" style="color: #60a5fa;">3 видео</div>
+        <div class="kpi-sub">Скачаны через yt-dlp в оригинале MP4 + 60 fps промо</div>
+        <div class="kpi-bar"><div class="kpi-fill" style="width: 75%; background: var(--blue);"></div></div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-label">SMM-инструменты</div>
+        <div class="kpi-val" style="color: #c084fc;">5 / 5</div>
+        <div class="kpi-sub">yt-dlp, ffmpeg 60fps, Pillow, segno QR, SMM-агент</div>
+        <div class="kpi-bar"><div class="kpi-fill" style="width: 100%; background: var(--purple);"></div></div>
+      </div>
+    </section>
+
+    <!-- Пайплайн + Стратегия охватов -->
+    <section class="main-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Процесс прокачки аккаунта @ttchmz</div>
+          <span class="tag tag-amber">Этап 4 из 6</span>
+        </div>
+
+        <div class="timeline">
+          <div class="step">
+            <div class="step-icon st-done">✓</div>
+            <div class="step-body">
+              <div class="step-name">1. Регистрация и верификация @ttchmz</div>
+              <div class="step-desc">Аккаунт создан, телефон подтверждён, оформлена взаимная связка с @sergey.kolchin</div>
+            </div>
+            <span class="tag tag-green">Готово</span>
+          </div>
+
+          <div class="step">
+            <div class="step-icon st-done">✓</div>
+            <div class="step-body">
+              <div class="step-name">2. Упаковка шапки и идеальная аватарка</div>
+              <div class="step-desc">Круглый логотип отцентрирован (1080×1080), Био настроено под спорт и ДК «Восток»</div>
+            </div>
+            <span class="tag tag-green">Готово</span>
+          </div>
+
+          <div class="step">
+            <div class="step-icon st-done">✓</div>
+            <div class="step-body">
+              <div class="step-name">3. Установка SMM-стека и сбор медиа</div>
+              <div class="step-desc">Установлен yt-dlp, скачаны оригиналы живых фото и Reels с @sergey.kolchin</div>
+            </div>
+            <span class="tag tag-green">Готово</span>
+          </div>
+
+          <div class="step active">
+            <div class="step-icon st-run">▶</div>
+            <div class="step-body">
+              <div class="step-name">4. Публикация стартовой сетки 1×3</div>
+              <div class="step-desc">Загрузка реальных фото клуба (итоги + ДК «Восток») и 60 fps Reels с SMM-триггерами</div>
+            </div>
+            <span class="tag tag-amber">В работе</span>
+          </div>
+
+          <div class="step active">
+            <div class="step-icon st-run">▶</div>
+            <div class="step-body">
+              <div class="step-name">5. Импорт живых видео из VK и Telegram</div>
+              <div class="step-desc">Сбор лучших роликов и фото из vk.ru/sergey.kolchin и чата @ttchmz в банк контента</div>
+            </div>
+            <span class="tag tag-blue">Сбор</span>
+          </div>
+
+          <div class="step">
+            <div class="step-icon st-wait">6</div>
+            <div class="step-body">
+              <div class="step-name">6. Органический буст и коллаборации</div>
+              <div class="step-desc">Отметки от Георгия Сериченко, Александра Ашмарина и Collab-посты с @sergey.kolchin</div>
+            </div>
+            <span class="tag tag-muted">Далее</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Прогноз и структура охватов -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">SMM-драйверы роста охватов</div>
+          <span class="tag tag-blue">Алгоритм Reels</span>
+        </div>
+
+        <div class="chart-box">
+          <div class="bar-row">
+            <div class="bar-meta"><strong>Живые Reels с эмоциями (78-летний игрок, розыгрыши)</strong><span>40% охвата</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width: 92%; background: linear-gradient(90deg, #f59e0b, #fb923c);"></div></div>
+          </div>
+
+          <div class="bar-row">
+            <div class="bar-meta"><strong>Отметки в сторис от игроков (Георгий, Александр, участники)</strong><span>25% охвата</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width: 76%; background: linear-gradient(90deg, #10b981, #34d399);"></div></div>
+          </div>
+
+          <div class="bar-row">
+            <div class="bar-meta"><strong>Соавторство (Collab) с @sergey.kolchin и барами</strong><span>20% охвата</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width: 64%; background: linear-gradient(90deg, #3b82f6, #60a5fa);"></div></div>
+          </div>
+
+          <div class="bar-row">
+            <div class="bar-meta"><strong>Полезные посты-сохранения (адрес ДК «Восток», расписание)</strong><span>15% охвата</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width: 52%; background: linear-gradient(90deg, #8b5cf6, #a78bfa);"></div></div>
+          </div>
+        </div>
+
+        <div style="margin-top: 20px; padding: 14px; border-radius: 12px; background: rgba(245, 158, 11, 0.08); border: 1px solid var(--border-amber); font-size: 13px; color: #e5e7eb;">
+          <strong style="color: var(--amber-l); display: block; margin-bottom: 4px;">Рекомендация SMM-агента на 1-ю неделю:</strong>
+          Не выкладывайте больше 3 публикаций в день на новом аккаунте — оптимально 1 Reels раз в 1–2 дня + 2–3 сторис с отметками игроков. Обязательно добавьте ссылки в шапку профиля с телефона!
+        </div>
+      </div>
+    </section>
+
+    <!-- Контент-план на старт -->
+    <section class="panel" style="margin-bottom: 20px;">
+      <div class="panel-head">
+        <div class="panel-title">Контент-план запуска @ttchmz (реальные материалы)</div>
+        <span class="tag tag-green">Без артов • Только живой контент</span>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table class="content-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Формат</th>
+              <th>Тема и источник</th>
+              <th>SMM-триггер на охват</th>
+              <th>Статус</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>01</strong></td>
+              <td>Фото</td>
+              <td><strong>Пост-знакомство: Итоги и старт @ttchmz</strong><br><span style="color:var(--muted);font-size:12px;">Источник: @sergey.kolchin (ig_itogi_goda.jpg)</span></td>
+              <td>Вопрос в комменты: «Давно держите ракетку?»</td>
+              <td><span class="tag tag-amber">Публикуется</span></td>
+            </tr>
+            <tr>
+              <td><strong>02</strong></td>
+              <td>Фото 4:5</td>
+              <td><strong>Открытые встречи в ДК «Восток» (вс 15–20)</strong><br><span style="color:var(--muted);font-size:12px;">Источник: @sergey.kolchin (ig_dk_vostok.jpg)</span></td>
+              <td>«Сохраните пост, чтобы не потерять адрес»</td>
+              <td><span class="tag tag-amber">Публикуется</span></td>
+            </tr>
+            <tr>
+              <td><strong>03</strong></td>
+              <td>Reels 60fps</td>
+              <td><strong>Пинг-понг в барах Челябинска (со звуком 120 BPM)</strong><br><span style="color:var(--muted);font-size:12px;">Источник: promo-reels-9x16.mp4</span></td>
+              <td>«Отметьте любимый бар Челябинска 👇»</td>
+              <td><span class="tag tag-amber">Публикуется</span></td>
+            </tr>
+            <tr>
+              <td><strong>04</strong></td>
+              <td>Reels MP4</td>
+              <td><strong>Вирусный ролик: 78-летний игрок в парке</strong><br><span style="color:var(--muted);font-size:12px;">Скачан через yt-dlp (Dd1n-2JgyCG.mp4, 39 лайков)</span></td>
+              <td>Высокие репосты и вдохновляющие комментарии</td>
+              <td><span class="tag tag-blue">В банке (День 2)</span></td>
+            </tr>
+            <tr>
+              <td><strong>05</strong></td>
+              <td>Reels MP4</td>
+              <td><strong>«Всё или ничего» — динамичный розыгрыш</strong><br><span style="color:var(--muted);font-size:12px;">Скачан через yt-dlp (DgVtSUuA25Z.mp4)</span></td>
+              <td>Вопрос: «Играете на счёт или в удовольствие?»</td>
+              <td><span class="tag tag-blue">В банке (День 3)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Быстрое копирование сообщений для Георгия и Александра -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Готовые сообщения для запуска сарафанного радио</div>
+        <span class="tag tag-amber">Копирование в 1 клик</span>
+      </div>
+
+      <div class="msg-grid">
+        <div class="msg-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Для Георгия Сериченко</strong>
+            <button class="btn btn-amber" onclick="copyText('msg-georgy')">Скопировать</button>
+          </div>
+          <div class="msg-text" id="msg-georgy">Привет, Георгий! 🏓
+
+Отличные новости — у нашего Клуба любителей настольного тенниса Челябинска теперь появился свой собственный официальный Instagram*: @ttchmz!
+
+Будем очень рады, если подпишешься и будешь отмечать @ttchmz у себя в сторис и Reels с игр, тренировок и турниров — будем с удовольствием репостить к себе и вместе раскачивать настольный теннис в Челябинске! 🔥
+
+Ссылка на профиль: https://www.instagram.com/ttchmz/</div>
+        </div>
+
+        <div class="msg-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Для Александра Ашмарина</strong>
+            <button class="btn btn-amber" onclick="copyText('msg-alex')">Скопировать</button>
+          </div>
+          <div class="msg-text" id="msg-alex">Привет, Александр! 🏓
+
+Отличные новости — у нашего Клуба любителей настольного тенниса Челябинска теперь появился свой собственный официальный Instagram*: @ttchmz!
+
+Будем очень рады, если подпишешься и будешь отмечать @ttchmz у себя в сторис и Reels с игр, тренировок и турниров — будем с удовольствием репостить к себе и вместе раскачивать настольный теннис в Челябинске! 🔥
+
+Ссылка на профиль: https://www.instagram.com/ttchmz/</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast">Скопировано в буфер обмена!</div>
+
+  <script>
+    function copyText(id) {
+      var text = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(text).then(function() {
+        var t = document.getElementById('toast');
+        t.classList.add('show');
+        setTimeout(function() { t.classList.remove('show'); }, 2200);
+      });
+    }
+  </script>
+</body>
+</html>
