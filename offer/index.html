@@ -716,7 +716,8 @@
       }
 
       .topbar-actions .btn-print {
-        display: none;
+        padding: 9px 11px;
+        font-size: 12.5px;
       }
 
       .cta-top {
@@ -758,15 +759,188 @@
       }
     }
 
-    /* Печать / сохранение в PDF */
+    /* Печать / экспорт в PDF (ровно 2 страницы A4, контрастная светлая тема) */
+    @page {
+      size: A4;
+      margin: 9mm 11mm;
+    }
+
     @media print {
+      :root {
+        --bg: #ffffff;
+        --bg-elevated: #f9fafb;
+        --bg-card: #ffffff;
+        --border: #d1d5db;
+        --border-accent: #f59e0b;
+        --text: #111827;
+        --text-muted: #4b5563;
+        --amber: #b45309;
+        --amber-light: #b45309;
+      }
+
       body {
         background: #ffffff !important;
+        background-image: none !important;
         color: #111827 !important;
+        font-size: 12px !important;
+        line-height: 1.4 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
-      .topbar, .hero-cta, .topbar-actions, .btn-print {
+
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+
+      .topbar {
+        position: static !important;
+        background: #ffffff !important;
+        border-bottom: 1.5px solid #e5e7eb !important;
+      }
+
+      .topbar-inner {
+        padding: 6px 0 8px !important;
+      }
+
+      .brand-logo {
+        width: 38px !important;
+        height: 38px !important;
+      }
+
+      .hero-cta, .topbar-actions, .btn-print, .contact-actions {
         display: none !important;
       }
+
+      .hero {
+        padding: 12px 0 8px !important;
+      }
+
+      .badge {
+        margin-bottom: 8px !important;
+        font-size: 10px !important;
+        padding: 4px 10px !important;
+      }
+
+      .hero h1 {
+        font-size: 23px !important;
+        margin-bottom: 8px !important;
+      }
+
+      .hero h1 span {
+        background: none !important;
+        -webkit-text-fill-color: #b45309 !important;
+        color: #b45309 !important;
+      }
+
+      .hero-sub {
+        font-size: 12.5px !important;
+        margin-bottom: 12px !important;
+      }
+
+      section {
+        padding: 8px 0 !important;
+      }
+
+      .section-head {
+        margin-bottom: 7px !important;
+        break-inside: avoid;
+        break-after: avoid;
+      }
+
+      .print-page-break {
+        break-before: page;
+      }
+
+      .section-kicker {
+        font-size: 9.5px !important;
+        margin-bottom: 1px !important;
+      }
+
+      .section-title {
+        font-size: 15.5px !important;
+      }
+
+      .section-desc {
+        font-size: 11.5px !important;
+        margin-top: 2px !important;
+      }
+
+      /* Принудительные многоколоночные сетки для А4 */
+      .stats-grid,
+      .trust-strip,
+      .qr-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 7px !important;
+      }
+
+      .cards-2,
+      .pricing-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 7px !important;
+      }
+
+      .specs-row {
+        grid-template-columns: repeat(4, 1fr) !important;
+      }
+
+      .stat-card, .card, .split-card, .trust-item, .pricing-card {
+        padding: 8px 10px !important;
+        border-radius: 9px !important;
+      }
+
+      .stat-value {
+        font-size: 15px !important;
+      }
+
+      .stat-label, .spec-sub, .trust-item span, .pricing-card p {
+        font-size: 10.5px !important;
+      }
+
+      .showcase-media {
+        aspect-ratio: 16 / 6.2 !important;
+      }
+
+      .spec-item {
+        padding: 7px 9px !important;
+      }
+
+      .spec-title {
+        font-size: 11px !important;
+      }
+
+      .card-icon {
+        display: none !important;
+      }
+
+      .card h3, .split-title, .pricing-card h3 {
+        font-size: 12.5px !important;
+        margin-bottom: 3px !important;
+      }
+
+      .card p, .check-list li {
+        font-size: 11px !important;
+        line-height: 1.35 !important;
+      }
+
+      .check-list {
+        gap: 4px !important;
+      }
+
+      .trust-strip {
+        margin-bottom: 8px !important;
+      }
+
+      .pricing-grid {
+        margin-bottom: 8px !important;
+      }
+
+      .pricing-tag {
+        font-size: 9.5px !important;
+        padding: 2px 7px !important;
+        margin-bottom: 4px !important;
+      }
+
       .card, .stat-card, .split-card, .trust-item, .qr-card, .pricing-card, .cta-box, .showcase-card, .spec-item {
         background: #ffffff !important;
         color: #111827 !important;
@@ -774,23 +948,90 @@
         box-shadow: none !important;
         break-inside: avoid;
       }
-      .hero h1 span {
-        -webkit-text-fill-color: #b45309 !important;
+
+      .qr-card {
+        flex-direction: column !important;
+        text-align: center !important;
+        align-items: center !important;
+        padding: 8px !important;
+        gap: 4px !important;
       }
-      .stat-value, .section-kicker, .pricing-tag, .check-mark {
-        color: #b45309 !important;
+
+      .qr-info {
+        display: contents !important;
       }
-      .hero-sub, .card p, .stat-label, .spec-sub, .trust-item span, .qr-desc, .pricing-card p, .cta-box p, .contact-meta, footer {
-        color: #4b5563 !important;
-      }
-      .btn {
-        border: 1px solid #d1d5db !important;
-        background: #f9fafb !important;
-        color: #111827 !important;
+
+      .qr-box {
+        width: 80px !important;
+        height: 80px !important;
+        padding: 3px !important;
         box-shadow: none !important;
+        border: 1px solid #e5e7eb !important;
       }
+
+      .qr-title {
+        font-size: 11.5px !important;
+      }
+
+      .qr-desc {
+        font-size: 10px !important;
+        min-height: auto !important;
+      }
+
+      .qr-card .btn {
+        display: none !important;
+      }
+
+      .qr-url {
+        font-size: 9.5px !important;
+        color: #1d4ed8 !important;
+        opacity: 1 !important;
+      }
+
+      .cta-box {
+        padding: 11px 14px !important;
+        background: #fffbeb !important;
+        border-color: #f59e0b !important;
+      }
+
+      .cta-top {
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 10px !important;
+        margin-bottom: 7px !important;
+      }
+
+      .cta-logo {
+        width: 42px !important;
+        height: 42px !important;
+      }
+
+      .cta-box h2 {
+        font-size: 14.5px !important;
+        margin-bottom: 2px !important;
+      }
+
+      .cta-box p {
+        font-size: 11px !important;
+      }
+
+      .contact-meta {
+        padding-top: 6px !important;
+        border-top: 1px solid #e5e7eb !important;
+        font-size: 11px !important;
+        gap: 10px !important;
+      }
+
+      footer {
+        padding: 6px 0 0 !important;
+        font-size: 9.5px !important;
+      }
+
       .photo-pill {
         background: rgba(17, 24, 39, 0.85) !important;
+        color: #ffffff !important;
+        font-size: 10.5px !important;
+        padding: 4px 10px !important;
       }
     }
   </style>
@@ -808,7 +1049,7 @@
         </div>
       </div>
       <div class="topbar-actions">
-        <button type="button" class="btn btn-secondary btn-sm btn-print" onclick="window.print()">Сохранить PDF</button>
+        <a href="KP-Tennis-Bar-Chelyabinsk.pdf" download="КП_Пивные_турниры_в_баре_Челябинск.pdf" class="btn btn-secondary btn-sm btn-print">Скачать PDF</a>
         <a href="#contacts" class="btn btn-primary btn-sm">Обсудить вечер</a>
       </div>
     </div>
@@ -936,7 +1177,7 @@
     </section>
 
     <!-- Экран 3: Распределение задач -->
-    <section>
+    <section class="print-page-break">
       <div class="section-head">
         <div class="section-kicker">Организация «под ключ»</div>
         <h2 class="section-title">От вас — зал и сервис. Всё остальное берём на себя</h2>
@@ -956,7 +1197,7 @@
           <div class="split-title">🏓 Берёт на себя наш клуб</div>
           <ul class="check-list">
             <li><span class="check-mark">✓</span>Доставка, быстрый монтаж и вывоз столов, ракеток и мячей</li>
-            <li><span class="check-mark">✓</span>Привлечение игроков: анонсы в чатах клуба и у инфопартнёра «Люди в курсе»</li>
+            <li><span class="check-mark">✓</span>Привлечение игроков: анонсы в чатах клуба, партнёрских сообществах и у медиаблогеров Челябинска</li>
             <li><span class="check-mark">✓</span>Регистрация, живая турнирная сетка в приложении и судейство</li>
             <li><span class="check-mark">✓</span>Ведение вечера, дружелюбная атмосфера и награждение</li>
           </ul>
@@ -980,8 +1221,8 @@
           <span>Постоянно проводим открытые игры и турниры в Челябинске — от классики до фановых форматов.</span>
         </div>
         <div class="trust-item">
-          <strong>Партнёрство с «Люди в курсе»</strong>
-          <span>Совместные анонсы расширяют охват и приводят в ваш бар новую, живую городскую аудиторию.</span>
+          <strong>Партнёрство с сообществами и медиаблогерами Челябинска</strong>
+          <span>Совместные анонсы с городскими сообществами и блогерами расширяют охват и приводят в ваш бар новую живую аудиторию.</span>
         </div>
         <div class="trust-item">
           <strong>Своё веб-приложение</strong>
