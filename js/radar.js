@@ -77,13 +77,13 @@ function loadParkWeather() {
 
 function handleCheckInClick(loc) { 
   if (isUserVerified()) { checkIn(loc); } 
-  else if (typeof openAuthOverlay === 'function') { openAuthOverlay('Войдите, чтобы отметиться за столом и видеть соперников:'); }
+  else if (typeof promptAuthRedirect === 'function') { promptAuthRedirect('Войдите, чтобы отметиться за столом и видеть соперников.'); }
   else { if(typeof customAlert==='function') customAlert("❌ Только авторизованные игроки могут занимать столы!"); }
 }
 
 function handlePlanClick(loc) { 
   if (isUserVerified()) { activePlanningLoc = loc; openModalSmoothly('plan-modal'); } 
-  else if (typeof openAuthOverlay === 'function') { openAuthOverlay('Войдите, чтобы запланировать время тренировки:'); }
+  else if (typeof promptAuthRedirect === 'function') { promptAuthRedirect('Войдите, чтобы запланировать время тренировки.'); }
   else { if(typeof customAlert==='function') customAlert("❌ Только авторизованные игроки могут планировать тренировки!"); }
 }
 
@@ -495,7 +495,7 @@ window.setChallengeQuickTime = function(val) {
 window.openChallengeModal = function() {
   var uid = typeof getVerifiedUserId === 'function' ? getVerifiedUserId() : null;
   if (!uid) {
-    if (typeof openAuthOverlay === 'function') openAuthOverlay('Войдите, чтобы создать заявку «Ищу спарринг сегодня»:');
+    if (typeof promptAuthRedirect === 'function') promptAuthRedirect('Войдите, чтобы создать заявку «Ищу соперника сегодня».');
     else if (typeof customAlert === 'function') customAlert('Сначала авторизуйтесь в клубе!');
     return;
   }
@@ -580,7 +580,7 @@ window.submitOpenChallenge = function() {
 window.acceptOpenChallenge = function(id) {
   var uid = typeof getVerifiedUserId === 'function' ? getVerifiedUserId() : null;
   if (!uid) {
-    if (typeof openAuthOverlay === 'function') openAuthOverlay('Войдите, чтобы откликнуться на спарринг:');
+    if (typeof promptAuthRedirect === 'function') promptAuthRedirect('Войдите, чтобы откликнуться на игру.');
     else if (typeof customAlert === 'function') customAlert('Авторизуйтесь, чтобы принять вызов!');
     return;
   }

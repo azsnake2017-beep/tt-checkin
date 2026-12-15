@@ -678,7 +678,8 @@
   window.streetCheckIn = function(spotId) {
     var uid = typeof getVerifiedUserId === 'function' ? getVerifiedUserId() : null;
     if (!uid || typeof currentUserProfile === 'undefined' || !currentUserProfile) {
-      if (typeof customAlert === 'function') customAlert('Сначала авторизуйтесь в клубе!');
+      if (typeof promptAuthRedirect === 'function') promptAuthRedirect('Войдите, чтобы отметиться за уличным столом.');
+      else if (typeof customAlert === 'function') customAlert('Сначала авторизуйтесь в клубе!');
       return;
     }
     if (window.isTableActionRunning) return;

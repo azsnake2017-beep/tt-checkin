@@ -53,7 +53,10 @@ function setMatchModalType(type) {
 }
 
 function handleMatchClick() {
-  if (!isUserVerified()) return customAlert("❌ Записывать матчи могут только авторизованные игроки!");
+  if (!isUserVerified()) {
+    if (typeof promptAuthRedirect === 'function') return promptAuthRedirect('Войдите, чтобы записывать результаты матчей.');
+    return customAlert("❌ Записывать матчи могут только авторизованные игроки!");
+  }
   var uid = getVerifiedUserId(); 
   if (!currentUserActiveLoc || !uid) return customAlert("❌ Записывать матчи могут только игроки за столом (сделайте чекин)!");
   

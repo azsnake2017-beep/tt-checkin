@@ -240,13 +240,24 @@ function ensureTelegramAuthWidget() {
 }
 
 window.openAuthOverlay = function(hint) {
+    if (typeof switchNavTab === 'function') {
+      switchNavTab('profile');
+    }
     var authScreen = document.getElementById('mandatory-auth-screen');
     var hintEl = document.getElementById('auth-overlay-hint');
     if (hintEl) {
-      hintEl.innerText = hint || 'Войдите, чтобы отмечать визиты за столами, искать спарринг и сохранять рейтинг Эло:';
+      hintEl.innerText = hint || 'Войдите, чтобы отмечать визиты за столами, искать соперников и сохранять рейтинг Эло:';
     }
     ensureTelegramAuthWidget();
     if (authScreen) authScreen.style.display = 'flex';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+window.promptAuthRedirect = function(hint) {
+    var msg = (hint || 'Для этого действия требуется вход в профиль.') +
+      '<div style="margin-top:12px;"><button type="button" class="btn btn-join" style="padding:10px 16px; border-radius:999px;" onclick="if(typeof closeCustomAlert===\'function\') closeCustomAlert(); if(typeof openAuthOverlay===\'function\') openAuthOverlay(\'' + String(hint || '').replace(/'/g, "\\'") + '\');">Войти в профиль →</button></div>';
+    if (typeof customAlert === 'function') customAlert(msg);
+    else openAuthOverlay(hint);
 };
 
 window.closeAuthOverlay = function() {

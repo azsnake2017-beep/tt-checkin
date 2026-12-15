@@ -279,22 +279,6 @@
   <div id="global-boost-banner" style="display: none; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #fff; text-align: center; padding: 8px 12px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4); margin-bottom: 10px;">
     <svg class="tt-icon"><use href="#icon-flame"></use></svg> Включен буст рейтинга: <span id="global-boost-value" style="font-size: 14px; font-weight: 900;">x2</span>! Очки за победу умножены!
   </div>
-  
-  <div class="auth-overlay-card" id="mandatory-auth-screen" style="display: none;">
-    <button type="button" onclick="closeAuthOverlay()" aria-label="Закрыть" style="position:absolute; top:12px; right:14px; width:30px; height:30px; border-radius:50%; border:1px solid var(--card-border); background:var(--row-bg); color:var(--text-muted); font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
-    <h2 style="display:flex; align-items:center; justify-content:center; gap:8px;"><svg class="tt-icon" style="color: var(--accent-amber);"><use href="#icon-lock"></use></svg> Вход в профиль</h2>
-    <p id="auth-overlay-hint">Войдите, чтобы отмечать визиты за столами, искать спарринг и сохранять рейтинг Эло:</p>
-    <div class="auth-methods-box">
-      <div id="telegram-login-container" style="min-height: 44px; display: flex; align-items: center; justify-content: center; flex-direction: column; width: 100%;"></div>
-      <button class="btn-auth-provider" onclick="loginWithGoogle()" style="margin-top: 4px; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
-        <svg class="tt-icon" style="color: #2563eb;"><use href="#icon-globe"></use></svg> Войти через Google
-      </button>
-      <div class="auth-vpn-note">
-        <svg class="tt-icon" style="color: var(--accent-amber);"><use href="#icon-lightbulb"></use></svg> <b>Подсказка:</b> если кнопка Telegram выше не загружается в браузере — включите VPN только на момент авторизации, либо войдите через Google (VPN не требуется).
-      </div>
-      <button type="button" onclick="closeAuthOverlay()" style="margin-top:6px; width:100%; padding:10px; border-radius:12px; border:1px solid var(--card-border); background:transparent; color:var(--text-muted); font-size:13px; font-weight:700; cursor:pointer;">Продолжить просмотр как гость</button>
-    </div>
-  </div>
 <!-- БАННЕР МУЛЬТИ-ОХОТЫ НА ЧЕМПИОНОВ (С МИШЕНЬЮ) -->
   <div id="global-bounty-banner" style="display: none; background: linear-gradient(135deg, #7f1d1d 0%, #450a0a 100%); border-bottom: 2px solid #ef4444; color: #fff; text-align: center; padding: 12px; box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4); margin-bottom: 10px; position: relative; overflow: hidden; z-index: 50;">
     <!-- Фоновая мишень -->
@@ -309,6 +293,21 @@
   </div>
   <!-- ЭКРАН 1: ПРОФИЛЬ -->
   <div id="view-profile" class="main-view">
+    <div class="auth-overlay-card" id="mandatory-auth-screen" style="display: none; position: relative; margin-top: 0;">
+      <button type="button" onclick="closeAuthOverlay()" aria-label="Закрыть" style="position:absolute; top:12px; right:14px; width:32px; height:32px; border-radius:50%; border:1px solid var(--card-border); background:var(--row-bg); color:var(--text-muted); font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
+      <h2 style="display:flex; align-items:center; justify-content:center; gap:8px;"><svg class="tt-icon" style="color: var(--accent-amber);"><use href="#icon-lock"></use></svg> Вход в профиль</h2>
+      <p id="auth-overlay-hint">Войдите, чтобы отмечать визиты за столами, искать соперников и сохранять рейтинг Эло:</p>
+      <div class="auth-methods-box">
+        <div id="telegram-login-container" style="min-height: 44px; display: flex; align-items: center; justify-content: center; flex-direction: column; width: 100%;"></div>
+        <button class="btn-auth-provider" onclick="loginWithGoogle()" style="margin-top: 4px; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
+          <svg class="tt-icon" style="color: #2563eb;"><use href="#icon-globe"></use></svg> Войти через Google
+        </button>
+        <div class="auth-vpn-note">
+          <svg class="tt-icon" style="color: var(--accent-amber);"><use href="#icon-lightbulb"></use></svg> <b>Подсказка:</b> если кнопка Telegram выше не загружается в браузере — включите VPN только на момент авторизации, либо войдите через Google (VPN не требуется).
+        </div>
+        <button type="button" onclick="closeAuthOverlay()" style="margin-top:6px; width:100%; padding:10px; border-radius:12px; border:1px solid var(--card-border); background:transparent; color:var(--text-muted); font-size:13px; font-weight:700; cursor:pointer;">Скрыть окно входа</button>
+      </div>
+    </div>
     <div class="profile-card" onclick="handleProfileCardClick(event)">
       <div class="profile-top-row" style="align-items: center; gap: 14px;">
         <!-- Фотокарточка игрока -->
@@ -368,7 +367,7 @@
     <div class="challenges-box" id="open-challenges-box">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
         <div style="font-size: 14px; font-weight: 800; color: var(--text); display:flex; align-items:center; gap:6px;">
-          <svg class="tt-icon" style="color: var(--accent-violet-text);"><use href="#icon-nav-tournaments"></use></svg> Ищу спарринг сегодня
+          <svg class="tt-icon" style="color: var(--accent-violet-text);"><use href="#icon-nav-tournaments"></use></svg> Ищу соперника сегодня
         </div>
         <button class="btn btn-join" style="width: auto; padding: 6px 12px; font-size: 12px; border-radius: 999px;" onclick="openChallengeModal()">+ Ищу игру</button>
       </div>
@@ -1006,12 +1005,12 @@
   <!-- 3. Ваши локальные модули -->
   <script defer src="js/sounds.js?v=12"></script>
   <script defer src="js/config.js?v=11"></script>
-  <script defer src="js/matches.js?v=4"></script>
-  <script defer src="js/radar.js?v=14"></script>
-  <script defer src="js/street.js?v=11"></script>
-  <script defer src="js/quests.js?v=7"></script>
+  <script defer src="js/matches.js?v=5"></script>
+  <script defer src="js/radar.js?v=15"></script>
+  <script defer src="js/street.js?v=12"></script>
+  <script defer src="js/quests.js?v=8"></script>
   <script defer src="js/news.js?v=17"></script>
-  <script defer src="js/app.js?v=140"></script>
+  <script defer src="js/app.js?v=141"></script>
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script defer src="js/tour-roster.js?v=1"></script>
   <script defer src="js/score-confirm.js?v=1"></script>
