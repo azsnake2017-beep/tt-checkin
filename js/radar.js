@@ -77,11 +77,13 @@ function loadParkWeather() {
 
 function handleCheckInClick(loc) { 
   if (isUserVerified()) { checkIn(loc); } 
+  else if (typeof openAuthOverlay === 'function') { openAuthOverlay('Войдите, чтобы отметиться за столом и видеть соперников:'); }
   else { if(typeof customAlert==='function') customAlert("❌ Только авторизованные игроки могут занимать столы!"); }
 }
 
 function handlePlanClick(loc) { 
   if (isUserVerified()) { activePlanningLoc = loc; openModalSmoothly('plan-modal'); } 
+  else if (typeof openAuthOverlay === 'function') { openAuthOverlay('Войдите, чтобы запланировать время тренировки:'); }
   else { if(typeof customAlert==='function') customAlert("❌ Только авторизованные игроки могут планировать тренировки!"); }
 }
 
@@ -471,10 +473,30 @@ function renderAll() {
 // ==========================================
 // ЗАЯВКИ «ИЩУ СОПЕРНИКА» (OPEN CHALLENGES)
 // ==========================================
+window.setChallengeQuickTime = function(val) {
+  var timeEl = document.getElementById('challenge-time-input');
+  var dateEl = document.getElementById('challenge-date-input');
+  var now = new Date();
+  if (dateEl) {
+    var yyyy = now.getFullYear();
+    var mm = ('0' + (now.getMonth() + 1)).slice(-2);
+    var dd = ('0' + now.getDate()).slice(-2);
+    dateEl.value = yyyy + '-' + mm + '-' + dd;
+  }
+  if (!timeEl) return;
+  if (val === 'now') {
+    var soon = new Date(now.getTime() + 15 * 60000);
+    timeEl.value = ('0' + soon.getHours()).slice(-2) + ':' + ('0' + soon.getMinutes()).slice(-2);
+  } else {
+    timeEl.value = val;
+  }
+};
+
 window.openChallengeModal = function() {
   var uid = typeof getVerifiedUserId === 'function' ? getVerifiedUserId() : null;
   if (!uid) {
-    if (typeof customAlert === 'function') customAlert('Сначала авторизуйтесь в клубе!');
+    if (typeof openAuthOverlay === 'function') openAuthOverlay('Войдите, чтобы создать заявку «Ищу спарринг сегодня»:');
+    else if (typeof customAlert === 'function') customAlert('Сначала авторизуйтесь в клубе!');
     return;
   }
   var dateEl = document.getElementById('challenge-date-input');
@@ -557,7 +579,11 @@ window.submitOpenChallenge = function() {
 
 window.acceptOpenChallenge = function(id) {
   var uid = typeof getVerifiedUserId === 'function' ? getVerifiedUserId() : null;
-  if (!uid) { if (typeof customAlert === 'function') customAlert('Авторизуйтесь, чтобы принять вызов!'); return; }
+  if (!uid) {
+    if (typeof openAuthOverlay === 'function') openAuthOverlay('Войдите, чтобы откликнуться на спарринг:');
+    else if (typeof customAlert === 'function') customAlert('Авторизуйтесь, чтобы принять вызов!');
+    return;
+  }
   var name = (typeof currentUserProfile !== 'undefined' && currentUserProfile && currentUserProfile.name) ? currentUserProfile.name : 'Игрок';
   var docRef = db.collection('open_challenges').doc(id);
   docRef.get().then(function(doc) {
@@ -608,7 +634,7 @@ window.listenOpenChallenges = function() {
         '<div>' + actHtml + '</div>' +
       '</div>';
     });
-    box.innerHTML = html || '<span class="empty-note" style="padding: 2px 0;">Пока нет открытых вызовов</span>';
+    box.innerHTML = html || '<span class="empty-note" style="padding: 2px 0;">Пока никто не оставил заявку на сегодня — будь первым!</span>';
   }, function() {});
 };
 

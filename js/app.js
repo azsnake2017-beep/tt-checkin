@@ -225,13 +225,7 @@ function initUserProfile() {
   showAuthRequired(authScreen);
 }
 
-function showAuthRequired(authScreen) {
-    currentUserProfile = { uid: null, name: "", totalMinutes: 0 };
-    if (authScreen) authScreen.style.display = 'flex';
-    
-    document.getElementById('user-name-container').innerHTML = '<span class="user-name-text">Вы: <b style="color: var(--accent-red);">Не авторизован</b></span>';
-    document.getElementById('user-stats-container').innerHTML = '<span class="player-status-tag" style="color: var(--accent-red);">Войдите для доступа к функциям</span>';
-    
+function ensureTelegramAuthWidget() {
     var container = document.getElementById('telegram-login-container');
     if (container && container.children.length === 0) {
       var script = document.createElement('script');
@@ -243,9 +237,37 @@ function showAuthRequired(authScreen) {
       script.setAttribute('data-request-access', 'write');
       container.appendChild(script);
     }
+}
+
+window.openAuthOverlay = function(hint) {
+    var authScreen = document.getElementById('mandatory-auth-screen');
+    var hintEl = document.getElementById('auth-overlay-hint');
+    if (hintEl) {
+      hintEl.innerText = hint || 'Войдите, чтобы отмечать визиты за столами, искать спарринг и сохранять рейтинг Эло:';
+    }
+    ensureTelegramAuthWidget();
+    if (authScreen) authScreen.style.display = 'flex';
+};
+
+window.closeAuthOverlay = function() {
+    var authScreen = document.getElementById('mandatory-auth-screen');
+    if (authScreen) authScreen.style.display = 'none';
+};
+
+function showAuthRequired(authScreen) {
+    currentUserProfile = { uid: null, name: "", totalMinutes: 0 };
+    // Гостевой режим: не блокируем просмотр при открытии, показываем кнопку входа в профиле
+    if (authScreen) authScreen.style.display = 'none';
+    
+    var nameBox = document.getElementById('user-name-container');
+    var statsBox = document.getElementById('user-stats-container');
+    if (nameBox) nameBox.innerHTML = '<span class="user-name-text">Режим: <b style="color: var(--accent-sky);">Гость</b></span>';
+    if (statsBox) statsBox.innerHTML = '<button class="btn btn-join" style="padding:7px 14px; font-size:12px; width:auto; margin-top:4px; border-radius:999px;" onclick="openAuthOverlay()">Войти в профиль</button>';
+    
+    ensureTelegramAuthWidget();
     
     if (typeof window.setAppProgress === 'function') {
-        window.setAppProgress(100, 'Ожидание авторизации...');
+        window.setAppProgress(100, 'Готово');
     }
     
     if(typeof renderAll === 'function') renderAll();
@@ -2613,16 +2635,13 @@ document.addEventListener('DOMContentLoaded', function() {
       jokeEl.style.opacity = '1';
     }
     if (bar) {
-      bar.style.transition = 'width 6s linear';
-      setTimeout(function() { bar.style.width = '100%'; }, 50);
+      bar.style.transition = 'width 1.1s linear';
+      setTimeout(function() { bar.style.width = '100%'; }, 30);
     }
 
     var bootStages = [
-      { ms: 1200, text: 'Загрузка радара площадок и погоды...' },
-      { ms: 2500, text: 'Синхронизация рейтинга Эло и турниров...' },
-      { ms: 3900, text: 'Загрузка новостей и заданий недели...' },
-      { ms: 5000, text: 'Подготовка 3D-арены и кэша...' },
-      { ms: 5700, text: 'Готово! Добро пожаловать в клуб!' }
+      { ms: 400, text: 'Загрузка радара площадок и рейтинга...' },
+      { ms: 900, text: 'Готово! Добро пожаловать в клуб!' }
     ];
     bootStages.forEach(function(st) {
       setTimeout(function() {
@@ -2637,16 +2656,16 @@ document.addEventListener('DOMContentLoaded', function() {
       if (typeof vibrate === 'function') vibrate('medium');
       var loader = document.getElementById('app-preloader');
       if (loader) {
-        loader.style.transition = 'opacity 0.6s ease-out';
+        loader.style.transition = 'opacity 0.35s ease-out';
         loader.style.opacity = '0';
         setTimeout(function() {
           loader.classList.add('hidden');
           loader.style.display = 'none';
           var slidesBox = document.getElementById('gta-preloader-slides');
           if (slidesBox) slidesBox.innerHTML = '';
-        }, 600);
+        }, 350);
       }
-    }, 6200);
+    }, 1200);
   } else {
     if (jokeEl) jokeEl.style.display = 'none';
     if (bar) bar.style.width = '100%';
@@ -3148,7 +3167,7 @@ window.switchNavTab = function(tabId) {
 };
 
 window.initNavTab = function() {
-  var savedTab = sessionStorage.getItem('tt_session_tab') || 'profile';
+  var savedTab = sessionStorage.getItem('tt_session_tab') || 'radar';
   switchNavTab(savedTab);
 };
 

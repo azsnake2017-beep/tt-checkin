@@ -280,9 +280,10 @@
     <svg class="tt-icon"><use href="#icon-flame"></use></svg> Включен буст рейтинга: <span id="global-boost-value" style="font-size: 14px; font-weight: 900;">x2</span>! Очки за победу умножены!
   </div>
   
-  <div class="auth-overlay-card" id="mandatory-auth-screen">
-    <h2 style="display:flex; align-items:center; justify-content:center; gap:8px;"><svg class="tt-icon" style="color: var(--accent-amber);"><use href="#icon-lock"></use></svg> Требуется авторизация</h2>
-    <p>Для доступа к столам, клубному рейтингу и турнирам подтвердите свой профиль игрока:</p>
+  <div class="auth-overlay-card" id="mandatory-auth-screen" style="display: none;">
+    <button type="button" onclick="closeAuthOverlay()" aria-label="Закрыть" style="position:absolute; top:12px; right:14px; width:30px; height:30px; border-radius:50%; border:1px solid var(--card-border); background:var(--row-bg); color:var(--text-muted); font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
+    <h2 style="display:flex; align-items:center; justify-content:center; gap:8px;"><svg class="tt-icon" style="color: var(--accent-amber);"><use href="#icon-lock"></use></svg> Вход в профиль</h2>
+    <p id="auth-overlay-hint">Войдите, чтобы отмечать визиты за столами, искать спарринг и сохранять рейтинг Эло:</p>
     <div class="auth-methods-box">
       <div id="telegram-login-container" style="min-height: 44px; display: flex; align-items: center; justify-content: center; flex-direction: column; width: 100%;"></div>
       <button class="btn-auth-provider" onclick="loginWithGoogle()" style="margin-top: 4px; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
@@ -291,6 +292,7 @@
       <div class="auth-vpn-note">
         <svg class="tt-icon" style="color: var(--accent-amber);"><use href="#icon-lightbulb"></use></svg> <b>Подсказка:</b> если кнопка Telegram выше не загружается в браузере — включите VPN только на момент авторизации, либо войдите через Google (VPN не требуется).
       </div>
+      <button type="button" onclick="closeAuthOverlay()" style="margin-top:6px; width:100%; padding:10px; border-radius:12px; border:1px solid var(--card-border); background:transparent; color:var(--text-muted); font-size:13px; font-weight:700; cursor:pointer;">Продолжить просмотр как гость</button>
     </div>
   </div>
 <!-- БАННЕР МУЛЬТИ-ОХОТЫ НА ЧЕМПИОНОВ (С МИШЕНЬЮ) -->
@@ -306,7 +308,7 @@
     <div style="font-size: 12px; font-weight: 600;">Награда за каждую победу (1х1): <span style="background: #ef4444; color: #fff; padding: 2px 6px; border-radius: 4px; margin-left: 4px; box-shadow: 0 0 8px rgba(239,68,68,0.8);">+100 ЭЛО</span></div>
   </div>
   <!-- ЭКРАН 1: ПРОФИЛЬ -->
-  <div id="view-profile" class="main-view active">
+  <div id="view-profile" class="main-view">
     <div class="profile-card" onclick="handleProfileCardClick(event)">
       <div class="profile-top-row" style="align-items: center; gap: 14px;">
         <!-- Фотокарточка игрока -->
@@ -362,15 +364,15 @@
   </div>
 
   <!-- ЭКРАН 2: РАДАР (ГОРОДСКОЕ СООБЩЕСТВО ЧЕЛЯБИНСК) -->
-  <div id="view-radar" class="main-view">
+  <div id="view-radar" class="main-view active">
     <div class="challenges-box" id="open-challenges-box">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
         <div style="font-size: 14px; font-weight: 800; color: var(--text); display:flex; align-items:center; gap:6px;">
-          <svg class="tt-icon" style="color: var(--accent-violet-text);"><use href="#icon-nav-tournaments"></use></svg> Ищу соперника
+          <svg class="tt-icon" style="color: var(--accent-violet-text);"><use href="#icon-nav-tournaments"></use></svg> Ищу спарринг сегодня
         </div>
-        <button class="btn btn-join" style="width: auto; padding: 6px 12px; font-size: 12px; border-radius: 999px;" onclick="openChallengeModal()">+ Создать заявку</button>
+        <button class="btn btn-join" style="width: auto; padding: 6px 12px; font-size: 12px; border-radius: 999px;" onclick="openChallengeModal()">+ Ищу игру</button>
       </div>
-      <div id="open-challenges-list"><span class="empty-note" style="padding: 2px 0;">Пока нет открытых вызовов</span></div>
+      <div id="open-challenges-list"><span class="empty-note" style="padding: 2px 0;">Пока никто не оставил заявку на сегодня — будь первым!</span></div>
     </div>
 
     <div class="tabs-container radar-subtabs" style="margin-bottom: 0;">
@@ -691,8 +693,8 @@
 
 <!-- BOTTOM NAVIGATION (5 главных вкладок) -->
 <div class="bottom-nav">
-  <a class="nav-item active" id="nav-profile" onclick="switchNavTab('profile')" aria-label="Профиль"><span class="nav-icon"><svg class="tt-icon"><use href="#icon-nav-profile"></use></svg></span><span>Профиль</span></a>
-  <a class="nav-item" id="nav-radar" onclick="switchNavTab('radar')" aria-label="Радар"><span class="nav-icon"><svg class="tt-icon"><use href="#icon-nav-radar"></use></svg></span><span>Радар</span></a>
+  <a class="nav-item" id="nav-profile" onclick="switchNavTab('profile')" aria-label="Профиль"><span class="nav-icon"><svg class="tt-icon"><use href="#icon-nav-profile"></use></svg></span><span>Профиль</span></a>
+  <a class="nav-item active" id="nav-radar" onclick="switchNavTab('radar')" aria-label="Радар"><span class="nav-icon"><svg class="tt-icon"><use href="#icon-nav-radar"></use></svg></span><span>Радар</span></a>
   <a class="nav-item" id="nav-ratings" onclick="switchNavTab('ratings')" aria-label="Рейтинг"><span class="nav-icon"><svg class="tt-icon"><use href="#icon-nav-ratings"></use></svg></span><span>Рейтинг</span></a>
   <a class="nav-item" id="nav-tournaments" onclick="switchNavTab('tournaments')" aria-label="Турниры"><span class="nav-icon"><svg class="tt-icon"><use href="#icon-nav-tournaments"></use></svg></span><span>Турниры</span></a>
   <a class="nav-item" id="nav-quests" onclick="switchNavTab('quests')" aria-label="Задания"><span class="nav-icon"><svg class="tt-icon"><use href="#icon-nav-quests"></use></svg></span><span>Задания</span></a>
@@ -1004,13 +1006,13 @@
 
   <!-- 3. Ваши локальные модули -->
   <script defer src="js/sounds.js?v=12"></script>
-  <script defer src="js/config.js?v=10"></script>
+  <script defer src="js/config.js?v=11"></script>
   <script defer src="js/matches.js?v=4"></script>
-  <script defer src="js/radar.js?v=13"></script>
+  <script defer src="js/radar.js?v=14"></script>
   <script defer src="js/street.js?v=10"></script>
   <script defer src="js/quests.js?v=6"></script>
   <script defer src="js/news.js?v=17"></script>
-  <script defer src="js/app.js?v=139"></script>
+  <script defer src="js/app.js?v=140"></script>
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script defer src="js/tour-roster.js?v=1"></script>
   <script defer src="js/score-confirm.js?v=1"></script>
@@ -1072,6 +1074,13 @@
         <span style="text-align: left; font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Время:</span>
         <input type="time" id="challenge-time-input" class="input-name" value="19:00" style="margin: 0;" />
       </div>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:6px; width:100%;">
+      <button type="button" class="street-chip-btn" onclick="setChallengeQuickTime('now')">⚡ Сейчас</button>
+      <button type="button" class="street-chip-btn" onclick="setChallengeQuickTime('18:00')">18:00</button>
+      <button type="button" class="street-chip-btn" onclick="setChallengeQuickTime('19:00')">19:00</button>
+      <button type="button" class="street-chip-btn" onclick="setChallengeQuickTime('20:00')">20:00</button>
+      <button type="button" class="street-chip-btn" onclick="setChallengeQuickTime('21:00')">21:00</button>
     </div>
     <div style="text-align: left; font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Описание:</div>
     <input type="text" id="challenge-note-input" class="input-name" placeholder="Пожелания (напр.: Эло 1100–1300)" maxlength="60" />

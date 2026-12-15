@@ -204,7 +204,7 @@ function switchNavTab(tabId) {
 }
 
 function initNavTab() {
-  var savedTab = sessionStorage.getItem('tt_session_tab') || 'profile';
+  var savedTab = sessionStorage.getItem('tt_session_tab') || 'radar';
   switchNavTab(savedTab);
 }
 
