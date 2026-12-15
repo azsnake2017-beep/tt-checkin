@@ -35,7 +35,15 @@ var QUEST_POOL = [
 window.renderQuestBoard = function() {
   var content = document.getElementById('quest-board-content');
   var uid = typeof getVerifiedUserId === 'function' ? getVerifiedUserId() : null;
-  if (!content || !uid) return;
+  if (!content) return;
+  if (!uid) {
+    content.innerHTML =
+      '<div style="text-align:center; padding: 14px 8px; display:flex; flex-direction:column; align-items:center; gap:10px;">' +
+        '<span class="empty-note">Войдите в профиль, чтобы выполнять еженедельные задания и получать бонусное Эло</span>' +
+        '<button type="button" class="btn btn-join" style="width:auto; padding:9px 18px; border-radius:999px;" onclick="if(typeof openAuthOverlay===\'function\') openAuthOverlay(\'Войдите, чтобы открыть еженедельные задания:\')">Войти в профиль</button>' +
+      '</div>';
+    return;
+  }
 
   var u = currentUserProfile;
   if (!u || !u.isVerified) { 

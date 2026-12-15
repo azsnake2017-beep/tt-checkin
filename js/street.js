@@ -260,7 +260,7 @@
           '</div>' +
         '</div>';
 
-      marker.bindPopup(popupHtml);
+      marker.bindTooltip(cleanHtml(spot.name), { direction: 'top', offset: [0, -10] });
       marker.on('click', function() {
         selectStreetSpot(spot.id, false);
       });
@@ -346,7 +346,10 @@
 
   function closeAddressSuggestions() {
     var sugEl = document.getElementById('street-address-suggestions');
-    if (sugEl) sugEl.style.display = 'none';
+    if (sugEl) {
+      sugEl.style.display = 'none';
+      sugEl.innerHTML = '';
+    }
   }
 
   window.setStreetDistrictFilter = function(district) {
@@ -450,7 +453,10 @@
     if (!spot) return;
     searchQuery = spot.name;
     var inputEl = document.getElementById('street-address-search');
-    if (inputEl) inputEl.value = spot.name;
+    if (inputEl) {
+      inputEl.value = spot.name;
+      inputEl.blur();
+    }
     var clearBtn = document.getElementById('street-search-clear');
     if (clearBtn) clearBtn.style.display = 'flex';
     closeAddressSuggestions();
@@ -573,7 +579,7 @@
         '<div class="street-selected-head">' +
           '<div style="min-width:0; flex:1;">' +
             '<div class="street-selected-kicker">🏓 Теннисный стол · ' + cleanHtml(spot.district || 'Челябинск') + '</div>' +
-            '<div class="card-title" style="font-size:15px;">' + cleanHtml(spot.name) + '</div>' +
+            '<div class="street-selected-title">' + cleanHtml(spot.name) + '</div>' +
           '</div>' +
           '<div class="street-selected-actions-top">' +
             '<span class="' + badgeCls + '">' + count + ' ' + suf + '</span>' +
@@ -582,9 +588,8 @@
           '</div>' +
         '</div>' +
         '<div class="street-quick-links">' +
-          '<button class="btn-plan street-mini-btn" onclick="focusStreetMapSpot(\'' + escapeJS(spot.id) + '\')">На карте</button>' +
-          (spot.gisUrl ? '<a class="btn-plan street-mini-btn" href="' + cleanHtml(spot.gisUrl) + '" target="_blank" rel="noopener">Маршрут 2ГИС</a>' : '') +
-          '<button class="btn-plan street-mini-btn" onclick="inviteToStreetSpot(\'' + escapeJS(spot.id) + '\')">Позвать играть</button>' +
+          (spot.gisUrl ? '<a class="btn-plan street-mini-btn" href="' + cleanHtml(spot.gisUrl) + '" target="_blank" rel="noopener">🗺 Маршрут 2ГИС</a>' : '') +
+          '<button class="btn-plan street-mini-btn" onclick="inviteToStreetSpot(\'' + escapeJS(spot.id) + '\')">📣 Позвать играть</button>' +
         '</div>' +
         '<div class="section-label">Сейчас играют:</div>' +
         '<div class="player-list">' + playersHtml + '</div>' +
@@ -892,11 +897,8 @@
         streetMap.fitBounds([[lat, lng], [nearest.lat, nearest.lng]], { padding: [40, 40], maxZoom: 16 });
       }
 
-      // Выбрать стол (карточка снизу) и открыть попап на карте
+      // Выбрать стол (карточка снизу)
       selectStreetSpot(nearest.id, false);
-      if (streetMarkersById[nearest.id]) {
-        streetMarkersById[nearest.id].openPopup();
-      }
 
       // Обновить кикер карточки с дистанцией
       setTimeout(function() {

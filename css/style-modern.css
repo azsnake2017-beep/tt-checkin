@@ -1641,3 +1641,72 @@ body {
   0% { transform: scale(0.85); opacity: 0.9; }
   100% { transform: scale(1.65); opacity: 0; }
 }
+
+/* ---- UX-доработки Уличных столов и мобильной эргономики ---- */
+#radar-street-content {
+  padding-bottom: 18px;
+}
+.street-search-input {
+  padding-right: 44px !important;
+}
+.street-search-clear {
+  width: 32px !important;
+  height: 32px !important;
+  right: 6px !important;
+  font-size: 13px !important;
+}
+.street-quick-tabs {
+  flex-wrap: wrap !important;
+  overflow-x: visible !important;
+  gap: 7px !important;
+}
+.street-chip-btn {
+  min-height: 36px !important;
+  padding: 7px 13px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.gta-radar-map {
+  height: 345px !important;
+}
+.leaflet-touch .leaflet-bar a {
+  width: 34px !important;
+  height: 34px !important;
+  line-height: 34px !important;
+}
+.street-dropdown-menu {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+}
+.street-selected-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.25;
+  margin-top: 2px;
+}
+.street-fav-toggle-btn {
+  min-height: 36px !important;
+  padding: 6px 12px !important;
+  font-size: 12px !important;
+}
+.street-close-selected-btn {
+  width: 36px !important;
+  height: 36px !important;
+  font-size: 14px !important;
+}
+.street-mini-btn {
+  min-height: 38px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+.btn-info {
+  min-width: 34px !important;
+  min-height: 34px !important;
+  width: 34px !important;
+  height: 34px !important;
+  font-size: 14px !important;
+}
