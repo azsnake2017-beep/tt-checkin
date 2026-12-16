@@ -1710,3 +1710,20 @@ body {
   height: 34px !important;
   font-size: 14px !important;
 }
+
+/* Чистая двухстрочная шапка карточки уличного стола на узких экранах */
+.street-selected-head {
+  flex-direction: column-reverse !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+}
+.street-selected-actions-top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  gap: 8px !important;
+}
+.street-selected-actions-top .counter {
+  margin-right: auto !important;
+}
