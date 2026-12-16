@@ -436,7 +436,7 @@ function renderAll() {
       if(btnBox) {
         var ico = typeof ttIcon === 'function' ? ttIcon : function(id){ return ''; };
         if (!myUid) {
-          btnBox.innerHTML = '<button class="btn btn-join" style="background: var(--card-border);" onclick="customAlert(\'Сначала авторизуйтесь!\')">' + ico('icon-lock') + ' Войти в клуб</button>';
+          btnBox.innerHTML = '<button class="btn btn-join" style="background: var(--card-border);" onclick="if(typeof openAuthOverlay===\'function\') openAuthOverlay(\'Войдите в профиль, чтобы отметиться за столом:\')">' + ico('icon-lock') + ' Войти в профиль</button>';
         } else if (activePlayerObj) { 
             if(typeof currentUserActiveLoc !== 'undefined') currentUserActiveLoc = loc; 
             if(typeof currentUserActivePlayer !== 'undefined') currentUserActivePlayer = activePlayerObj; 
@@ -643,3 +643,66 @@ document.addEventListener('DOMContentLoaded', function() {
     if (typeof listenOpenChallenges === 'function') listenOpenChallenges();
   }, 600);
 });
+
+// ==========================================
+// ЛЕНИВАЯ ЗАГРУЗКА КАРТЫ И УЛИЧНЫХ СТОЛОВ
+// ==========================================
+(function() {
+  var streetModulePromise = null;
+  function loadCssOnce(href) {
+    if (document.querySelector('link[href="' + href + '"]')) return;
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = href;
+    l.crossOrigin = '';
+    document.head.appendChild(l);
+  }
+  function loadScript(src) {
+    return new Promise(function(resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      if (src.indexOf('http') === 0) s.crossOrigin = '';
+      s.onload = resolve;
+      s.onerror = reject;
+      document.body.appendChild(s);
+    });
+  }
+  window.ensureStreetModule = function() {
+    if (streetModulePromise) return streetModulePromise;
+    loadCssOnce('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
+    var pLeaflet = (typeof L !== 'undefined')
+      ? Promise.resolve()
+      : loadScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js');
+    streetModulePromise = pLeaflet.then(function() {
+      return loadScript('js/street.js?v=13');
+    });
+    return streetModulePromise;
+  };
+  if (typeof window.switchRadarMode !== 'function') {
+    window.switchRadarMode = function(mode) {
+      var isStreet = (mode === 'street');
+      var btnClubs = document.getElementById('radar-tab-btn-clubs');
+      var btnStreet = document.getElementById('radar-tab-btn-street');
+      var clubsEl = document.getElementById('radar-clubs-content');
+      var streetEl = document.getElementById('radar-street-content');
+      if (btnClubs) btnClubs.classList.toggle('active', !isStreet);
+      if (btnStreet) btnStreet.classList.toggle('active', isStreet);
+      if (clubsEl) clubsEl.style.display = isStreet ? 'none' : 'flex';
+      if (streetEl) streetEl.style.display = isStreet ? 'flex' : 'none';
+      if (!isStreet) return;
+
+      var selBox = document.getElementById('street-selected-spot');
+      if (selBox && !selBox.innerHTML.trim()) {
+        selBox.innerHTML = '<div class="street-empty-hint">⏳ Загружаем карту и 465 уличных столов...</div>';
+      }
+      window.ensureStreetModule().then(function() {
+        if (typeof window.switchRadarMode === 'function') {
+          window.switchRadarMode('street');
+        }
+      }).catch(function() {
+        if (selBox) selBox.innerHTML = '<div class="street-empty-hint">Не удалось загрузить карту. Проверьте интернет.</div>';
+      });
+    };
+  }
+})();

@@ -829,9 +829,13 @@
     }, function() {});
   }
 
-  document.addEventListener('DOMContentLoaded', function() {
-    setTimeout(startStreetListeners, 700);
-  });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      setTimeout(startStreetListeners, 700);
+    });
+  } else {
+    setTimeout(startStreetListeners, 30);
+  }
 
   /* =====================================================
    * ГЕОЛОКАЦИЯ — найти ближайший стол

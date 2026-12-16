@@ -2402,6 +2402,13 @@ window.toggleArchiveTour = function(id) {
 };
 
 function listenRatings() {
+  var listElInit = document.getElementById('rating-list');
+  if (listElInit) {
+    try {
+      var cachedRatingHtml = localStorage.getItem('tt_cache_rating_html_v1');
+      if (cachedRatingHtml) listElInit.innerHTML = cachedRatingHtml;
+    } catch (e) {}
+  }
   db.collection('users').onSnapshot({ includeMetadataChanges: true }, function(snap) {
     var listEl = document.getElementById('rating-list');
     if (!listEl) return;
@@ -2490,6 +2497,9 @@ function listenRatings() {
       } catch(e) {}
     });
     listEl.innerHTML = html || '<span class="empty-note">Сыграйте первый матч!</span>';
+    if (html) {
+      try { localStorage.setItem('tt_cache_rating_html_v1', html); } catch (e) {}
+    }
     
     if (typeof updateProfileDisplay === 'function') updateProfileDisplay(); 
   }, function(err) {});
@@ -2726,6 +2736,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
       targetLocs.forEach(function(loc) {
         try {
+          try {
+            var cachedLocs = localStorage.getItem('tt_cache_locations_v1');
+            if (cachedLocs && typeof locationsData !== 'undefined') {
+              var parsedLocs = JSON.parse(cachedLocs);
+              Object.keys(parsedLocs).forEach(function(k) { locationsData[k] = parsedLocs[k]; });
+              if (typeof renderAll === 'function') renderAll();
+            }
+          } catch (e) {}
+          var locCacheSaveTimer = null;
           db.collection('locations').doc(loc).onSnapshot(function(doc) {  
               try {  
                   var data = doc.data() || {};  
@@ -2733,7 +2752,11 @@ document.addEventListener('DOMContentLoaded', function() {
                      if (!locationsData[loc]) locationsData[loc] = { players: [], plans: [] };
                      locationsData[loc].plans = data.plans || [];  
                      locationsData[loc].players = (data.players || []).map(function(p) { return typeof p === 'string' ? { name: p, time: Date.now(), uid: p, maxLimitMs: (typeof DEFAULT_LIMIT_MS !== 'undefined' ? DEFAULT_LIMIT_MS : 7200000) } : p; });  
-                     if(typeof renderAll === 'function') renderAll();  
+                     if(typeof renderAll === 'function') renderAll();
+                     clearTimeout(locCacheSaveTimer);
+                     locCacheSaveTimer = setTimeout(function() {
+                       try { localStorage.setItem('tt_cache_locations_v1', JSON.stringify(locationsData)); } catch (e) {}
+                     }, 300);
                   }
               } catch(e){}  
           }, function(err) {});
