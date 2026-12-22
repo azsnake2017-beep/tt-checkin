@@ -42,7 +42,7 @@ function updateAdminControls() {
   var btnAddStreet = document.getElementById('btn-add-street-spot');
   if (btnAddStreet) btnAddStreet.style.display = isAdmin ? 'inline-flex' : 'none';
   
-  ['vostok', 'tttop', 'olimp', 'chemk'].forEach(function(loc) {
+  ['vostok', 'blabla'].forEach(function(loc) {
     var btnEditAnn = document.getElementById('btn-edit-announcement-' + loc);
     if (btnEditAnn) btnEditAnn.style.display = isAdmin ? 'block' : 'none';
   });
@@ -2732,7 +2732,7 @@ document.addEventListener('DOMContentLoaded', function() {
       // Подписка на все локации из городского реестра (Челябинск)
       var targetLocs = (typeof ALL_LOCATIONS !== 'undefined' && Array.isArray(ALL_LOCATIONS)) 
           ? ALL_LOCATIONS 
-          : ['park', 'vostok', 'tttop', 'olimp', 'chemk'];
+          : ['park', 'vostok', 'blabla'];
 
       targetLocs.forEach(function(loc) {
         try {
@@ -2771,7 +2771,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             var hallKeys = (typeof HALL_LOCATIONS !== 'undefined' && Array.isArray(HALL_LOCATIONS))
                 ? HALL_LOCATIONS
-                : ['vostok', 'tttop', 'olimp', 'chemk'];
+                : ['vostok', 'blabla'];
 
             hallKeys.forEach(function(loc) {
                 var badgeBox = document.getElementById('announcement-box-' + loc);
