@@ -1,4 +1,4 @@
-﻿// js/config.js — Утилиты, анимации, переключатели и автономные модули
+// js/config.js — Утилиты, анимации, переключатели и автономные модули
 
 function checkBrowserCompatibility() {
   var isSupported = true;
@@ -27,13 +27,13 @@ function parseTime(val) {
   return Number(val) || 0;
 }
 
-function cleanHtml(str) { 
-  return str ? String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : ''; 
+function cleanHtml(str) {
+  return str ? String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : '';
 }
 
-function formatTime(ts) { 
+function formatTime(ts) {
   var t = parseTime(ts);
-  return new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); 
+  return new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
 function formatMinutes(mins) {
@@ -42,9 +42,9 @@ function formatMinutes(mins) {
   return Math.floor(mins / 60) + ' ч ' + (mins % 60) + ' мин';
 }
 
-function formatDuration(ts) { 
+function formatDuration(ts) {
   var t = parseTime(ts);
-  return formatMinutes(Math.floor((Date.now() - t) / 60000)); 
+  return formatMinutes(Math.floor((Date.now() - t) / 60000));
 }
 
 function formatUntil(ts) {
@@ -82,7 +82,7 @@ window.__TT_DYNAMIC_BADGES = {}; // Глобальное хранилище пе
 function getCustomBadge(uid) {
   if (!uid) return '';
   var badges = [];
-  
+
   // 1. Статические бейджи (Назначаются навсегда конкретным UID)
   if (uid === 'google_XUE0DYY6WoMfkI3TmG7o2HqPUEm1') badges.push('<span class="platform-badge badge-teacher">Учитель 🎓</span>');
   if (uid === 'tg_750209461') badges.push('<span class="platform-badge badge-temshik">Темщик 🕶️</span>');
@@ -154,7 +154,7 @@ function customAlert(msg) {
   if (txt) txt.innerText = msg;
   if (el) el.style.display = 'flex';
 }
-function closeCustomAlert() { 
+function closeCustomAlert() {
   closeModalSmoothly('custom-alert-modal');
 }
 
@@ -190,10 +190,10 @@ function switchNavTab(tabId) {
   var navEl = document.getElementById('nav-' + tabId);
   if(viewEl) viewEl.classList.add('active');
   if(navEl) navEl.classList.add('active');
-  window.scrollTo(0, 0); 
-  
+  window.scrollTo(0, 0);
+
   sessionStorage.setItem('tt_session_tab', tabId);
-  
+
   if (tabId === 'radar' && typeof updateAdminControls === 'function') {
     updateAdminControls();
   }
@@ -215,14 +215,14 @@ function switchTab(tab) {
   var viewTime = document.getElementById('view-time-content');
 
   if (tab === 'rating') {
-    if (tabRating) tabRating.classList.add('active'); 
+    if (tabRating) tabRating.classList.add('active');
     if (tabTime) tabTime.classList.remove('active');
-    if (viewRating) viewRating.style.display = 'flex'; 
+    if (viewRating) viewRating.style.display = 'flex';
     if (viewTime) viewTime.style.display = 'none';
   } else {
-    if (tabTime) tabTime.classList.add('active'); 
+    if (tabTime) tabTime.classList.add('active');
     if (tabRating) tabRating.classList.remove('active');
-    if (viewTime) viewTime.style.display = 'flex'; 
+    if (viewTime) viewTime.style.display = 'flex';
     if (viewRating) viewRating.style.display = 'none';
   }
 }
@@ -230,42 +230,34 @@ function switchTab(tab) {
 // ==========================================
 // ГОРОДСКОЙ РЕЕСТР ЛОКАЦИЙ ЧЕЛЯБИНСКА
 // ==========================================
-var ALL_LOCATIONS = ['park', 'vostok', 'tttop', 'olimp', 'chemk'];
-var HALL_LOCATIONS = ['vostok', 'tttop', 'olimp', 'chemk']; // Крытые площадки с анонсами встреч
+var ALL_LOCATIONS = ['park', 'vostok', 'blabla'];
+var HALL_LOCATIONS = ['vostok', 'blabla']; // Крытые площадки с анонсами встреч
 
 var LOCATIONS_CONFIG = {
   park:   { name: "Парк им. Тищенко", desc: "Столы на свежем воздухе", type: "park", logo: "assets/locations/loc_park.jpg" },
   vostok: { name: "ДК «Восток»", desc: "ул. Сталеваров, 5а", type: "hall", logo: "assets/locations/loc_vostok.jpg" },
-  tttop:  { name: "Клуб «ТТ Топ»", desc: "пр. Победы, 348 ст. 1 (2 этаж)", type: "hall", logo: "assets/locations/loc_tttop.jpg" },
-  olimp:  { name: "СОК МУ «Олимп»", desc: "с. Долгодеревенское, ул. 1 Мая, 120А/1", type: "hall", logo: "assets/locations/loc_olimp.jpg" },
-  chemk:  { name: "ДС «ЧЭМК»", desc: "ул. Российская, 36", type: "hall", logo: "assets/locations/loc_chemk.jpg" }
+  blabla: { name: "Bla Bla Bar", desc: "ул. Кирова, 104", type: "hall", logo: "assets/locations/loc_blabla.svg" }
 };
 
 var LOCATION_NAMES = {
   park:   "в Парке им. Тищенко 🌳",
   vostok: "в ДК «Восток» 🏛",
-  tttop:  "в клубе «ТТ Топ» (пр. Победы, 348) 🏓",
-  olimp:  "в СОК «Олимп» (Долгодеревенское) 🏅",
-  chemk:  "в ДС «ЧЭМК» (Российская, 36) ⚡"
+  blabla: "в Bla Bla Bar (ул. Кирова, 104) 🏓"
 };
 
 var locationsData = {
   park:   { players: [], plans: [] },
   vostok: { players: [], plans: [] },
-  tttop:  { players: [], plans: [] },
-  olimp:  { players: [], plans: [] },
-  chemk:  { players: [], plans: [] }
+  blabla: { players: [], plans: [] }
 };
 
 var announcementsData = {
   vostok: null,
-  tttop:  null,
-  olimp:  null,
-  chemk:  null
+  blabla: null
 };
 
 // Плавное переключение шторки карточек с памятью состояния
-function toggleCard(loc) { 
+function toggleCard(loc) {
   if (typeof vibrate === 'function') vibrate('medium');
   var c = document.getElementById('card-' + loc);
   if (!c) return;
@@ -316,8 +308,8 @@ var firebaseConfig = {
   appId: "1:763705864834:web:d9035408eaf3e31d0efa9b"
 };
 
-if (!firebase.apps.length) { 
-  firebase.initializeApp(firebaseConfig); 
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
 }
 var db = firebase.firestore();
 
@@ -346,7 +338,7 @@ function sendTelegramAlert(text) {
 
   if (lastSentSign === textSignature && (now - lastSentTime < 60000)) {
     console.log("Анти-спам: точный дубль заблокирован.");
-    return; 
+    return;
   }
 
   var isTableAlert = text.indexOf('уже у стола') !== -1 || text.indexOf('покинул стол') !== -1;
@@ -363,7 +355,7 @@ function sendTelegramAlert(text) {
   localStorage.setItem('tt_last_msg_time', now.toString());
 
   var targetUrl = GOOGLE_GATEWAY_URL + '?text=' + encodeURIComponent(text);
-  
+
   if (window.fetch) {
     fetch(targetUrl, { mode: 'no-cors' }).catch(function(e) { console.log('TG alert muted error'); });
   } else {
@@ -386,10 +378,10 @@ function sendDevicePushNotification(title, body) {
 function shareModalUrl() {
   if (!currentModalUrl) return;
   var shareText = "Присоединяйся к клубу любителей настольного тенниса Челябинска!";
-  if (navigator.share) { 
-      navigator.share({ title: 'Настольный теннис Челябинск', text: shareText, url: currentModalUrl }).catch(function(){}); 
-  } else { 
-      navigator.clipboard.writeText(shareText + ' ' + currentModalUrl).then(function() { customAlert("📋 Ссылка скопирована!"); }); 
+  if (navigator.share) {
+      navigator.share({ title: 'Настольный теннис Челябинск', text: shareText, url: currentModalUrl }).catch(function(){});
+  } else {
+      navigator.clipboard.writeText(shareText + ' ' + currentModalUrl).then(function() { customAlert("📋 Ссылка скопирована!"); });
   }
 }
 
@@ -397,15 +389,15 @@ function openQrModal(type) {
   var targetUrl = "https://azsnake2017-beep.github.io/tt-checkin/";
   var title = "QR-код приложения";
   var desc = "Покажите этот QR-код друзьям для быстрого доступа:";
-  
-  if (type === 'tg') { 
-    targetUrl = TELEGRAM_CHAT_URL; 
-    title = "QR-код Telegram чата"; 
-    desc = "Отсканируйте, чтобы присоединиться к Telegram-чату клуба:"; 
-  } else if (type === 'max') { 
-    targetUrl = MAX_CHAT_URL; 
-    title = "QR-код МАКС чата"; 
-    desc = "Отсканируйте, чтобы присоединиться к МАКС-чату клуба:"; 
+
+  if (type === 'tg') {
+    targetUrl = TELEGRAM_CHAT_URL;
+    title = "QR-код Telegram чата";
+    desc = "Отсканируйте, чтобы присоединиться к Telegram-чату клуба:";
+  } else if (type === 'max') {
+    targetUrl = MAX_CHAT_URL;
+    title = "QR-код МАКС чата";
+    desc = "Отсканируйте, чтобы присоединиться к МАКС-чату клуба:";
   }
 
   currentModalUrl = targetUrl;
@@ -433,8 +425,8 @@ function openQrModal(type) {
   document.getElementById('qr-modal').style.display = 'flex';
 }
 
-function closeQrModal() { 
-  closeModalSmoothly('qr-modal'); 
+function closeQrModal() {
+  closeModalSmoothly('qr-modal');
   setTimeout(function() {
     var container = document.getElementById('qr-canvas-container');
     if (container) container.innerHTML = '';
@@ -442,10 +434,10 @@ function closeQrModal() {
 }
 
 function openExternalLink(url) {
-  if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openLink) { 
-      window.Telegram.WebApp.openLink(url); 
-  } else { 
-      window.open(url, '_blank'); 
+  if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openLink) {
+      window.Telegram.WebApp.openLink(url);
+  } else {
+      window.open(url, '_blank');
   }
 }
 
@@ -461,7 +453,7 @@ function getInventoryRowHtml(icon, label, value, searchPrefix) {
 // ==========================================
 function triggerConfetti() {
   if (typeof confetti !== 'function') return;
-  
+
   var duration = 3000;
   var end = Date.now() + duration;
 
@@ -492,14 +484,14 @@ function showAchievement(title, icon, name, desc) {
   document.getElementById('ach-icon').innerText = icon;
   document.getElementById('ach-name').innerText = name;
   document.getElementById('ach-desc').innerText = desc;
-  
+
   var modal = document.getElementById('achievement-modal');
   if (modal) modal.style.display = 'flex';
-  
+
   if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
     window.Telegram.WebApp.HapticFeedback.notificationOccurred('success');
   }
-  
+
   triggerConfetti();
 }
 
