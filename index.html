@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
@@ -672,6 +672,15 @@
         <button class="btn btn-join" style="width: auto; padding: 10px; margin: 0; background: var(--accent-red); color: #fff;" onclick="saveBounty()">Объявить охоту</button>
       </div>
       <button class="btn btn-leave" style="margin-top: 8px; width: 100%; padding: 6px;" onclick="clearBounty()">❌ Отменить охоту</button>
+    </div>
+
+    <!-- КНОПКА: УПРАВЛЕНИЕ TELEGRAM-БОТОМ -->
+    <div style="margin-top: 12px; border-top: 1px dashed var(--card-border); padding-top: 12px;">
+      <h4 style="font-size: 14px; color: var(--accent-sky); margin-bottom: 6px;">🤖 Управление Telegram-ботом (@tennis_club_chmz_bot)</h4>
+      <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.35;">
+        Ежедневные факты, ролики и темы (GMT+5), проверка новичков, антиспам, ИИ-ответы и журнал модерации.
+      </div>
+      <a href="https://ttchmz-bot.cloud.run" target="_blank" rel="noopener noreferrer" class="btn btn-join" style="display: block; text-align: center; text-decoration: none; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); color: #fff; font-weight: 700; margin: 0;" onclick="if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openLink) { event.preventDefault(); window.Telegram.WebApp.openLink('https://ttchmz-bot.cloud.run'); }">🏓 Открыть панель бота</a>
     </div>
 
     <button class="btn btn-leave" style="margin-top: 12px;" onclick="closeAdminMenu()">Вернуться назад</button>
