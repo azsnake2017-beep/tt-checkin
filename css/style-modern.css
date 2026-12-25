@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    СТИЛЬ-МОДЕРН — Этап 1: материалы, типографика, фиолетово-синий акцент
    Подключается ПОСЛЕ style.css и переопределяет оформление.
    Разметка и JS не меняются. Откат: удалить <link> из index.html.
@@ -1554,7 +1554,7 @@ body {
   line-height: 1.4;
 }
 
-/* ---- ������ ���������� ������ �� ���� ---- */
+/* ---- ������ ���������� ������ �� ���� ---- */
 .street-geo-btn {
   border-color: rgba(59, 130, 246, 0.45) !important;
   background: rgba(59, 130, 246, 0.08) !important;
@@ -1768,3 +1768,123 @@ body {
     grid-template-columns: repeat(4, 1fr) !important;
   }
 }
+
+/* ==========================================
+   УНИВЕРСАЛЬНЫЙ АДАПТИВ: ТЕЛЕФОН / ПЛАНШЕТ / ПК
+   ========================================== */
+.club-header-text { min-width: 0; }
+.club-header-text h1 {
+  font-size: clamp(14px, 1.4vw, 19px);
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+.club-header-text p {
+  font-size: clamp(11px, 1vw, 13px);
+}
+.leader-row, .player-row, .tour-match-row, .profile-top-row {
+  min-width: 0;
+}
+.leader-name-text, .player-name, .tour-match-row span {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.tour-match-row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (min-width: 768px) {
+  body {
+    max-width: none !important;
+    padding: 20px 24px !important;
+  }
+  #main-top-header, .header-container, .container { width: 100% !important; max-width: 760px !important;
+    gap: 16px !important;
+    padding-bottom: 108px !important;
+  }
+  .header-row, .club-header {
+    max-width: 100% !important;
+  }
+  .club-header {
+    padding: 18px 22px !important;
+    border-radius: 20px !important;
+  }
+  .club-logo {
+    width: 56px !important;
+    height: 56px !important;
+  }
+  .leader-name-text {
+    max-width: 280px !important;
+  }
+  .bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+  .modal-overlay {
+    align-items: center !important;
+    padding: 24px !important;
+  }
+  .modal-box {
+    max-width: 480px !important;
+    border-radius: 22px !important;
+    border-bottom: 1px solid var(--card-border) !important;
+    padding: 24px !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55) !important;
+    transform: scale(0.96) !important;
+  }
+  .modal-overlay[style*="display: flex"] > .modal-box {
+    transform: scale(1) !important;
+  }
+  .modal-box::after {
+    display: none !important;
+  }
+  .bottom-nav {
+    max-width: 640px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    border-radius: 20px 20px 0 0 !important;
+    border: 1px solid var(--card-border) !important;
+    border-bottom: none !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  #main-top-header, .header-container, .container { max-width: 1120px !important; }
+  .card, .profile-card, .rating-card, .leaderboard-card, .auth-overlay-card {
+    padding: 20px 22px !important;
+  }
+  .card-title {
+    font-size: 19px !important;
+  }
+  .card-desc, .quest-desc {
+    font-size: 14px !important;
+    line-height: 1.45 !important;
+  }
+  .tour-groups-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+    align-items: start;
+  }
+  #radar-clubs-content {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+    align-items: start;
+  }
+  #view-ratings .rating-card, #view-ratings .leaderboard-card {
+    width: 100%;
+  }
+}
+
+@media (min-width: 1320px) {
+  #main-top-header, .header-container, .container { max-width: 1260px !important; }
+  .tour-groups-grid {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important;
+  }
+}
+
+.card-header { flex-wrap: wrap !important; gap: 8px !important; }
+.card-header > div:first-child { min-width: 0; flex: 1 1 auto; }
+
+#telegram-login-container, #guest-telegram-login-container { max-width: 100%; overflow: hidden; }
+
