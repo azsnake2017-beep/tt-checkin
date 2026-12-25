@@ -1040,8 +1040,9 @@ function closeUserInfoModal() { if(typeof closeModalSmoothly === 'function') clo
 
 function openTournamentModal(tourId) { 
   if (!isSuperAdmin()) return; currentEditingTourId = (tourId && typeof tourId === 'string') ? tourId : null; var btn = document.getElementById('btn-save-tour');
-  if (currentEditingTourId) { btn.innerText = 'Сохранить изменения'; db.collection('tournaments').doc(currentEditingTourId).get().then(function(doc) { if (doc.exists) { var d = doc.data(); document.getElementById('tour-title').value = d.title || ''; document.getElementById('tour-date').value = d.rawDate || ''; document.getElementById('tour-desc').value = d.desc || ''; } }); } 
-  else { btn.innerText = 'Создать'; document.getElementById('tour-title').value = ''; document.getElementById('tour-date').value = ''; document.getElementById('tour-desc').value = ''; }
+  var tSel = document.getElementById('tour-tables-select');
+  if (currentEditingTourId) { btn.innerText = 'Сохранить изменения'; db.collection('tournaments').doc(currentEditingTourId).get().then(function(doc) { if (doc.exists) { var d = doc.data(); document.getElementById('tour-title').value = d.title || ''; document.getElementById('tour-date').value = d.rawDate || ''; document.getElementById('tour-desc').value = d.desc || ''; if (tSel) tSel.value = String(d.tablesCount || 2); } }); } 
+  else { btn.innerText = 'Создать'; document.getElementById('tour-title').value = ''; document.getElementById('tour-date').value = ''; document.getElementById('tour-desc').value = ''; if (tSel) tSel.value = '5'; }
   openModalSmoothly('tournament-modal');
 }
 function closeTournamentModal() { if(typeof closeModalSmoothly === 'function') closeModalSmoothly('tournament-modal'); }
@@ -1051,6 +1052,8 @@ function saveTournament() {
   var title = document.getElementById('tour-title').value.trim();
   var dateVal = document.getElementById('tour-date').value;
   var desc = document.getElementById('tour-desc').value.trim();
+  var tSel = document.getElementById('tour-tables-select');
+  var tablesCount = tSel ? (parseInt(tSel.value, 10) || 2) : 2;
   
   if (!title) { if(typeof customAlert === 'function') customAlert('Введите название турнира'); return; }
   
@@ -1060,7 +1063,7 @@ function saveTournament() {
       dateStr = d.toLocaleString([], {day: '2-digit', month: '2-digit', hour: '2-digit', minute:'2-digit'}); 
   }
   
-  var obj = { title: title, dateStr: dateStr, rawDate: dateVal, desc: desc };
+  var obj = { title: title, dateStr: dateStr, rawDate: dateVal, desc: desc, tablesCount: tablesCount };
   
   if (currentEditingTourId) { 
       // Режим редактирования существующего турнира
@@ -1344,8 +1347,9 @@ function buildTournamentSummaryHtml(tourData) {
     ensurePlayer(p.uid, p.name, p.elo);
   });
   if (tourData.groups) {
-    (tourData.groups.A || []).forEach(function(p) { ensurePlayer(p.uid, p.name, 1000); });
-    (tourData.groups.B || []).forEach(function(p) { ensurePlayer(p.uid, p.name, 1000); });
+    Object.keys(tourData.groups).sort().forEach(function(gKey) {
+      (tourData.groups[gKey] || []).forEach(function(p) { ensurePlayer(p.uid, p.name, 1000); });
+    });
   }
 
   var matches = tourData.matches || [];
@@ -1585,6 +1589,58 @@ function startTournament(id, type) {
       return;
     }
 
+    if (type === 'groups4' || type === 'groups8') {
+      var numGroups = type === 'groups8' ? 8 : 4;
+      if (parts.length < numGroups * 2) {
+        if (typeof customAlert === 'function') customAlert('Для ' + numGroups + ' групп нужно минимум ' + (numGroups * 2) + ' участников!');
+        return;
+      }
+      var groupNames = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].slice(0, numGroups);
+      var groupsObj = {};
+      groupNames.forEach(function(gn) { groupsObj[gn] = []; });
+
+      var sortedPlayers = parts.slice().sort(function(a, b) {
+        return (parseInt(b.elo, 10) || 1000) - (parseInt(a.elo, 10) || 1000);
+      });
+      // Змейка посева по N группам
+      for (var sIdx = 0; sIdx < sortedPlayers.length; sIdx++) {
+        var cycle = Math.floor(sIdx / numGroups);
+        var posInCycle = sIdx % numGroups;
+        var gIndex = (cycle % 2 === 0) ? posInCycle : (numGroups - 1 - posInCycle);
+        var gName = groupNames[gIndex];
+        groupsObj[gName].push({ uid: sortedPlayers[sIdx].uid, name: sortedPlayers[sIdx].name, pts: 0, w: 0, l: 0 });
+      }
+
+      var roundsByGroup = {};
+      var maxRoundsN = 0;
+      groupNames.forEach(function(gn) {
+        var rds = buildBergerRounds(groupsObj[gn], gn);
+        roundsByGroup[gn] = rds;
+        if (rds.length > maxRoundsN) maxRoundsN = rds.length;
+      });
+
+      var matchesN = [];
+      var ordN = 1;
+      for (var rIdx = 0; rIdx < maxRoundsN; rIdx++) {
+        var maxPairsR = 0;
+        groupNames.forEach(function(gn) {
+          var arr = roundsByGroup[gn][rIdx] || [];
+          if (arr.length > maxPairsR) maxPairsR = arr.length;
+        });
+        for (var pairIdx = 0; pairIdx < maxPairsR; pairIdx++) {
+          groupNames.forEach(function(gn) {
+            var arr = roundsByGroup[gn][rIdx] || [];
+            if (arr[pairIdx]) {
+              arr[pairIdx].orderNum = ordN++;
+              matchesN.push(arr[pairIdx]);
+            }
+          });
+        }
+      }
+      ref.update({ status: 'active', format: type, groups: groupsObj, matches: matchesN });
+      return;
+    }
+
     var grpA = [], grpB = [];
     if (type === 'smart') {
       var sorted = parts.slice().sort(function(a,b) { return (parseInt(b.elo, 10) || 1000) - (parseInt(a.elo, 10) || 1000); });
@@ -1627,18 +1683,78 @@ function generatePlayoffs(id) {
   ref.get().then(function(doc) {
     if (!doc.exists) return; 
     var data = doc.data();
-    var aRaw = (data.groups && data.groups.A) ? data.groups.A : []; 
-    var bRaw = (data.groups && data.groups.B) ? data.groups.B : [];
-    var a = aRaw.slice().sort(function(x,y) { return (y.w||0) - (x.w||0) || (y.pts||0) - (x.pts||0); }); 
-    var b = bRaw.slice().sort(function(x,y) { return (y.w||0) - (x.w||0) || (y.pts||0) - (x.pts||0); });
+    var groupsMap = data.groups || {};
+    var gKeys = Object.keys(groupsMap).sort().filter(function(k) { return (groupsMap[k] || []).length > 0; });
+
+    var sortGrp = function(arr) {
+      return arr.slice().sort(function(x, y) { return (y.w || 0) - (x.w || 0) || (y.pts || 0) - (x.pts || 0); });
+    };
+
+    var matches = data.matches || [];
+    var nextNum = matches.length + 1;
+
+    // 8 групп -> 1/8 финала (Топ-16, до 2 побед)
+    if (gKeys.length === 8) {
+      var sg8 = {};
+      for (var i8 = 0; i8 < gKeys.length; i8++) {
+        sg8[gKeys[i8]] = sortGrp(groupsMap[gKeys[i8]]);
+        if (sg8[gKeys[i8]].length < 2) {
+          if (typeof customAlert === 'function') customAlert('В каждой группе должно быть минимум 2 игрока!');
+          return;
+        }
+      }
+      var pairs16 = [
+        ['A', 0, 'B', 1], ['C', 0, 'D', 1], ['E', 0, 'F', 1], ['G', 0, 'H', 1],
+        ['B', 0, 'A', 1], ['D', 0, 'C', 1], ['F', 0, 'E', 1], ['H', 0, 'G', 1]
+      ];
+      pairs16.forEach(function(pr, idx) {
+        var p1 = sg8[pr[0]][pr[1]], p2 = sg8[pr[2]][pr[3]];
+        matches.push({
+          id: 'r16_' + (idx + 1), orderNum: nextNum + idx, stage: 'round16',
+          p1Uid: p1.uid, p1Name: p1.name, p2Uid: p2.uid, p2Name: p2.name,
+          score1: null, score2: null, eloDelta: null,
+          title: '1/8 Финала (' + pr[0] + (pr[1] + 1) + ' — ' + pr[2] + (pr[3] + 1) + ')'
+        });
+      });
+      ref.update({ status: 'round16', matches: matches });
+      return;
+    }
+
+    // 4 группы -> 1/4 финала (Топ-8, до 2 побед)
+    if (gKeys.length === 4) {
+      var sg4 = {};
+      for (var i4 = 0; i4 < gKeys.length; i4++) {
+        sg4[gKeys[i4]] = sortGrp(groupsMap[gKeys[i4]]);
+        if (sg4[gKeys[i4]].length < 2) {
+          if (typeof customAlert === 'function') customAlert('В каждой группе должно быть минимум 2 игрока!');
+          return;
+        }
+      }
+      var pairs8 = [
+        ['A', 0, 'B', 1], ['C', 0, 'D', 1], ['B', 0, 'A', 1], ['D', 0, 'C', 1]
+      ];
+      pairs8.forEach(function(pr, idx) {
+        var p1 = sg4[pr[0]][pr[1]], p2 = sg4[pr[2]][pr[3]];
+        matches.push({
+          id: 'qf' + (idx + 1), orderNum: nextNum + idx, stage: 'quarter',
+          p1Uid: p1.uid, p1Name: p1.name, p2Uid: p2.uid, p2Name: p2.name,
+          score1: null, score2: null, eloDelta: null,
+          title: '1/4 Финала (' + pr[0] + (pr[1] + 1) + ' — ' + pr[2] + (pr[3] + 1) + ')'
+        });
+      });
+      ref.update({ status: 'quarters', matches: matches });
+      return;
+    }
+
+    var aRaw = groupsMap.A || [];
+    var bRaw = groupsMap.B || [];
+    var a = sortGrp(aRaw);
+    var b = sortGrp(bRaw);
     
     if (a.length < 2 || b.length < 2) { 
       if(typeof customAlert === 'function') customAlert("Недостаточно игроков в группах для плей-офф!"); 
       return; 
     }
-
-    var matches = data.matches || [];
-    var nextNum = matches.length + 1;
 
     // Если в обеих группах по 4+ игрока (от 8 участников) — запускаем с 1/4 финала (до 2 побед)
     if (a.length >= 4 && b.length >= 4) {
@@ -1655,6 +1771,36 @@ function generatePlayoffs(id) {
       
       ref.update({ status: 'playoffs', matches: matches, playoffs: { a1: a[0], a2: a[1], b1: b[0], b2: b[1] } });
     }
+  }).catch(function(e) {});
+}
+
+function generateQuartersFromRound16(id) {
+  if (!isSuperAdmin()) return;
+  var ref = db.collection('tournaments').doc(id);
+  ref.get().then(function(doc) {
+    if (!doc.exists) return;
+    var data = doc.data();
+    var matches = data.matches || [];
+    var r16 = matches.filter(function(m) { return m.stage === 'round16'; });
+    if (r16.length < 8) return;
+    for (var i = 0; i < r16.length; i++) {
+      if (r16[i].score1 === null) return;
+    }
+    var getWinner = function(m) {
+      return m.score1 > m.score2 ? { uid: m.p1Uid, name: m.p1Name } : { uid: m.p2Uid, name: m.p2Name };
+    };
+    var nextNum = matches.length + 1;
+    for (var q = 0; q < 4; q++) {
+      var wA = getWinner(r16[q * 2]);
+      var wB = getWinner(r16[q * 2 + 1]);
+      matches.push({
+        id: 'qf' + (q + 1), orderNum: nextNum + q, stage: 'quarter',
+        p1Uid: wA.uid, p1Name: wA.name, p2Uid: wB.uid, p2Name: wB.name,
+        score1: null, score2: null, eloDelta: null,
+        title: '1/4 Финала ' + (q + 1)
+      });
+    }
+    ref.update({ status: 'quarters', matches: matches });
   }).catch(function(e) {});
 }
 
@@ -2200,11 +2346,14 @@ function listenTournaments() {
             detailsHtml += infoHtml;
             detailsHtml += buildTournamentSummaryHtml(d);
             
-            if (groupA.length > 0 || groupB.length > 0) {
-                detailsHtml += '<div style="margin-top: 12px; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">';
-                detailsHtml += '<div style="font-size: 14px; font-weight: 800; color: var(--accent-amber); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; text-align: center;">📊 Групповой этап:</div>';
-                detailsHtml += renderGroupTable(groupA, 'A') + renderGroupTable(groupB, 'B');
-                detailsHtml += '</div>';
+            if (d.groups && Object.keys(d.groups).length > 0) {
+                var grpKeysArch = Object.keys(d.groups).sort().filter(function(k) { return (d.groups[k] || []).length > 0; });
+                if (grpKeysArch.length > 0) {
+                  detailsHtml += '<div style="margin-top: 12px; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">';
+                  detailsHtml += '<div style="font-size: 14px; font-weight: 800; color: var(--accent-amber); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; text-align: center;">📊 Групповой этап:</div>';
+                  detailsHtml += '<div class="tour-groups-grid">' + grpKeysArch.map(function(k) { return renderGroupTable(d.groups[k], k); }).join('') + '</div>';
+                  detailsHtml += '</div>';
+                }
             }
             var allMatches = d.matches || [];
             if (allMatches.length > 0) {
@@ -2285,14 +2434,15 @@ function listenTournaments() {
           }
 
           var content = '', buttonsHtml = '';
-          var queueMap = getTournamentQueueMap(d.matches || [], 2);
+          var tablesCnt = d.tablesCount || 2;
+          var queueMap = getTournamentQueueMap(d.matches || [], tablesCnt);
 
           if (d.status === 'registration') {
             var pListItems = []; for(var j=0; j<parts.length; j++) { pListItems.push('<span class="clickable-name" onclick="showUserInfoModal(\''+escapeJS(parts[j].uid)+'\')">' + cleanHtml(parts[j].name) + '</span>'); }
             var pList = pListItems.length > 0 ? pListItems.join(', ') : 'Пока никто не записался';
             content = '<div style="font-size: 12px; color: var(--text-muted); margin-top: 8px; line-height: 1.6;"><b>Участники (' + parts.length + '):</b> ' + pList + '</div>';
             if (myUid) { buttonsHtml += isPart ? '<button class="btn btn-leave" style="flex: 1; padding: 8px 12px; font-size: 12px;" onclick="leaveTournament(\''+escapeJS(id)+'\')">Отказаться</button>' : '<button class="btn btn-join" style="flex: 1; padding: 8px 12px; font-size: 12px;" onclick="joinTournament(\''+escapeJS(id)+'\', \''+escapeJS(cleanHtml(d.title))+'\')">Участвовать</button>'; }
-            if (isAdmin) { buttonsHtml += '</div><div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px; width: 100%;"><button class="btn btn-plan" style="width: 100%; padding: 8px 12px; font-size: 12px;" onclick="openTourPlayersModal(\''+escapeJS(id)+'\')">' + ico('icon-users') + ' Управление составом</button><div style="display: flex; gap: 8px; width: 100%;"><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px;" onclick="startTournament(\''+escapeJS(id)+'\', \'random\')">' + ico('icon-dice') + ' Случайная</button><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px;" onclick="startTournament(\''+escapeJS(id)+'\', \'smart\')">Умная (по Эло)</button></div><button class="btn btn-join" style="width: 100%; padding: 9px 12px; font-size: 12px;" onclick="startTournament(\''+escapeJS(id)+'\', \'olympic\')">' + ico('icon-nav-ratings') + ' Олимпийка (розыгрыш всех мест)</button></div><div style="display:none;">'; }
+            if (isAdmin) { buttonsHtml += '</div><div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px; width: 100%;"><button class="btn btn-plan" style="width: 100%; padding: 8px 12px; font-size: 12px;" onclick="openTourPlayersModal(\''+escapeJS(id)+'\')">' + ico('icon-users') + ' Управление составом</button><div style="display: flex; gap: 8px; width: 100%;"><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px;" onclick="startTournament(\''+escapeJS(id)+'\', \'random\')">' + ico('icon-dice') + ' 2 гр. (случ.)</button><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px;" onclick="startTournament(\''+escapeJS(id)+'\', \'smart\')">2 гр. (по Эло)</button></div><div style="display: flex; gap: 8px; width: 100%;"><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px; border-color: rgba(16,185,129,0.45); color: #34d399;" onclick="startTournament(\''+escapeJS(id)+'\', \'groups4\')">4 группы (Топ-8)</button><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px; border-color: rgba(56,189,248,0.45); color: #38bdf8;" onclick="startTournament(\''+escapeJS(id)+'\', \'groups8\')">8 групп (Топ-16)</button></div><button class="btn btn-join" style="width: 100%; padding: 9px 12px; font-size: 12px;" onclick="startTournament(\''+escapeJS(id)+'\', \'olympic\')">' + ico('icon-nav-ratings') + ' Олимпийка (розыгрыш всех мест)</button></div><div style="display:none;">'; }
           } 
           else if (d.status === 'olympic') {
             var curRound = d.olympicRound || 1;
@@ -2337,19 +2487,29 @@ function listenTournaments() {
             }
           } 
           else if (d.status === 'active') {
-            var groupA = d.groups && d.groups.A ? d.groups.A : []; var groupB = d.groups && d.groups.B ? d.groups.B : [];
-            content += renderGroupTable(groupA, 'A') + renderGroupTable(groupB, 'B');
+            var gKeysAct = d.groups ? Object.keys(d.groups).sort().filter(function(k) { return (d.groups[k] || []).length > 0; }) : [];
+            content += '<div class="tour-groups-grid">' + gKeysAct.map(function(k) { return renderGroupTable(d.groups[k], k); }).join('') + '</div>';
             
             var groupMatches = d.matches ? d.matches.filter(function(m) { return m.stage === 'group'; }).slice() : [];
             groupMatches.sort(function(a, b) { return (a.orderNum || 0) - (b.orderNum || 0); });
 
-            content += '<div style="font-size: 13px; font-weight: 800; color: var(--accent-green); margin: 14px 0 8px 0; display: flex; justify-content: space-between; align-items: center;"><span>⚡ Очередь матчей (По порядку столов)</span><span style="font-size: 10px; color: var(--text-muted); font-weight: 600;">2 СТОЛА</span></div>';
+            var tablesLabel = tablesCnt === 5 ? '5 СТОЛОВ' : (tablesCnt + ' СТОЛА');
+            content += '<div style="font-size: 13px; font-weight: 800; color: var(--accent-green); margin: 14px 0 8px 0; display: flex; justify-content: space-between; align-items: center;"><span>⚡ Очередь матчей (До 2 побед)</span><span style="font-size: 10px; color: var(--text-muted); font-weight: 600;">' + tablesLabel + '</span></div>';
             content += renderMatchList(groupMatches, id, false, queueMap);
             content += buildTournamentSummaryHtml(d);
             
             var isUnfinishedGroups = false; for(var k=0; k<groupMatches.length; k++) { if (groupMatches[k].score1 === null) isUnfinishedGroups = true; }
-            var nextStageBtnText = (groupA.length >= 4 && groupB.length >= 4) ? 'Сформировать 1/4 Финала (Топ-8)' : 'Сформировать 1/2 Финала (Топ-4)';
+            var nextStageBtnText = gKeysAct.length === 8 ? 'Сформировать 1/8 Финала (Топ-16)' : (gKeysAct.length === 4 || ((d.groups.A||[]).length >= 4 && (d.groups.B||[]).length >= 4) ? 'Сформировать 1/4 Финала (Топ-8)' : 'Сформировать 1/2 Финала (Топ-4)');
             if (isAdmin && groupMatches.length > 0 && !isUnfinishedGroups) { adminActionHtml = '<button class="btn-join" style="background: var(--accent-purple); padding: 8px; margin-top: 12px; width: 100%;" onclick="generatePlayoffs(\''+escapeJS(id)+'\')">' + nextStageBtnText + '</button>' + adminActionHtml; }
+          }
+          else if (d.status === 'round16') {
+            content += '<div style="font-size: 13px; font-weight: 800; color: var(--accent-sky); margin: 12px 0 6px 0; display: flex; justify-content: space-between; align-items: center;"><span>⚔️ 1/8 Финала (Топ-16)</span><span style="font-size: 10px; color: var(--text-muted);">ДО 2 ПОБЕД</span></div>';
+            var r16Matches = d.matches ? d.matches.filter(function(m) { return m.stage === 'round16'; }) : [];
+            content += renderMatchList(r16Matches, id, true, queueMap);
+            content += buildTournamentSummaryHtml(d);
+
+            var isUnfinishedR16 = false; for(var r16i=0; r16i<r16Matches.length; r16i++) { if (r16Matches[r16i].score1 === null) isUnfinishedR16 = true; }
+            if (isAdmin && r16Matches.length > 0 && !isUnfinishedR16) { adminActionHtml = '<button class="btn-join" style="background: var(--accent-purple); padding: 8px; margin-top: 12px; width: 100%;" onclick="generateQuartersFromRound16(\''+escapeJS(id)+'\')">Сформировать 1/4 Финала</button>' + adminActionHtml; }
           }
           else if (d.status === 'quarters') {
             content += '<div style="font-size: 13px; font-weight: 800; color: var(--accent-sky); margin: 12px 0 6px 0; display: flex; justify-content: space-between; align-items: center;"><span>⚔️ 1/4 Финала (Плей-офф)</span><span style="font-size: 10px; color: var(--text-muted);">ДО 2 ПОБЕД</span></div>';
@@ -2380,7 +2540,8 @@ function listenTournaments() {
           }
 
           var dDesc = d.desc ? '<div style="font-size: 13px; margin-top: 4px; white-space: pre-wrap;">' + cleanHtml(d.desc) + '</div>' : '';
-          activeHtml += '<div class="card" style="border-color: var(--accent-amber);"><div style="display: flex; justify-content: space-between; align-items: flex-start;"><div style="font-size: 16px; font-weight: 700; color: var(--accent-amber);">' + cleanHtml(d.title) + '</div><div style="font-size: 12px; color: var(--text-muted);">' + (d.dateStr || '') + '</div></div>' + dDesc + content + '<div style="display: flex; gap: 8px; margin-top: 12px;"><button class="score-btn ' + (isLiked ? 'active' : '') + '" style="width: 50px; padding: 6px; font-size: 12px;" onclick="toggleTourReaction(\''+escapeJS(id)+'\', \'like\')">👍 ' + likes.length + '</button><button class="score-btn ' + (isDisliked ? 'active' : '') + '" style="width: 50px; padding: 6px; font-size: 12px;" onclick="toggleTourReaction(\''+escapeJS(id)+'\', \'dislike\')">👎 ' + dislikes.length + '</button>' + buttonsHtml + '</div>' + adminActionHtml + '</div>';
+          var tvBtnHtml = '<a href="tv.html?id=' + encodeURIComponent(id) + '" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:8px; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.4); color:#38bdf8; font-size:11px; font-weight:700; text-decoration:none;">📺 ТВ-экран</a>';
+          activeHtml += '<div class="card" style="border-color: var(--accent-amber);"><div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;"><div style="font-size: 16px; font-weight: 700; color: var(--accent-amber);">' + cleanHtml(d.title) + '</div><div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">' + tvBtnHtml + '<div style="font-size: 12px; color: var(--text-muted);">' + (d.dateStr || '') + '</div></div></div>' + dDesc + content + '<div style="display: flex; gap: 8px; margin-top: 12px;"><button class="score-btn ' + (isLiked ? 'active' : '') + '" style="width: 50px; padding: 6px; font-size: 12px;" onclick="toggleTourReaction(\''+escapeJS(id)+'\', \'like\')">👍 ' + likes.length + '</button><button class="score-btn ' + (isDisliked ? 'active' : '') + '" style="width: 50px; padding: 6px; font-size: 12px;" onclick="toggleTourReaction(\''+escapeJS(id)+'\', \'dislike\')">👎 ' + dislikes.length + '</button>' + buttonsHtml + '</div>' + adminActionHtml + '</div>';
         } catch (err) {
           console.error('Ошибка рендера турнира:', doc.id, err);
           if (isAdmin) {

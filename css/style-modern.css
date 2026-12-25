@@ -1727,3 +1727,44 @@ body {
 .street-selected-actions-top .counter {
   margin-right: auto !important;
 }
+
+/* ---- Широкий экран (Ноутбук / ТВ) и сетка нескольких групп ---- */
+.tour-groups-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  width: 100%;
+}
+@media (min-width: 900px) {
+  body {
+    max-width: 1180px !important;
+    margin: 0 auto !important;
+  }
+  .header-row, .club-header {
+    max-width: 1180px !important;
+  }
+  .bottom-nav {
+    max-width: 680px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    border-radius: 20px 20px 0 0 !important;
+    border: 1px solid var(--card-border) !important;
+    border-bottom: none !important;
+  }
+  .tour-groups-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  #radar-clubs-content {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 14px !important;
+  }
+}
+@media (min-width: 1280px) {
+  body {
+    max-width: 1320px !important;
+  }
+  .tour-groups-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+  }
+}

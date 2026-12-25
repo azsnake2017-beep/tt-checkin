@@ -35,7 +35,7 @@
 
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="css/style-modern.css?v=24">
+  <link rel="stylesheet" href="css/style-modern.css?v=25">
 
   <style>
   /* Жестко глушим прелоадер, если страница просто обновляется */
@@ -846,6 +846,13 @@
     <h3 style="font-size: 18px; color: var(--accent-amber);">🏆 Турнир</h3>
     <input type="text" id="tour-title" class="input-name" placeholder="Название (напр. Осенний кубок)" />
     <input type="datetime-local" id="tour-date" class="input-name" />
+    <div style="text-align: left; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: -4px; padding-left: 4px; text-transform: uppercase;">Количество столов (очередь):</div>
+    <select id="tour-tables-select" class="input-select">
+      <option value="2">2 стола (Стандарт)</option>
+      <option value="3">3 стола</option>
+      <option value="4">4 стола</option>
+      <option value="5">5 столов (Бла Бла Бар)</option>
+    </select>
     <textarea id="tour-desc" class="textarea-announcement" placeholder="Описание, взносы, условия..."></textarea>
     <button id="btn-save-tour" class="btn btn-join" style="background: var(--accent-amber); color: #0b1120; font-weight: 700; margin-top: 8px;" onclick="saveTournament()">Создать</button>
     <button class="btn-cancel-modal" onclick="closeTournamentModal()">Отмена</button>
