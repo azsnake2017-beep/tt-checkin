@@ -1,5 +1,5 @@
 // sw.js — Service Worker для клуба настольного тенниса Челябинск
-var CACHE_NAME = 'tt-chmz-v8';
+var CACHE_NAME = 'tt-chmz-v9';
 
 var STATIC_FILES = [
   './',

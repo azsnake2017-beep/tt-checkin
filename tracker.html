@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ИИ-трекер видео и Reels — Настольный теннис ЧМЗ</title>
+  <style>
+    :root {
+      --bg: #080d1a;
+      --card: #11192e;
+      --card-2: #182340;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --accent-2: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 16px 14px 48px;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 16px;
+    }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 13px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--text); text-decoration: none; font-size: 13px; font-weight: 600;
+    }
+    .title-pill {
+      font-size: 12px; font-weight: 700; color: var(--accent-2);
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 6px 11px; border-radius: 999px;
+    }
+    .hero {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.16), rgba(56, 189, 248, 0.12));
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; margin-bottom: 16px;
+    }
+    .hero h1 { font-size: 1.25rem; margin-bottom: 4px; }
+    .hero p { font-size: 0.88rem; color: var(--muted); }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+    }
+    .card h2 { font-size: 1rem; margin-bottom: 8px; }
+    .sub { font-size: 0.84rem; color: var(--muted); margin-bottom: 12px; }
+    .upload-zone {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; padding: 20px 14px; border-radius: 14px;
+      border: 1.5px dashed rgba(249, 115, 22, 0.5);
+      background: rgba(249, 115, 22, 0.06);
+      cursor: pointer; text-align: center;
+    }
+    .upload-zone input { display: none; }
+    .upload-zone strong { font-size: 0.95rem; }
+    .upload-zone span { font-size: 0.8rem; color: var(--muted); }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .tab {
+      padding: 11px 10px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); font-size: 0.88rem; font-weight: 700;
+      cursor: pointer; text-align: center;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff; border-color: transparent;
+    }
+    .btn {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 0.92rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #f97316, #ea580c); border-color: transparent; color: #fff;
+    }
+    .btn-sky {
+      background: linear-gradient(135deg, #0284c7, #2563eb); border-color: transparent; color: #fff;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm { width: auto; padding: 8px 12px; font-size: 0.82rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input[type="text"], input[type="number"], select {
+      width: 100%; padding: 10px 11px; border-radius: 10px;
+      background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); font-size: 0.9rem; font-family: inherit;
+    }
+    .mode-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .mode-pill {
+      padding: 10px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--muted); font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; text-align: center;
+    }
+    .mode-pill.active {
+      border-color: var(--accent-2); color: #fff; background: rgba(56, 189, 248, 0.14);
+    }
+    .result-box {
+      background: var(--bg); border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 14px; padding: 14px; font-size: 0.9rem; white-space: pre-line;
+      margin-top: 12px;
+    }
+    .alert {
+      padding: 11px 13px; border-radius: 12px; font-size: 0.84rem; margin-top: 10px;
+    }
+    .alert-err { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); color: #fecaca; }
+    .alert-ok { background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.35); color: #bbf7d0; }
+    .alert-warn { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35); color: #fde68a; }
+    .canvas-wrap {
+      position: relative; width: 100%; background: #000; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border); margin-bottom: 10px;
+    }
+    canvas { display: block; width: 100%; height: auto; touch-action: none; }
+    video.preview { width: 100%; max-height: 260px; border-radius: 12px; background: #000; margin-top: 10px; }
+    .hidden { display: none !important; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      background: rgba(255,255,255,0.08); color: var(--text);
+    }
+    .tips { font-size: 0.82rem; color: var(--muted); padding-left: 18px; }
+    .tips li { margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a href="./index.html" class="back-btn">← Назад в клуб</a>
+      <span class="title-pill">🏓 ЧМЗ ИИ-Трекер</span>
+    </header>
+
+    <section class="hero">
+      <h1>🎬 ИИ-трекер розыгрышей и Reels</h1>
+      <p>Разбирай технику и статистику матча с ИИ или собирай вертикальные Reels 1080×1920 с хвостом мяча и табло прямо с телефона.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. Выбери видео с телефона</h2>
+      <label class="upload-zone">
+        <input type="file" id="videoInput" accept="video/*" />
+        <strong>📂 Загрузить видео розыгрыша</strong>
+        <span id="fileMeta">Оптимально: 5–30 секунд, до 18 МБ (MP4 / MOV)</span>
+      </label>
+      <video id="srcVideo" class="preview hidden" controls playsinline muted></video>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="ai">📊 ИИ-разбор (Трекер)</button>
+      <button class="tab" data-tab="reels">🎥 Reels 1080×1920</button>
+    </nav>
+
+    <!-- TAB 1: AI ANALYSIS -->
+    <section id="panel-ai" class="card">
+      <h2>2. ИИ-аналитика матча и техники</h2>
+      <p class="sub">ИИ посмотрит видео и выдаст разбор игроков LEFT vs RIGHT, число ударов, зоны отскока и советы по технике.</p>
+
+      <div class="mode-pills">
+        <button type="button" class="mode-pill active" data-mode="tracker">📊 Трекер розыгрыша<br><span style="font-weight:400;font-size:0.74rem;color:var(--muted);">LEFT vs RIGHT, удары, зоны</span></button>
+        <button type="button" class="mode-pill" data-mode="coach">🎥 ИИ-тренер<br><span style="font-weight:400;font-size:0.74rem;color:var(--muted);">Стойка, ноги, ракетка, советы</span></button>
+      </div>
+
+      <div class="field">
+        <label>Комментарий (необязательно)</label>
+        <input type="text" id="aiCaption" maxlength="180" placeholder="Например: я в чёрной футболке слева, разбери топ-спин" />
+      </div>
+
+      <button class="btn btn-primary" id="runAiBtn" disabled>🚀 Запустить ИИ-разбор</button>
+      <div id="aiStatus"></div>
+      <div id="aiResultWrap" class="hidden">
+        <div id="aiResult" class="result-box"></div>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn btn-sm" id="copyAiBtn">📋 Скопировать разбор</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MOBILE CANVAS REELS TRACKER -->
+    <section id="panel-reels" class="card hidden">
+      <h2>2. Трекер мяча и Reels 1080×1920 (на телефоне)</h2>
+      <p class="sub">Тапни по <b>4 углам стола</b> на кадре ниже (1: дальний левый → 2: дальний правый → 3: ближний правый → 4: ближний левый), чтобы наложить трекер и мини-карту стола.</p>
+
+      <div class="canvas-wrap">
+        <canvas id="calibCanvas" width="640" height="360"></canvas>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+        <span class="badge" id="cornerHint">Загрузите видео, чтобы отметить 4 угла стола</span>
+        <button type="button" class="btn btn-sm" id="resetCornersBtn">↺ Сбросить углы</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Игрок СЛЕВА (LEFT)</label>
+          <input type="text" id="leftName" value="Игрок 1" maxlength="18" />
+        </div>
+        <div class="field">
+          <label>Игрок СПРАВА (RIGHT)</label>
+          <input type="text" id="rightName" value="Игрок 2" maxlength="18" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Счёт (Слева : Справа)</label>
+          <div class="row" style="flex-wrap:nowrap;">
+            <input type="number" id="leftScore" value="0" min="0" max="99" />
+            <span>:</span>
+            <input type="number" id="rightScore" value="0" min="0" max="99" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Подаёт / Цвет мяча</label>
+          <div class="row" style="flex-wrap:nowrap;">
+            <select id="serverSide">
+              <option value="L">Подаёт Слева</option>
+              <option value="R">Подаёт Справа</option>
+            </select>
+            <select id="ballColor">
+              <option value="white">Белый</option>
+              <option value="orange">Оранж.</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-bottom:12px;">
+        <button type="button" class="btn btn-sky" id="previewReelsBtn" disabled style="flex:1;">▶️ Предпросмотр</button>
+        <button type="button" class="btn btn-primary" id="recordReelsBtn" disabled style="flex:1;">💾 Записать Reels</button>
+      </div>
+
+      <div id="reelsStatus"></div>
+
+      <div class="canvas-wrap hidden" id="reelsPreviewWrap" style="max-width:340px;margin:12px auto 0;">
+        <canvas id="reelsCanvas" width="540" height="960"></canvas>
+      </div>
+      <div id="downloadWrap" class="hidden" style="margin-top:12px;">
+        <a id="downloadLink" class="btn btn-primary" download="ttchmz-reels.webm">⬇️ Скачать готовый Reels</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🎯 Советы по съёмке + GPU-режим</h2>
+      <ul class="tips">
+        <li>Ставь телефон на штатив <b>сбоку по линии сетки</b> (1,5–2 м от пола), снимай <b>горизонтально</b> в 60 fps.</li>
+        <li>Избегай белой футболки (белый мяч сливается с ней) и зеркал за столом.</li>
+        <li>Для ИИ-разбора лучше ролики по 10–30 секунд (до 18 МБ).</li>
+      </ul>
+      <div style="margin-top:12px;">
+        <a href="https://colab.research.google.com/github/azsnake2017-beep/tt-checkin/blob/main/tracker-colab.ipynb" target="_blank" rel="noopener noreferrer" class="btn">
+          ⚡ Про-рендер с YOLO11 на GPU (Google Colab)
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const API_BASE = 'https://ttchmz-bot.cloud.run';
+    const videoInput = document.getElementById('videoInput');
+    const srcVideo = document.getElementById('srcVideo');
+    const fileMeta = document.getElementById('fileMeta');
+    const runAiBtn = document.getElementById('runAiBtn');
+    const aiStatus = document.getElementById('aiStatus');
+    const aiResultWrap = document.getElementById('aiResultWrap');
+    const aiResult = document.getElementById('aiResult');
+    const copyAiBtn = document.getElementById('copyAiBtn');
+    const calibCanvas = document.getElementById('calibCanvas');
+    const calibCtx = calibCanvas.getContext('2d');
+    const cornerHint = document.getElementById('cornerHint');
+    const previewReelsBtn = document.getElementById('previewReelsBtn');
+    const recordReelsBtn = document.getElementById('recordReelsBtn');
+    const reelsCanvas = document.getElementById('reelsCanvas');
+    const reelsCtx = reelsCanvas.getContext('2d');
+    const reelsPreviewWrap = document.getElementById('reelsPreviewWrap');
+    const reelsStatus = document.getElementById('reelsStatus');
+    const downloadWrap = document.getElementById('downloadWrap');
+    const downloadLink = document.getElementById('downloadLink');
+
+    let selectedFile = null;
+    let videoUrl = '';
+    let aiMode = 'tracker';
+    let corners = []; // [{x, y}] normalized 0..1 on video frame
+    let animHandle = null;
+
+    // Tabs
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const t = btn.dataset.tab;
+        document.getElementById('panel-ai').classList.toggle('hidden', t !== 'ai');
+        document.getElementById('panel-reels').classList.toggle('hidden', t !== 'reels');
+        if (t === 'reels' && selectedFile) drawCalibrationFrame();
+      });
+    });
+
+    // AI Mode pills
+    document.querySelectorAll('.mode-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-pill').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        aiMode = btn.dataset.mode;
+      });
+    });
+
+    // File upload
+    videoInput.addEventListener('change', () => {
+      const f = videoInput.files && videoInput.files[0];
+      if (!f) return;
+      selectedFile = f;
+      if (videoUrl) URL.revokeObjectURL(videoUrl);
+      videoUrl = URL.createObjectURL(f);
+      srcVideo.src = videoUrl;
+      srcVideo.classList.remove('hidden');
+      const mb = (f.size / (1024 * 1024)).toFixed(1);
+      fileMeta.textContent = `${f.name} · ${mb} МБ`;
+      runAiBtn.disabled = false;
+      previewReelsBtn.disabled = false;
+      recordReelsBtn.disabled = false;
+      corners = [];
+      aiStatus.innerHTML = f.size > 18 * 1024 * 1024
+        ? '<div class="alert alert-warn">⚠️ Видео больше 18 МБ — для ИИ-разбора обрежьте ролик до 15–25 секунд (Reels-трекер на телефоне работает с любым размером).</div>'
+        : '';
+      srcVideo.onloadeddata = () => {
+        srcVideo.currentTime = Math.min(0.5, srcVideo.duration / 4 || 0);
+      };
+      srcVideo.onseeked = () => {
+        drawCalibrationFrame();
+      };
+    });
+
+    // --- TAB 1: AI ANALYSIS ---
+    runAiBtn.addEventListener('click', async () => {
+      if (!selectedFile) return;
+      if (selectedFile.size > 18 * 1024 * 1024) {
+        aiStatus.innerHTML = '<div class="alert alert-err">Файл больше 18 МБ. Обрежьте клип до 10–30 секунд в галерее телефона и загрузите снова.</div>';
+        return;
+      }
+      runAiBtn.disabled = true;
+      aiResultWrap.classList.add('hidden');
+      aiStatus.innerHTML = '<div class="alert alert-warn">🏓 Отправляю видео и разбираю… Обычно занимает 10–20 секунд.</div>';
+
+      try {
+        const caption = encodeURIComponent(document.getElementById('aiCaption').value.trim());
+        const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name || 'Игрок клуба';
+        const name = encodeURIComponent(tgUser);
+        const res = await fetch(`${API_BASE}/api/public/analyze-video?mode=${aiMode}&caption=${caption}&name=${name}`, {
+          method: 'POST',
+          headers: { 'Content-Type': selectedFile.type || 'video/mp4' },
+          body: selectedFile,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || `Ошибка сервера (${res.status})`);
+        }
+        aiStatus.innerHTML = '<div class="alert alert-ok">✅ Готово! Разбор ниже:</div>';
+        aiResult.innerHTML = data.html;
+        aiResultWrap.classList.remove('hidden');
+      } catch (err) {
+        aiStatus.innerHTML = `<div class="alert alert-err">❌ ${err.message}</div>`;
+      } finally {
+        runAiBtn.disabled = false;
+      }
+    });
+
+    copyAiBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(aiResult.innerText);
+        copyAiBtn.textContent = '✅ Скопировано!';
+        setTimeout(() => { copyAiBtn.textContent = '📋 Скопировать разбор'; }, 2000);
+      } catch {}
+    });
+
+    // --- TAB 2: CALIBRATION & MOBILE CANVAS TRACKER ---
+    function drawCalibrationFrame() {
+      if (!srcVideo.videoWidth) return;
+      const w = 640;
+      const h = Math.round((srcVideo.videoHeight / srcVideo.videoWidth) * w) || 360;
+      calibCanvas.width = w;
+      calibCanvas.height = h;
+      calibCtx.drawImage(srcVideo, 0, 0, w, h);
+
+      if (corners.length > 0) {
+        calibCtx.strokeStyle = '#38bdf8';
+        calibCtx.lineWidth = 2.5;
+        calibCtx.beginPath();
+        corners.forEach((p, idx) => {
+          const px = p.x * w, py = p.y * h;
+          if (idx === 0) calibCtx.moveTo(px, py);
+          else calibCtx.lineTo(px, py);
+        });
+        if (corners.length === 4) calibCtx.closePath();
+        calibCtx.stroke();
+
+        // Draw center net line if 4 corners set
+        if (corners.length === 4) {
+          const topMid = { x: (corners[0].x + corners[1].x) * 0.5 * w, y: (corners[0].y + corners[1].y) * 0.5 * h };
+          const botMid = { x: (corners[3].x + corners[2].x) * 0.5 * w, y: (corners[3].y + corners[2].y) * 0.5 * h };
+          calibCtx.strokeStyle = '#f97316';
+          calibCtx.setLineDash([6, 4]);
+          calibCtx.beginPath();
+          calibCtx.moveTo(topMid.x, topMid.y);
+          calibCtx.lineTo(botMid.x, botMid.y);
+          calibCtx.stroke();
+          calibCtx.setLineDash([]);
+        }
+
+        corners.forEach((p, idx) => {
+          const px = p.x * w, py = p.y * h;
+          calibCtx.fillStyle = '#f97316';
+          calibCtx.beginPath();
+          calibCtx.arc(px, py, 9, 0, Math.PI * 2);
+          calibCtx.fill();
+          calibCtx.fillStyle = '#fff';
+          calibCtx.font = 'bold 11px sans-serif';
+          calibCtx.textAlign = 'center';
+          calibCtx.textBaseline = 'middle';
+          calibCtx.fillText(String(idx + 1), px, py);
+        });
+      }
+
+      const prompts = [
+        'Тапни угол 1: дальний левый край стола',
+        'Тапни угол 2: дальний правый край стола',
+        'Тапни угол 3: ближний правый край стола',
+        'Тапни угол 4: ближний левый край стола',
+        '✅ Все 4 угла стола отмечены!',
+      ];
+      cornerHint.textContent = prompts[Math.min(corners.length, 4)];
+    }
+
+    calibCanvas.addEventListener('pointerdown', (e) => {
+      if (!srcVideo.videoWidth || corners.length >= 4) return;
+      const rect = calibCanvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+      corners.push({ x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.min(1, y)) });
+      drawCalibrationFrame();
+    });
+
+    document.getElementById('resetCornersBtn').addEventListener('click', () => {
+      corners = [];
+      drawCalibrationFrame();
+    });
+
+    // Offscreen low-res canvas for fast mobile ball tracking (frame differencing)
+    const procCanvas = document.createElement('canvas');
+    procCanvas.width = 240;
+    procCanvas.height = 135;
+    const procCtx = procCanvas.getContext('2d', { willReadFrequently: true });
+
+    function detectBall(prevData, currData, w, h, ballColor, roi) {
+      let bestX = -1, bestY = -1, bestScore = 0;
+      let sumX = 0, sumY = 0, count = 0;
+      const x0 = Math.max(0, Math.floor(roi.x0 * w));
+      const x1 = Math.min(w - 1, Math.ceil(roi.x1 * w));
+      const y0 = Math.max(0, Math.floor(roi.y0 * h));
+      const y1 = Math.min(h - 1, Math.ceil(roi.y1 * h));
+
+      for (let y = y0; y < y1; y += 1) {
+        for (let x = x0; x < x1; x += 1) {
+          const i = (y * w + x) * 4;
+          const r = currData[i], g = currData[i + 1], b = currData[i + 2];
+          const dr = Math.abs(r - prevData[i]);
+          const dg = Math.abs(g - prevData[i + 1]);
+          const db = Math.abs(b - prevData[i + 2]);
+          const motion = (dr + dg + db) / 3;
+          if (motion < 28) continue;
+
+          const isColorMatch = ballColor === 'orange'
+            ? (r > 180 && g > 85 && g < 210 && b < 110)
+            : (r > 195 && g > 195 && b > 195 && Math.abs(r - b) < 35);
+
+          if (!isColorMatch) continue;
+          const score = motion + (r + g + b) / 6;
+          if (score > bestScore) {
+            bestScore = score;
+            bestX = x;
+            bestY = y;
+          }
+          sumX += x; sumY += y; count++;
+        }
+      }
+      if (count > 0 && count < 180 && bestX >= 0) {
+        return { x: bestX / w, y: bestY / h };
+      }
+      return null;
+    }
+
+    function runReelsEngine({ record = false } = {}) {
+      if (!selectedFile || !srcVideo.videoWidth) return;
+      if (animHandle) cancelAnimationFrame(animHandle);
+      reelsPreviewWrap.classList.remove('hidden');
+      downloadWrap.classList.add('hidden');
+
+      const W = 540, H = 960; // Clean 9:16 Reels aspect ratio (smooth on mobile)
+      reelsCanvas.width = W;
+      reelsCanvas.height = H;
+
+      const leftName = document.getElementById('leftName').value.trim() || 'LEFT';
+      const rightName = document.getElementById('rightName').value.trim() || 'RIGHT';
+      const leftScore = document.getElementById('leftScore').value || '0';
+      const rightScore = document.getElementById('rightScore').value || '0';
+      const serverSide = document.getElementById('serverSide').value;
+      const ballColor = document.getElementById('ballColor').value;
+
+      // Determine search ROI around table (if corners marked)
+      let roi = { x0: 0.05, x1: 0.95, y0: 0.12, y1: 0.88 };
+      let tableYMin = 0.45, tableYMax = 0.78, tableXMin = 0.12, tableXMax = 0.88;
+      if (corners.length === 4) {
+        const xs = corners.map((c) => c.x);
+        const ys = corners.map((c) => c.y);
+        tableXMin = Math.min(...xs);
+        tableXMax = Math.max(...xs);
+        tableYMin = Math.min(...ys);
+        tableYMax = Math.max(...ys);
+        roi = {
+          x0: Math.max(0, tableXMin - 0.12),
+          x1: Math.min(1, tableXMax + 0.12),
+          y0: Math.max(0, tableYMin - 0.35),
+          y1: Math.min(1, tableYMax + 0.08),
+        };
+      }
+
+      let prevFrame = null;
+      const trail = [];
+      const bounces = [];
+      let shots = 0;
+      let lastDirX = 0;
+      let prevVy = 0;
+      let lastBounceTs = 0;
+      let lastShotTs = 0;
+
+      // Optional MediaRecorder for exporting video
+      let recorder = null;
+      const chunks = [];
+      if (record) {
+        const stream = reelsCanvas.captureStream(30);
+        const mime = MediaRecorder.isTypeSupported('video/mp4')
+          ? 'video/mp4'
+          : MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+            ? 'video/webm;codecs=vp9'
+            : 'video/webm';
+        recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 3_000_000 });
+        recorder.ondataavailable = (ev) => { if (ev.data.size > 0) chunks.push(ev.data); };
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: mime });
+          const url = URL.createObjectURL(blob);
+          downloadLink.href = url;
+          downloadLink.download = mime.includes('mp4') ? 'ttchmz-reels.mp4' : 'ttchmz-reels.webm';
+          downloadWrap.classList.remove('hidden');
+          reelsStatus.innerHTML = '<div class="alert alert-ok">✅ Reels записан! Нажмите кнопку ниже, чтобы сохранить на телефон.</div>';
+        };
+        recorder.start();
+        reelsStatus.innerHTML = '<div class="alert alert-warn">⏺ Идёт запись вертикального Reels… Дождитесь окончания ролика.</div>';
+      } else {
+        reelsStatus.innerHTML = '<div class="alert alert-ok">▶️ Идёт предпросмотр трекера.</div>';
+      }
+
+      srcVideo.currentTime = 0;
+      srcVideo.play();
+
+      const drawLoop = () => {
+        if (srcVideo.paused || srcVideo.ended) {
+          if (recorder && recorder.state !== 'inactive') recorder.stop();
+          return;
+        }
+
+        // 1. Track ball on low-res offscreen canvas
+        procCtx.drawImage(srcVideo, 0, 0, procCanvas.width, procCanvas.height);
+        const currFrame = procCtx.getImageData(0, 0, procCanvas.width, procCanvas.height).data;
+        const now = performance.now();
+        if (prevFrame) {
+          const ball = detectBall(prevFrame, currFrame, procCanvas.width, procCanvas.height, ballColor, roi);
+          if (ball) {
+            const prev = trail[trail.length - 1];
+            if (!prev || Math.hypot(ball.x - prev.x, ball.y - prev.y) < 0.25) {
+              if (prev) {
+                const vx = ball.x - prev.x;
+                const vy = ball.y - prev.y;
+                const dirX = vx > 0.004 ? 1 : vx < -0.004 ? -1 : lastDirX;
+                if (lastDirX !== 0 && dirX !== lastDirX && now - lastShotTs > 220) {
+                  shots++;
+                  lastShotTs = now;
+                }
+                lastDirX = dirX;
+                // Detect bounce: downward -> upward near table surface
+                if (prevVy > 0.003 && vy < -0.002 && ball.y >= tableYMin - 0.06 && ball.y <= tableYMax + 0.06 && now - lastBounceTs > 260) {
+                  const nx = Math.max(0.05, Math.min(0.95, (ball.x - tableXMin) / Math.max(0.05, tableXMax - tableXMin)));
+                  const ny = Math.max(0.08, Math.min(0.92, (ball.y - tableYMin) / Math.max(0.05, tableYMax - tableYMin)));
+                  bounces.push({ x: ball.x, y: ball.y, nx, ny, ts: now });
+                  lastBounceTs = now;
+                }
+                prevVy = vy;
+              }
+              trail.push({ x: ball.x, y: ball.y, ts: now });
+              if (trail.length > 16) trail.shift();
+            }
+          }
+        }
+        prevFrame = new Uint8ClampedArray(currFrame);
+
+        // 2. Render 9:16 vertical Reels frame
+        reelsCtx.fillStyle = '#070b16';
+        reelsCtx.fillRect(0, 0, W, H);
+
+        // Top broadcast scoreboard
+        reelsCtx.fillStyle = '#111a30';
+        reelsCtx.fillRect(20, 26, W - 40, 128);
+        reelsCtx.strokeStyle = 'rgba(255,255,255,0.12)';
+        reelsCtx.lineWidth = 1.5;
+        reelsCtx.strokeRect(20, 26, W - 40, 128);
+
+        reelsCtx.fillStyle = '#94a3b8';
+        reelsCtx.font = 'bold 13px sans-serif';
+        reelsCtx.textAlign = 'center';
+        reelsCtx.fillText('КЛУБ НАСТОЛЬНОГО ТЕННИСА ЧМЗ 🏓', W / 2, 50);
+
+        // Names & serving dot
+        reelsCtx.font = 'bold 20px sans-serif';
+        reelsCtx.fillStyle = '#f8fafc';
+        reelsCtx.textAlign = 'left';
+        reelsCtx.fillText(`${serverSide === 'L' ? '● ' : ''}${leftName}`, 36, 94);
+        reelsCtx.textAlign = 'right';
+        reelsCtx.fillText(`${rightName}${serverSide === 'R' ? ' ●' : ''}`, W - 36, 94);
+
+        // Score pill
+        reelsCtx.fillStyle = '#f97316';
+        reelsCtx.font = '900 30px sans-serif';
+        reelsCtx.textAlign = 'center';
+        reelsCtx.fillText(`${leftScore} : ${rightScore}`, W / 2, 96);
+
+        // Rally timer & shots
+        reelsCtx.fillStyle = '#38bdf8';
+        reelsCtx.font = 'bold 14px sans-serif';
+        reelsCtx.fillText(`Ударов: ${shots}   ·   Время: ${srcVideo.currentTime.toFixed(1)}с`, W / 2, 134);
+
+        // Middle video area
+        const vidAspect = srcVideo.videoWidth / srcVideo.videoHeight;
+        const vidW = W - 24;
+        const vidH = Math.min(460, Math.round(vidW / vidAspect));
+        const vidX = 12;
+        const vidY = 180 + Math.round((460 - vidH) / 2);
+        reelsCtx.drawImage(srcVideo, vidX, vidY, vidW, vidH);
+
+        // Draw table outline lightly if calibrated
+        if (corners.length === 4) {
+          reelsCtx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+          reelsCtx.lineWidth = 1.5;
+          reelsCtx.beginPath();
+          corners.forEach((p, idx) => {
+            const px = vidX + p.x * vidW, py = vidY + p.y * vidH;
+            if (idx === 0) reelsCtx.moveTo(px, py);
+            else reelsCtx.lineTo(px, py);
+          });
+          reelsCtx.closePath();
+          reelsCtx.stroke();
+        }
+
+        // Draw neon ball trail
+        if (trail.length > 1) {
+          for (let i = 1; i < trail.length; i++) {
+            const p0 = trail[i - 1], p1 = trail[i];
+            const alpha = i / trail.length;
+            reelsCtx.strokeStyle = `rgba(249, 115, 22, ${alpha.toFixed(2)})`;
+            reelsCtx.lineWidth = 2 + alpha * 4;
+            reelsCtx.beginPath();
+            reelsCtx.moveTo(vidX + p0.x * vidW, vidY + p0.y * vidH);
+            reelsCtx.lineTo(vidX + p1.x * vidW, vidY + p1.y * vidH);
+            reelsCtx.stroke();
+          }
+          const head = trail[trail.length - 1];
+          reelsCtx.fillStyle = '#fff';
+          reelsCtx.beginPath();
+          reelsCtx.arc(vidX + head.x * vidW, vidY + head.y * vidH, 5, 0, Math.PI * 2);
+          reelsCtx.fill();
+        }
+
+        // Draw recent bounce rings on video
+        for (const b of bounces) {
+          const age = (now - b.ts) / 1000;
+          if (age < 1.2) {
+            reelsCtx.strokeStyle = `rgba(56, 189, 248, ${(1 - age / 1.2).toFixed(2)})`;
+            reelsCtx.lineWidth = 2.5;
+            reelsCtx.beginPath();
+            reelsCtx.arc(vidX + b.x * vidW, vidY + b.y * vidH, 6 + age * 18, 0, Math.PI * 2);
+            reelsCtx.stroke();
+          }
+        }
+
+        // Bottom: top-down mini table map with bounce spots
+        const mapW = 320, mapH = 178;
+        const mapX = (W - mapW) / 2, mapY = 695;
+        reelsCtx.fillStyle = '#0f3b66';
+        reelsCtx.fillRect(mapX, mapY, mapW, mapH);
+        reelsCtx.strokeStyle = '#e2e8f0';
+        reelsCtx.lineWidth = 3;
+        reelsCtx.strokeRect(mapX, mapY, mapW, mapH);
+        // Center line & net
+        reelsCtx.strokeStyle = 'rgba(255,255,255,0.4)';
+        reelsCtx.lineWidth = 1.5;
+        reelsCtx.beginPath();
+        reelsCtx.moveTo(mapX, mapY + mapH / 2);
+        reelsCtx.lineTo(mapX + mapW, mapY + mapH / 2);
+        reelsCtx.stroke();
+        reelsCtx.strokeStyle = '#f97316';
+        reelsCtx.lineWidth = 3;
+        reelsCtx.beginPath();
+        reelsCtx.moveTo(mapX + mapW / 2, mapY - 6);
+        reelsCtx.lineTo(mapX + mapW / 2, mapY + mapH + 6);
+        reelsCtx.stroke();
+
+        // Bounce dots on mini-table
+        for (const b of bounces.slice(-20)) {
+          reelsCtx.fillStyle = b.nx < 0.5 ? '#38bdf8' : '#f97316';
+          reelsCtx.beginPath();
+          reelsCtx.arc(mapX + b.nx * mapW, mapY + b.ny * mapH, 5.5, 0, Math.PI * 2);
+          reelsCtx.fill();
+        }
+
+        reelsCtx.fillStyle = '#94a3b8';
+        reelsCtx.font = 'bold 13px sans-serif';
+        reelsCtx.textAlign = 'center';
+        reelsCtx.fillText(`Карта отскоков (${bounces.length}) · @ttchmz`, W / 2, mapY + mapH + 28);
+
+        animHandle = requestAnimationFrame(drawLoop);
+      };
+
+      animHandle = requestAnimationFrame(drawLoop);
+    }
+
+    previewReelsBtn.addEventListener('click', () => runReelsEngine({ record: false }));
+    recordReelsBtn.addEventListener('click', () => runReelsEngine({ record: true }));
+  </script>
+</body>
+</html>
