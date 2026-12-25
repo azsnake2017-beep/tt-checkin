@@ -290,8 +290,14 @@
         <button class="btn-auth-provider" onclick="loginWithGoogle()" style="margin-top: 4px; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
           <svg class="tt-icon" style="color: #2563eb;"><use href="#icon-globe"></use></svg> Войти через Google
         </button>
+        <div style="width:100%; border-top: 1px solid var(--card-border); margin: 10px 0 4px; padding-top: 10px;">
+          <div style="font-size: 12px; font-weight: 800; color: var(--accent-sky); margin-bottom: 8px; text-align: left;">⚡ Быстрый вход гостя (сохраняет рейтинг Эло)</div>
+          <input type="text" id="profile-guest-name" class="input-name" placeholder="Имя Фамилия или Никнейм" maxlength="40" style="margin-bottom: 8px; text-align: left;">
+          <input type="text" id="profile-guest-contact" class="input-name" placeholder="Телефон или E-mail (для вашего ID)" maxlength="64" style="margin-bottom: 8px; text-align: left;">
+          <button type="button" class="btn btn-join" style="width: 100%;" onclick="submitGuestAuth('profile')">Войти / Создать профиль гостя</button>
+        </div>
         <div class="auth-vpn-note">
-          <svg class="tt-icon" style="color: var(--accent-amber);"><use href="#icon-lightbulb"></use></svg> <b>Подсказка:</b> если кнопка Telegram выше не загружается в браузере — включите VPN только на момент авторизации, либо войдите через Google (VPN не требуется).
+          <svg class="tt-icon" style="color: var(--accent-amber);"><use href="#icon-lightbulb"></use></svg> <b>Подсказка:</b> по номеру телефона или почте формируется ваш постоянный ID — рейтинг Эло и история матчей сохранятся на все турниры.
         </div>
         <button type="button" onclick="closeAuthOverlay()" style="margin-top:6px; width:100%; padding:10px; border-radius:12px; border:1px solid var(--card-border); background:transparent; color:var(--text-muted); font-size:13px; font-weight:700; cursor:pointer;">Скрыть окно входа</button>
       </div>
@@ -951,7 +957,7 @@
   <script defer src="js/radar.js?v=17"></script>
   <script defer src="js/quests.js?v=8"></script>
   <script defer src="js/news.js?v=17"></script>
-  <script defer src="js/app.js?v=144"></script>
+  <script defer src="js/app.js?v=145"></script>
   <script defer src="js/tour-roster.js?v=1"></script>
   <script defer src="js/score-confirm.js?v=1"></script>
    <!-- Генератор конфетти -->
@@ -1045,6 +1051,44 @@
     <div style="display: flex; gap: 8px; width: 100%; margin-top: 12px;">
       <button class="btn btn-join" style="flex: 1;" onclick="downloadShareStoryCard()"><svg class="tt-icon"><use href="#icon-download"></use></svg> Скачать PNG</button>
     </div>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: БЫСТРАЯ РЕГИСТРАЦИЯ НА ТУРНИР (ГОСТЬ / GOOGLE / TELEGRAM) -->
+<div class="modal-overlay" id="guest-tour-modal">
+  <div class="modal-box" style="border-color: var(--accent-amber); max-width: 390px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; border-bottom: 1px solid var(--card-border); padding-bottom: 10px; margin-bottom: 8px;">
+      <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+        <img id="guest-tour-logo" src="assets/blablabar-logo.webp" alt="Турнир" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--accent-amber); flex-shrink: 0;">
+        <div style="text-align: left; min-width: 0;">
+          <div style="font-size: 11px; font-weight: 800; color: var(--accent-amber); text-transform: uppercase; letter-spacing: 0.05em;">Запись на турнир</div>
+          <h3 id="guest-tour-title" style="font-size: 15px; color: #fff; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Турнир клуба</h3>
+        </div>
+      </div>
+      <button type="button" class="btn-cancel-modal" style="margin-top:0; width:auto; padding:6px 10px;" onclick="closeGuestTourModal()">✕</button>
+    </div>
+
+    <div style="text-align: left; font-size: 12px; color: var(--text-muted); line-height: 1.4; margin-bottom: 4px;">
+      Заполните данные гостя — по телефону или почте создастся ваш постоянный ID для сохранения рейтинга Эло:
+    </div>
+
+    <input type="text" id="guest-tour-name" class="input-name" placeholder="Имя Фамилия или Nickname *" maxlength="40" style="text-align: left; margin-bottom: 2px;">
+    <input type="text" id="guest-tour-contact" class="input-name" placeholder="Телефон (+7...) или E-mail *" maxlength="64" style="text-align: left; margin-bottom: 4px;">
+
+    <button type="button" class="btn btn-join" style="width: 100%; font-size: 14px;" onclick="submitGuestAuth('modal')">Зарегистрироваться как гость</button>
+
+    <div style="display: flex; align-items: center; gap: 8px; margin: 6px 0; width: 100%;">
+      <div style="flex: 1; height: 1px; background: var(--card-border);"></div>
+      <span style="font-size: 11px; color: var(--text-muted); font-weight: 700;">ИЛИ ВОЙТИ ЧЕРЕЗ</span>
+      <div style="flex: 1; height: 1px; background: var(--card-border);"></div>
+    </div>
+
+    <button type="button" class="btn-auth-provider" onclick="loginWithGoogle()" style="width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+      <svg class="tt-icon" style="color: #2563eb;"><use href="#icon-globe"></use></svg> Войти через Google
+    </button>
+    <div id="guest-telegram-login-container" style="min-height: 44px; display: flex; align-items: center; justify-content: center; flex-direction: column; width: 100%; margin-top: 4px;"></div>
+
+    <button type="button" class="btn-cancel-modal" onclick="closeGuestTourModal()">Отмена</button>
   </div>
 </div>
 

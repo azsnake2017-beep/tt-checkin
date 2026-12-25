@@ -327,7 +327,7 @@
         <button type="button" class="tv-btn tv-btn-fs" onclick="toggleTvFullscreen()">⛶ На весь экран</button>
         <div class="tv-qr-card">
           <div id="tv-qr-box"></div>
-          <div class="tv-qr-text">Запись и таблица<br>с телефона</div>
+          <div class="tv-qr-text">Запись на турнир<br>и табло с телефона</div>
         </div>
       </div>
     </header>
@@ -342,9 +342,15 @@
   <script>
     (function() {
       var qrBox = document.getElementById('tv-qr-box');
-      if (qrBox && typeof QRCode !== 'undefined') {
+      var lastQrUrl = '';
+      function updateTvQr(tourId) {
+        if (!qrBox || typeof QRCode === 'undefined') return;
+        var nextUrl = 'https://azsnake2017-beep.github.io/tt-checkin/' + (tourId ? ('?joinTour=' + encodeURIComponent(tourId)) : '');
+        if (nextUrl === lastQrUrl) return;
+        lastQrUrl = nextUrl;
+        qrBox.innerHTML = '';
         new QRCode(qrBox, {
-          text: 'https://azsnake2017-beep.github.io/tt-checkin/',
+          text: nextUrl,
           width: 48,
           height: 48,
           colorDark: '#0b1120',
@@ -352,6 +358,7 @@
           correctLevel: QRCode.CorrectLevel.M
         });
       }
+      updateTvQr('');
 
       window.toggleTvFullscreen = function() {
         if (!document.fullscreenElement) {
@@ -399,7 +406,8 @@
       var toursById = {};
       var selectEl = document.getElementById('tv-tour-select');
 
-      function renderTv(d) {
+      function renderTv(d, tourId) {
+        updateTvQr(tourId || '');
         var titleEl = document.getElementById('tv-tour-title');
         var badgeEl = document.getElementById('tv-stage-badge');
         var bodyEl = document.getElementById('tv-body');
@@ -553,12 +561,12 @@
           }
           selectEl.innerHTML = opts || '<option value="">Нет турниров</option>';
           if (targetId) selectEl.value = targetId;
-          renderTv(toursById[targetId] || null);
+          renderTv(toursById[targetId] || null, targetId);
         });
 
         selectEl.addEventListener('change', function() {
           targetId = selectEl.value;
-          renderTv(toursById[targetId] || null);
+          renderTv(toursById[targetId] || null, targetId);
         });
       }
     })();

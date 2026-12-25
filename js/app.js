@@ -10,7 +10,7 @@ function isUserVerified() {
   var tgId = tgUser ? tgUser.id : null;
   var localId = localStorage.getItem('tt_member_id');
   var localMatch = false;
-  if (localId && (localId.indexOf('tg_') === 0 || localId.indexOf('google_') === 0)) { localMatch = true; }
+  if (localId && (localId.indexOf('tg_') === 0 || localId.indexOf('google_') === 0 || localId.indexOf('guest_') === 0)) { localMatch = true; }
   return !!(tgId || localMatch);
 }
 
@@ -21,7 +21,7 @@ function getVerifiedUserId() {
       }
   }
   var id = localStorage.getItem('tt_member_id');
-  if (id && (id.indexOf('tg_') === 0 || id.indexOf('google_') === 0)) return id;
+  if (id && (id.indexOf('tg_') === 0 || id.indexOf('google_') === 0 || id.indexOf('guest_') === 0)) return id;
   return null;
 }
 
@@ -60,6 +60,7 @@ window.onTelegramAuth = function(user) {
   currentUserProfile = { uid: uid, name: uiName, elo: 1000, isVerified: true, totalMinutes: currentUserProfile.totalMinutes || 0 };
   var authScreen = document.getElementById('mandatory-auth-screen');
   if (authScreen) authScreen.style.display = 'none';
+  if (typeof closeGuestTourModal === 'function') closeGuestTourModal();
   subscribeToUserLeaderboard(uid);
   updateProfileDisplay();
   updateAdminControls();
@@ -82,6 +83,7 @@ function loginWithGoogle() {
       currentUserProfile = { uid: uid, name: uiName, elo: 1000, isVerified: true, totalMinutes: currentUserProfile.totalMinutes || 0 };
       var authScreen = document.getElementById('mandatory-auth-screen');
       if (authScreen) authScreen.style.display = 'none';
+      if (typeof closeGuestTourModal === 'function') closeGuestTourModal();
       subscribeToUserLeaderboard(uid);
       updateProfileDisplay();
       updateAdminControls();
@@ -158,6 +160,9 @@ function finishSync(uid, userData) {
     if (typeof processReferralBonus === 'function') {
         processReferralBonus(uid, currentUserProfile.name);
     }
+    if (typeof completePendingTourJoin === 'function') {
+        completePendingTourJoin(uid, currentUserProfile.name);
+    }
 }
 
 function initUserProfile() {
@@ -200,7 +205,7 @@ function initUserProfile() {
     return;
   }
   
-  if (savedId && (savedId.indexOf('tg_') === 0 || savedId.indexOf('google_') === 0)) {
+  if (savedId && (savedId.indexOf('tg_') === 0 || savedId.indexOf('google_') === 0 || savedId.indexOf('guest_') === 0)) {
     currentUserProfile = { uid: savedId, name: savedName || "Игрок", elo: 1000, isVerified: true, totalMinutes: 0 };
     if (authScreen) authScreen.style.display = 'none';
     subscribeToUserLeaderboard(savedId);
@@ -225,9 +230,9 @@ function initUserProfile() {
   showAuthRequired(authScreen);
 }
 
-function ensureTelegramAuthWidget() {
-    var container = document.getElementById('telegram-login-container');
-    if (container && container.children.length === 0) {
+function ensureTelegramAuthWidget(targetId) {
+    var container = document.getElementById(targetId || 'telegram-login-container');
+    if (container && container.children.length === 0 && typeof TELEGRAM_BOT_USERNAME !== 'undefined') {
       var script = document.createElement('script');
       script.src = "https://telegram.org/js/telegram-widget.js?22";
       script.setAttribute('data-telegram-login', TELEGRAM_BOT_USERNAME);
@@ -238,6 +243,129 @@ function ensureTelegramAuthWidget() {
       container.appendChild(script);
     }
 }
+
+function buildGuestUidFromContact(rawContact) {
+  var raw = String(rawContact || '').trim();
+  if (!raw) return { error: 'Укажите номер телефона или E-mail для сохранения вашего ID и рейтинга.' };
+  if (raw.indexOf('@') !== -1) {
+    var email = raw.toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      return { error: 'Проверьте корректность E-mail адреса.' };
+    }
+    var h1 = 2166136261, h2 = 33554467;
+    for (var i = 0; i < email.length; i++) {
+      var c = email.charCodeAt(i);
+      h1 ^= c; h1 = Math.imul(h1, 16777619);
+      h2 ^= (c + i); h2 = Math.imul(h2, 16777619);
+    }
+    return {
+      uid: 'guest_e_' + (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16),
+      type: 'email'
+    };
+  }
+  var digits = raw.replace(/\D/g, '');
+  if (digits.length === 11 && digits.charAt(0) === '8') {
+    digits = '7' + digits.slice(1);
+  } else if (digits.length === 10 && digits.charAt(0) === '9') {
+    digits = '7' + digits;
+  }
+  if (digits.length < 7 || digits.length > 15) {
+    return { error: 'Введите корректный номер телефона (минимум 7 цифр) или E-mail.' };
+  }
+  return {
+    uid: 'guest_p_' + digits,
+    type: 'phone'
+  };
+}
+
+window.openGuestTourModal = function(tourId, tourTitle, isBarLogo) {
+  window.__pendingJoinTourId = tourId || '';
+  window.__pendingJoinTourTitle = tourTitle || 'Турнир клуба';
+  var titleEl = document.getElementById('guest-tour-title');
+  if (titleEl) titleEl.innerText = window.__pendingJoinTourTitle;
+  var logoEl = document.getElementById('guest-tour-logo');
+  if (logoEl) {
+    var isBar = isBarLogo !== undefined ? !!isBarLogo : /(bla\s*bla|бла\s*бла|бар|чвч)/i.test(window.__pendingJoinTourTitle);
+    logoEl.src = isBar ? 'assets/blablabar-logo.webp' : 'logo.webp';
+  }
+  var nameInput = document.getElementById('guest-tour-name');
+  var contactInput = document.getElementById('guest-tour-contact');
+  if (nameInput && !nameInput.value) nameInput.value = localStorage.getItem('tt_name') || '';
+  if (contactInput && !contactInput.value) contactInput.value = localStorage.getItem('tt_guest_contact') || '';
+  ensureTelegramAuthWidget('guest-telegram-login-container');
+  if (typeof openModalSmoothly === 'function') openModalSmoothly('guest-tour-modal');
+};
+
+window.closeGuestTourModal = function() {
+  if (typeof closeModalSmoothly === 'function') closeModalSmoothly('guest-tour-modal');
+};
+
+window.completePendingTourJoin = function(uid, name) {
+  var tourId = window.__pendingJoinTourId;
+  if (!tourId || !uid) return;
+  window.__pendingJoinTourId = '';
+  var tourTitle = window.__pendingJoinTourTitle || 'Турнир';
+  window.__pendingJoinTourTitle = '';
+  if (typeof switchNavTab === 'function') switchNavTab('tournaments');
+  if (typeof joinTournament === 'function') {
+    joinTournament(tourId, tourTitle);
+    if (typeof customAlert === 'function') {
+      customAlert('✅ Готово, <b>' + cleanHtml(name || 'Игрок') + '</b>! Вы записаны на турнир «' + cleanHtml(tourTitle) + '». Ваш рейтинг Эло и статистика сохраняются по вашему ID.');
+    }
+  }
+};
+
+window.submitGuestAuth = function(source) {
+  var nameEl = document.getElementById(source === 'profile' ? 'profile-guest-name' : 'guest-tour-name');
+  var contactEl = document.getElementById(source === 'profile' ? 'profile-guest-contact' : 'guest-tour-contact');
+  var name = nameEl ? nameEl.value.trim() : '';
+  var contact = contactEl ? contactEl.value.trim() : '';
+  if (name.length < 2) {
+    if (typeof customAlert === 'function') customAlert('Введите Имя и Фамилию или Никнейм (минимум 2 символа).');
+    return;
+  }
+  var parsed = buildGuestUidFromContact(contact);
+  if (parsed.error) {
+    if (typeof customAlert === 'function') customAlert(parsed.error);
+    return;
+  }
+  var uid = parsed.uid;
+  localStorage.setItem('tt_member_id', uid);
+  localStorage.setItem('tt_name', name);
+  localStorage.setItem('tt_guest_contact', contact);
+
+  currentUserProfile = {
+    uid: uid,
+    name: name,
+    elo: 1000,
+    isVerified: true,
+    platform: 'guest',
+    totalMinutes: currentUserProfile.totalMinutes || 0
+  };
+
+  var authScreen = document.getElementById('mandatory-auth-screen');
+  if (authScreen) authScreen.style.display = 'none';
+  closeGuestTourModal();
+
+  subscribeToUserLeaderboard(uid);
+  updateProfileDisplay();
+  updateAdminControls();
+  if (typeof renderAll === 'function') renderAll();
+
+  syncUserProfile(uid, name, 'guest');
+
+  db.collection('users').doc(uid).onSnapshot(function(snap) {
+    if (snap.exists) {
+      var data = snap.data() || {};
+      var currentTm = currentUserProfile.totalMinutes || 0;
+      for (var k in data) currentUserProfile[k] = data[k];
+      currentUserProfile.totalMinutes = currentTm;
+      updateProfileDisplay();
+      updateAdminControls();
+      if (typeof renderAll === 'function') renderAll();
+    }
+  }, function() {});
+};
 
 window.openAuthOverlay = function(hint) {
     if (typeof switchNavTab === 'function') {
@@ -2443,8 +2571,15 @@ function listenTournaments() {
           if (d.status === 'registration') {
             var pListItems = []; for(var j=0; j<parts.length; j++) { pListItems.push('<span class="clickable-name" onclick="showUserInfoModal(\''+escapeJS(parts[j].uid)+'\')">' + cleanHtml(parts[j].name) + '</span>'); }
             var pList = pListItems.length > 0 ? pListItems.join(', ') : 'Пока никто не записался';
+            var isBarReg = !!(d.isBarLogo || (d.tablesCount >= 5) || /(bla\s*bla|бла\s*бла|бар|чвч)/i.test((d.title || '') + ' ' + (d.desc || '')));
             content = '<div style="font-size: 12px; color: var(--text-muted); margin-top: 8px; line-height: 1.6;"><b>Участники (' + parts.length + '):</b> ' + pList + '</div>';
-            if (myUid) { buttonsHtml += isPart ? '<button class="btn btn-leave" style="flex: 1; padding: 8px 12px; font-size: 12px;" onclick="leaveTournament(\''+escapeJS(id)+'\')">Отказаться</button>' : '<button class="btn btn-join" style="flex: 1; padding: 8px 12px; font-size: 12px;" onclick="joinTournament(\''+escapeJS(id)+'\', \''+escapeJS(cleanHtml(d.title))+'\')">Участвовать</button>'; }
+            if (myUid) {
+              buttonsHtml += isPart
+                ? '<button class="btn btn-leave" style="flex: 1; padding: 8px 12px; font-size: 12px;" onclick="leaveTournament(\''+escapeJS(id)+'\')">Отказаться</button>'
+                : '<button class="btn btn-join" style="flex: 1; padding: 8px 12px; font-size: 12px;" onclick="joinTournament(\''+escapeJS(id)+'\', \''+escapeJS(cleanHtml(d.title))+'\')">Участвовать</button>';
+            } else {
+              buttonsHtml += '<button class="btn btn-join" style="flex: 1; padding: 8px 12px; font-size: 12px;" onclick="openGuestTourModal(\''+escapeJS(id)+'\', \''+escapeJS(cleanHtml(d.title))+'\', ' + (isBarReg ? 'true' : 'false') + ')">Участвовать (Гость / Вход)</button>';
+            }
             if (isAdmin) { buttonsHtml += '</div><div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px; width: 100%;"><button class="btn btn-plan" style="width: 100%; padding: 8px 12px; font-size: 12px;" onclick="openTourPlayersModal(\''+escapeJS(id)+'\')">' + ico('icon-users') + ' Управление составом</button><div style="display: flex; gap: 8px; width: 100%;"><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px;" onclick="startTournament(\''+escapeJS(id)+'\', \'random\')">' + ico('icon-dice') + ' 2 гр. (случ.)</button><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px;" onclick="startTournament(\''+escapeJS(id)+'\', \'smart\')">2 гр. (по Эло)</button></div><div style="display: flex; gap: 8px; width: 100%;"><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px; border-color: rgba(16,185,129,0.45); color: #34d399;" onclick="startTournament(\''+escapeJS(id)+'\', \'groups4\')">4 группы (Топ-8)</button><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px; border-color: rgba(56,189,248,0.45); color: #38bdf8;" onclick="startTournament(\''+escapeJS(id)+'\', \'groups8\')">8 групп (Топ-16)</button></div><button class="btn btn-join" style="width: 100%; padding: 9px 12px; font-size: 12px;" onclick="startTournament(\''+escapeJS(id)+'\', \'olympic\')">' + ico('icon-nav-ratings') + ' Олимпийка (розыгрыш всех мест)</button></div><div style="display:none;">'; }
           } 
           else if (d.status === 'olympic') {
@@ -2556,6 +2691,41 @@ function listenTournaments() {
       });
       if(activeEl) activeEl.innerHTML = activeHtml || '<span class="empty-note">Пока нет активных турниров</span>';
       if(archiveEl) archiveEl.innerHTML = archiveHtml || '<span class="empty-note">Архив пуст</span>';
+
+      if (window.__pendingJoinTourId && !window.__pendingJoinHandled) {
+        var targetTourDoc = null;
+        snap.forEach(function(docItem) {
+          if (docItem.id === window.__pendingJoinTourId) targetTourDoc = docItem;
+        });
+        if (targetTourDoc) {
+          window.__pendingJoinHandled = true;
+          try {
+            if (window.history && window.history.replaceState) {
+              var cleanUrl = new URL(window.location.href);
+              cleanUrl.searchParams.delete('joinTour');
+              window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+            }
+          } catch (e) {}
+          var td = targetTourDoc.data() || {};
+          var isBarT = !!(td.isBarLogo || (td.tablesCount >= 5) || /(bla\s*bla|бла\s*бла|бар|чвч)/i.test((td.title || '') + ' ' + (td.desc || '')));
+          if (td.status === 'registration') {
+            if (myUid) {
+              var alreadyIn = (td.participants || []).some(function(p) { return p.uid === myUid; });
+              window.__pendingJoinTourId = '';
+              if (!alreadyIn) {
+                joinTournament(targetTourDoc.id, cleanHtml(td.title || 'Турнир'));
+                if (typeof customAlert === 'function') customAlert('✅ Вы записаны на турнир «' + cleanHtml(td.title || 'Турнир') + '»!');
+              } else {
+                if (typeof customAlert === 'function') customAlert('Вы уже в списке участников турнира «' + cleanHtml(td.title || 'Турнир') + '»!');
+              }
+            } else {
+              openGuestTourModal(targetTourDoc.id, td.title || 'Турнир', isBarT);
+            }
+          } else {
+            window.__pendingJoinTourId = '';
+          }
+        }
+      }
     } catch(e) {}
   });
 }
@@ -2872,6 +3042,13 @@ document.addEventListener('DOMContentLoaded', function() {
   try { restoreCardStates(); } catch(e) {}
   try { initTheme(); } catch(e) {}
   try { initNavTab(); } catch(e) {}
+  try {
+    var qrJoinId = new URLSearchParams(window.location.search).get('joinTour');
+    if (qrJoinId) {
+      window.__pendingJoinTourId = qrJoinId;
+      if (typeof switchNavTab === 'function') switchNavTab('tournaments');
+    }
+  } catch (e) {}
   if (typeof renderQuestBoard === 'function') { try { renderQuestBoard(); } catch(e) {} }
   if (typeof setAppProgress === 'function') setAppProgress(70, 'Подключение...');
 
