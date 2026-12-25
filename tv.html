@@ -47,11 +47,12 @@
       min-width: 0;
     }
     .tv-logo {
-      width: 64px;
-      height: 64px;
-      border-radius: 14px;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
       object-fit: cover;
-      border: 2px solid rgba(251, 191, 36, 0.55);
+      border: 2px solid rgba(251, 191, 36, 0.65);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
       flex-shrink: 0;
     }
     .tv-title-block { min-width: 0; }
@@ -314,7 +315,7 @@
   <div class="tv-wrap">
     <header class="tv-header">
       <div class="tv-brand">
-        <img src="logo.webp" alt="Клуб" class="tv-logo" onerror="this.style.display='none'">
+        <img id="tv-tour-logo" src="logo.webp" alt="Клуб" class="tv-logo" onerror="this.style.display='none'">
         <div class="tv-title-block">
           <div class="tv-kicker"><span class="tv-live-dot"></span> <span id="tv-stage-badge">ТУРНИРНОЕ ТАБЛО</span></div>
           <div class="tv-title" id="tv-tour-title">Загрузка турнира...</div>
@@ -409,6 +410,11 @@
         }
 
         titleEl.textContent = d.title || 'Турнир';
+        var logoEl = document.getElementById('tv-tour-logo');
+        var isBarTour = !!(d.isBarLogo || (d.tablesCount >= 5) || /(bla\s*bla|бла\s*бла|бар|чвч)/i.test((d.title || '') + ' ' + (d.desc || '')));
+        if (logoEl) {
+          logoEl.src = isBarTour ? 'assets/blablabar-logo.webp' : 'logo.webp';
+        }
         var stageLabels = {
           registration: 'РЕГИСТРАЦИЯ УЧАСТНИКОВ',
           active: 'ГРУППОВОЙ ЭТАП',

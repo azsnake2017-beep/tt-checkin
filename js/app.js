@@ -1041,8 +1041,9 @@ function closeUserInfoModal() { if(typeof closeModalSmoothly === 'function') clo
 function openTournamentModal(tourId) { 
   if (!isSuperAdmin()) return; currentEditingTourId = (tourId && typeof tourId === 'string') ? tourId : null; var btn = document.getElementById('btn-save-tour');
   var tSel = document.getElementById('tour-tables-select');
-  if (currentEditingTourId) { btn.innerText = 'Сохранить изменения'; db.collection('tournaments').doc(currentEditingTourId).get().then(function(doc) { if (doc.exists) { var d = doc.data(); document.getElementById('tour-title').value = d.title || ''; document.getElementById('tour-date').value = d.rawDate || ''; document.getElementById('tour-desc').value = d.desc || ''; if (tSel) tSel.value = String(d.tablesCount || 2); } }); } 
-  else { btn.innerText = 'Создать'; document.getElementById('tour-title').value = ''; document.getElementById('tour-date').value = ''; document.getElementById('tour-desc').value = ''; if (tSel) tSel.value = '5'; }
+  var barCb = document.getElementById('tour-bar-logo');
+  if (currentEditingTourId) { btn.innerText = 'Сохранить изменения'; db.collection('tournaments').doc(currentEditingTourId).get().then(function(doc) { if (doc.exists) { var d = doc.data(); document.getElementById('tour-title').value = d.title || ''; document.getElementById('tour-date').value = d.rawDate || ''; document.getElementById('tour-desc').value = d.desc || ''; if (tSel) tSel.value = String(d.tablesCount || 2); if (barCb) barCb.checked = !!d.isBarLogo; } }); } 
+  else { btn.innerText = 'Создать'; document.getElementById('tour-title').value = ''; document.getElementById('tour-date').value = ''; document.getElementById('tour-desc').value = ''; if (tSel) tSel.value = '5'; if (barCb) barCb.checked = true; }
   openModalSmoothly('tournament-modal');
 }
 function closeTournamentModal() { if(typeof closeModalSmoothly === 'function') closeModalSmoothly('tournament-modal'); }
@@ -1054,6 +1055,8 @@ function saveTournament() {
   var desc = document.getElementById('tour-desc').value.trim();
   var tSel = document.getElementById('tour-tables-select');
   var tablesCount = tSel ? (parseInt(tSel.value, 10) || 2) : 2;
+  var barCb = document.getElementById('tour-bar-logo');
+  var isBarLogo = barCb ? !!barCb.checked : false;
   
   if (!title) { if(typeof customAlert === 'function') customAlert('Введите название турнира'); return; }
   
@@ -1063,7 +1066,7 @@ function saveTournament() {
       dateStr = d.toLocaleString([], {day: '2-digit', month: '2-digit', hour: '2-digit', minute:'2-digit'}); 
   }
   
-  var obj = { title: title, dateStr: dateStr, rawDate: dateVal, desc: desc, tablesCount: tablesCount };
+  var obj = { title: title, dateStr: dateStr, rawDate: dateVal, desc: desc, tablesCount: tablesCount, isBarLogo: isBarLogo };
   
   if (currentEditingTourId) { 
       // Режим редактирования существующего турнира
@@ -2540,8 +2543,10 @@ function listenTournaments() {
           }
 
           var dDesc = d.desc ? '<div style="font-size: 13px; margin-top: 4px; white-space: pre-wrap;">' + cleanHtml(d.desc) + '</div>' : '';
+          var isBarTour = !!(d.isBarLogo || (d.tablesCount >= 5) || /(bla\s*bla|бла\s*бла|бар|чвч)/i.test((d.title || '') + ' ' + (d.desc || '')));
+          var tourLogoHtml = isBarTour ? '<img src="assets/blablabar-logo.webp" alt="ЧВЧ" style="width:38px; height:38px; border-radius:50%; object-fit:cover; border:1.5px solid rgba(251,191,36,0.65); flex-shrink:0;" onerror="this.style.display=\'none\'">' : '';
           var tvBtnHtml = '<a href="tv.html?id=' + encodeURIComponent(id) + '" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:8px; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.4); color:#38bdf8; font-size:11px; font-weight:700; text-decoration:none;">📺 ТВ-экран</a>';
-          activeHtml += '<div class="card" style="border-color: var(--accent-amber);"><div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;"><div style="font-size: 16px; font-weight: 700; color: var(--accent-amber);">' + cleanHtml(d.title) + '</div><div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">' + tvBtnHtml + '<div style="font-size: 12px; color: var(--text-muted);">' + (d.dateStr || '') + '</div></div></div>' + dDesc + content + '<div style="display: flex; gap: 8px; margin-top: 12px;"><button class="score-btn ' + (isLiked ? 'active' : '') + '" style="width: 50px; padding: 6px; font-size: 12px;" onclick="toggleTourReaction(\''+escapeJS(id)+'\', \'like\')">👍 ' + likes.length + '</button><button class="score-btn ' + (isDisliked ? 'active' : '') + '" style="width: 50px; padding: 6px; font-size: 12px;" onclick="toggleTourReaction(\''+escapeJS(id)+'\', \'dislike\')">👎 ' + dislikes.length + '</button>' + buttonsHtml + '</div>' + adminActionHtml + '</div>';
+          activeHtml += '<div class="card" style="border-color: var(--accent-amber);"><div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;"><div style="display:flex; align-items:center; gap:10px; min-width:0;">' + tourLogoHtml + '<div style="font-size: 16px; font-weight: 700; color: var(--accent-amber);">' + cleanHtml(d.title) + '</div></div><div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">' + tvBtnHtml + '<div style="font-size: 12px; color: var(--text-muted);">' + (d.dateStr || '') + '</div></div></div>' + dDesc + content + '<div style="display: flex; gap: 8px; margin-top: 12px;"><button class="score-btn ' + (isLiked ? 'active' : '') + '" style="width: 50px; padding: 6px; font-size: 12px;" onclick="toggleTourReaction(\''+escapeJS(id)+'\', \'like\')">👍 ' + likes.length + '</button><button class="score-btn ' + (isDisliked ? 'active' : '') + '" style="width: 50px; padding: 6px; font-size: 12px;" onclick="toggleTourReaction(\''+escapeJS(id)+'\', \'dislike\')">👎 ' + dislikes.length + '</button>' + buttonsHtml + '</div>' + adminActionHtml + '</div>';
         } catch (err) {
           console.error('Ошибка рендера турнира:', doc.id, err);
           if (isAdmin) {

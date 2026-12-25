@@ -847,12 +847,16 @@
     <input type="text" id="tour-title" class="input-name" placeholder="Название (напр. Осенний кубок)" />
     <input type="datetime-local" id="tour-date" class="input-name" />
     <div style="text-align: left; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: -4px; padding-left: 4px; text-transform: uppercase;">Количество столов (очередь):</div>
-    <select id="tour-tables-select" class="input-select">
+    <select id="tour-tables-select" class="input-select" onchange="var cb=document.getElementById('tour-bar-logo'); if(cb && this.value==='5') cb.checked=true;">
       <option value="2">2 стола (Стандарт)</option>
       <option value="3">3 стола</option>
       <option value="4">4 стола</option>
       <option value="5">5 столов (Бла Бла Бар)</option>
     </select>
+    <label style="display:flex; align-items:center; gap:8px; width:100%; font-size:12px; font-weight:700; color:var(--text-muted); cursor:pointer; padding:2px 4px;">
+      <input type="checkbox" id="tour-bar-logo" style="width:16px; height:16px; accent-color: var(--accent-amber);" />
+      <span>Логотип Bla Bla Bar (ЧВЧ)</span>
+    </label>
     <textarea id="tour-desc" class="textarea-announcement" placeholder="Описание, взносы, условия..."></textarea>
     <button id="btn-save-tour" class="btn btn-join" style="background: var(--accent-amber); color: #0b1120; font-weight: 700; margin-top: 8px;" onclick="saveTournament()">Создать</button>
     <button class="btn-cancel-modal" onclick="closeTournamentModal()">Отмена</button>
@@ -947,7 +951,7 @@
   <script defer src="js/radar.js?v=17"></script>
   <script defer src="js/quests.js?v=8"></script>
   <script defer src="js/news.js?v=17"></script>
-  <script defer src="js/app.js?v=143"></script>
+  <script defer src="js/app.js?v=144"></script>
   <script defer src="js/tour-roster.js?v=1"></script>
   <script defer src="js/score-confirm.js?v=1"></script>
    <!-- Генератор конфетти -->
