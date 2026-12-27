@@ -1,11 +1,12 @@
-// sw.js — Service Worker для клуба настольного тенниса Челябинск
-var CACHE_NAME = 'tt-chmz-v9';
+// sw.js — Service Worker для клуба любителей настольного тенниса ЧМЗ
+var CACHE_NAME = 'tt-chmz-v11';
 
 var STATIC_FILES = [
   './',
   './index.html',
   './style.css',
   './css/style-modern.css',
+  './css/desktop-tv.css',
   './js/config.js',
   './js/app.js',
   './js/radar.js'
