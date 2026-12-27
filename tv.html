@@ -638,8 +638,8 @@
     <!-- ТВ-меню с логотипом клуба и переключателем слайдов -->
     <nav class="tv-menu-bar">
       <div class="tv-menu-brand">
-        <img id="tv-menu-logo" class="tv-menu-logo" src="logo-chmz.svg" alt="ЧМЗ">
-        <span>Клуб любителей настольного тенниса ЧМЗ</span>
+        <img id="tv-menu-logo" class="tv-menu-logo" src="logo-chmz.svg" alt="Клуб">
+        <span id="tv-menu-brand-text">Клуб любителей настольного тенниса ЧМЗ</span>
       </div>
       <div id="tv-slide-tabs" class="tv-slide-tabs"></div>
     </nav>
@@ -648,8 +648,8 @@
       <main id="tv-body" class="tv-main"></main>
       <aside class="tv-qr-aside">
         <div class="tv-qr-club-chip">
-          <img id="tv-qr-logo" src="logo-chmz.svg" alt="ЧМЗ">
-          <span>Клуб ЧМЗ • Онлайн</span>
+          <img id="tv-qr-logo" src="logo-chmz.svg" alt="Клуб">
+          <span id="tv-qr-club-text">Клуб ЧМЗ • Онлайн</span>
         </div>
         <div class="tv-qr-badge">ЗАПИСЬ НА ТУРНИР</div>
         <div id="tv-qr-box"></div>
@@ -848,9 +848,20 @@
         return { liveList: liveList, nextList: nextList };
       }
 
-      function getLogoForTour(d) {
-        var isBarTour = !!(d && (d.isBarLogo || /(bla\s*bla|бла\s*бла)/i.test((d.title || '') + ' ' + (d.desc || ''))));
-        return isBarTour ? 'assets/locations/loc_blabla.svg' : 'logo-chmz.svg';
+      function isBlaBlaTour(d) {
+        return !!(d && (d.isBarLogo || /(bla\s*bla|бла\s*бла)/i.test((d.title || '') + ' ' + (d.desc || ''))));
+      }
+
+      function formatTourTitle(d) {
+        var raw = (d && d.title) ? String(d.title) : 'Турнир';
+        if (isBlaBlaTour(d)) {
+          return raw.replace(/\s*[•\-–—]?\s*чмз\b/gi, '').replace(/\s{2,}/g, ' ').trim();
+        }
+        return raw;
+      }
+
+      function getLogoForTour() {
+        return 'logo-chmz.svg';
       }
 
       function buildSlidesList(d) {
@@ -896,10 +907,19 @@
         if (!bodyEl || !tabsEl) return;
 
         var logoSrc = getLogoForTour(d);
+        var isBar = isBlaBlaTour(d);
         ['tv-tour-logo', 'tv-menu-logo', 'tv-qr-logo', 'tv-callout-logo', 'tv-watermark-img'].forEach(function(id) {
           var img = document.getElementById(id);
           if (img) img.src = logoSrc;
         });
+        var menuBrandEl = document.getElementById('tv-menu-brand-text');
+        if (menuBrandEl) {
+          menuBrandEl.textContent = isBar ? 'Клуб любителей настольного тенниса • Bla Bla Bar' : 'Клуб любителей настольного тенниса ЧМЗ';
+        }
+        var qrClubEl = document.getElementById('tv-qr-club-text');
+        if (qrClubEl) {
+          qrClubEl.textContent = isBar ? 'Bla Bla Bar • Онлайн' : 'Клуб ЧМЗ • Онлайн';
+        }
 
         tabsEl.innerHTML = availableSlides.map(function(s) {
           return '<button type="button" class="tv-slide-tab ' + (s.id === currentSlide ? 'active' : '') + '" data-slide="' + s.id + '">' + s.label + '</button>';
@@ -912,9 +932,9 @@
 
         if (currentSlide === 'logo' || !d) {
           html = '<div class="tv-logo-splash tv-slide-enter">' +
-            '<img class="tv-splash-logo" src="' + logoSrc + '" alt="Клуб любителей настольного тенниса ЧМЗ">' +
-            '<div class="tv-splash-title">КЛУБ ЛЮБИТЕЛЕЙ НАСТОЛЬНОГО ТЕННИСА ЧМЗ</div>' +
-            '<div class="tv-splash-sub">' + esc(d ? (d.title || 'Турнирный день') : 'Добро пожаловать на турнир!') + '</div>' +
+            '<img class="tv-splash-logo" src="' + logoSrc + '" alt="Клуб любителей настольного тенниса">' +
+            '<div class="tv-splash-title">' + (isBar ? 'КЛУБ ЛЮБИТЕЛЕЙ НАСТОЛЬНОГО ТЕННИСА' : 'КЛУБ ЛЮБИТЕЛЕЙ НАСТОЛЬНОГО ТЕННИСА ЧМЗ') + '</div>' +
+            '<div class="tv-splash-sub">' + esc(d ? formatTourTitle(d) : 'Добро пожаловать на турнир!') + '</div>' +
             '<div class="tv-splash-cta">📱 Сканируйте QR-код справа — запись на турнир и сетка в реальном времени</div>' +
           '</div>';
           bodyEl.innerHTML = html;
@@ -1067,7 +1087,7 @@
           return;
         }
 
-        titleEl.textContent = d.title || 'Турнир ЧМЗ';
+        titleEl.textContent = formatTourTitle(d);
         var stageLabels = {
           registration: 'РЕГИСТРАЦИЯ УЧАСТНИКОВ',
           active: 'ГРУППОВОЙ ЭТАП',
@@ -1125,7 +1145,7 @@
 
       if (isDemoBlaBla) {
         var demoTour = {
-          title: 'Кубок Bla Bla Bar • Вечерний турнир ЧМЗ',
+          title: 'Кубок Bla Bla Bar • Вечерний турнир',
           desc: 'Bla Bla Bar, ул. Кирова, 104',
           isBarLogo: true,
           status: 'active',
