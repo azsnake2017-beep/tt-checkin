@@ -93,10 +93,12 @@
   display: none;
   gap: 6px;
   overflow-x: auto;
-  padding-bottom: 6px;
+  padding-bottom: 4px;
   margin-bottom: 10px;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
+.bp-round-tabs::-webkit-scrollbar { display: none; }
 .bp-round-tab {
   flex: 0 0 auto;
   border: 1px solid rgba(255, 255, 255, 0.16);

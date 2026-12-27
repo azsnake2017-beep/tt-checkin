@@ -376,13 +376,26 @@
       }
     });
 
-    var activePanel = root.querySelector('.bp-panel:not([style*="display: none"])');
-    requestAnimationFrame(function() {
-      drawConnectorsForPanel(activePanel, root);
-      if (root.classList.contains('bp-tv-mode')) {
+    var scheduleRedraw = function() {
+      var p = root.querySelector('.bp-panel:not([style*="display: none"])');
+      if (!p) return;
+      drawConnectorsForPanel(p, root);
+      if (root.classList.contains('bp-tv-mode') || window.innerWidth >= 1024) {
         fitToViewport(root);
       }
-    });
+    };
+    requestAnimationFrame(scheduleRedraw);
+    setTimeout(scheduleRedraw, 360);
+
+    if (typeof ResizeObserver !== 'undefined') {
+      var ro = new ResizeObserver(function() {
+        var p = root.querySelector('.bp-panel:not([style*="display: none"])');
+        if (p && p.offsetWidth > 0 && p.offsetHeight > 0) {
+          drawConnectorsForPanel(p, root);
+        }
+      });
+      ro.observe(root);
+    }
   }
 
   function hydrateAll(container) {
