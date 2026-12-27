@@ -500,18 +500,19 @@ function closeAchievementModal() {
 }
 
 // ==========================================
-// БРЕНДИНГ ЧМЗ, ПК/ТВ-АДАПТИВ И ПОЛНОЭКРАННЫЙ РЕЖИМ
+// БРЕНДИНГ ЧМЗ, ПК/ТВ-АДАПТИВ, ПОЛНЫЙ ЭКРАН И ПОСТОЯННЫЙ QR ТУРНИРА
 // ==========================================
 (function initChmzAndDesktopTv() {
   var LOGO_URL = 'logo-chmz.svg';
+  var isTvPage = /tv\.html/i.test(window.location.pathname || '');
   var FS_ENTER_SVG = '<svg class="tt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
   var FS_EXIT_SVG = '<svg class="tt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
 
-  if (!document.getElementById('chmz-desktop-tv-css')) {
+  if (!isTvPage && !document.getElementById('chmz-desktop-tv-css')) {
     var link = document.createElement('link');
     link.id = 'chmz-desktop-tv-css';
     link.rel = 'stylesheet';
-    link.href = 'css/desktop-tv.css?v=2';
+    link.href = 'css/desktop-tv.css?v=3';
     document.head.appendChild(link);
   }
 
@@ -559,13 +560,100 @@ function closeAchievementModal() {
   document.addEventListener('fullscreenchange', function() { syncFullscreenUi(); });
   document.addEventListener('webkitfullscreenchange', function() { syncFullscreenUi(); });
 
-  function applyChmzBranding() {
-    document.title = 'Клуб любителей настольного тенниса ЧМЗ';
+  var lastTourQrUrl = '';
+  function getActiveTourQrUrl() {
+    var base = 'https://azsnake2017-beep.github.io/tt-checkin/';
+    var list = document.getElementById('tournaments-list-active');
+    if (list) {
+      var tvLink = list.querySelector('a[href*="tv.html?id="]');
+      if (tvLink) {
+        var href = tvLink.getAttribute('href') || '';
+        var m = href.match(/[?&]id=([^&#]+)/);
+        if (m && m[1]) return base + '?joinTour=' + m[1];
+      }
+    }
+    return base;
+  }
 
+  function renderPersistentTourQr() {
+    var box = document.getElementById('tour-persistent-qr-box');
+    var sub = document.getElementById('tour-persistent-qr-sub');
+    if (!box || typeof QRCode === 'undefined') return;
+    var nextUrl = getActiveTourQrUrl();
+    var isSpecific = nextUrl.indexOf('?joinTour=') !== -1;
+    if (sub) {
+      sub.textContent = isSpecific
+        ? 'Наведите камеру телефона, чтобы записаться на турнир и следить за сеткой'
+        : 'Наведите камеру телефона, чтобы открыть приложение клуба и записаться на турнир';
+    }
+    if (nextUrl === lastTourQrUrl && box.childNodes.length > 0) return;
+    lastTourQrUrl = nextUrl;
+    box.innerHTML = '';
+    var size = window.innerWidth >= 1024 ? 176 : 116;
+    new QRCode(box, {
+      text: nextUrl,
+      width: size,
+      height: size,
+      colorDark: '#0b1120',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }
+
+  function ensureTournamentQrLayout() {
+    var view = document.getElementById('view-tournaments');
+    if (!view || document.getElementById('tour-persistent-qr-card')) return;
+    var innerCard = view.querySelector(':scope > .card');
+    if (!innerCard) return;
+
+    var layout = document.createElement('div');
+    layout.className = 'tour-broadcast-layout';
+
+    var mainCol = document.createElement('div');
+    mainCol.className = 'tour-broadcast-main';
+    while (innerCard.firstChild) {
+      mainCol.appendChild(innerCard.firstChild);
+    }
+
+    var aside = document.createElement('aside');
+    aside.id = 'tour-persistent-qr-card';
+    aside.className = 'tour-persistent-qr-card';
+    aside.innerHTML =
+      '<div class="tour-qr-badge">ЗАПИСЬ НА ТУРНИР</div>' +
+      '<div id="tour-persistent-qr-box" class="tour-qr-box"></div>' +
+      '<div class="tour-qr-caption">' +
+        '<div class="tour-qr-title">Сканируйте QR-код</div>' +
+        '<div id="tour-persistent-qr-sub" class="tour-qr-sub">Наведите камеру телефона, чтобы записаться на турнир и следить за сеткой</div>' +
+      '</div>';
+
+    layout.appendChild(mainCol);
+    layout.appendChild(aside);
+    innerCard.appendChild(layout);
+
+    renderPersistentTourQr();
+
+    var list = document.getElementById('tournaments-list-active');
+    if (list && typeof MutationObserver !== 'undefined') {
+      var obs = new MutationObserver(function() {
+        renderPersistentTourQr();
+      });
+      obs.observe(list, { childList: true, subtree: true });
+    }
+    window.addEventListener('resize', function() {
+      lastTourQrUrl = '';
+      renderPersistentTourQr();
+    });
+  }
+
+  function applyChmzBranding() {
     var favs = document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]');
     for (var f = 0; f < favs.length; f++) {
       favs[f].href = LOGO_URL;
     }
+
+    if (isTvPage) return;
+
+    document.title = 'Клуб любителей настольного тенниса ЧМЗ';
 
     var imgs = document.querySelectorAll('img[src*="logo.webp"]');
     for (var i = 0; i < imgs.length; i++) {
@@ -576,14 +664,10 @@ function closeAchievementModal() {
     var h1 = document.querySelector('.club-header-text h1');
     if (h1) h1.textContent = 'Клуб любителей настольного тенниса ЧМЗ';
 
-    var headerLeft = document.querySelector('.club-header-left');
-    if (headerLeft && !headerLeft.querySelector('.club-logo')) {
-      var logoImg = document.createElement('img');
-      logoImg.src = LOGO_URL;
-      logoImg.alt = 'Клуб любителей настольного тенниса ЧМЗ';
-      logoImg.className = 'club-logo';
-      logoImg.style.cssText = 'width:46px;height:46px;border-radius:50%;object-fit:contain;flex-shrink:0;';
-      headerLeft.insertBefore(logoImg, headerLeft.firstChild);
+    // Убираем логотип из шапки сайта, оставляем только название клуба
+    var headerLogos = document.querySelectorAll('.club-header .club-logo');
+    for (var l = 0; l < headerLogos.length; l++) {
+      if (headerLogos[l].parentNode) headerLogos[l].parentNode.removeChild(headerLogos[l]);
     }
 
     var actions = document.querySelector('.header-actions');
@@ -598,6 +682,8 @@ function closeAchievementModal() {
       fsBtn.onclick = window.toggleAppFullscreen;
       actions.appendChild(fsBtn);
     }
+
+    ensureTournamentQrLayout();
   }
 
   if (document.readyState === 'loading') {

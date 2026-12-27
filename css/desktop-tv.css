@@ -1,4 +1,9 @@
-/* css/desktop-tv.css — Адаптив для ПК, больших экранов (ТВ/проектор) и кнопка «На весь экран» */
+/* css/desktop-tv.css — Адаптив для телефонов, ПК, ТВ-трансляций, крупные имена в турнирах и архиве, постоянный QR */
+
+/* Скрываем логотип в шапке сайта, оставляя только название клуба */
+.club-header .club-logo {
+  display: none !important;
+}
 
 .btn-fullscreen-toggle {
   display: inline-flex;
@@ -6,6 +11,7 @@
   justify-content: center;
   width: 38px !important;
   height: 38px !important;
+  flex-shrink: 0 !important;
   border-radius: 12px !important;
   border: 1px solid var(--card-border) !important;
   background: var(--row-bg) !important;
@@ -23,20 +29,178 @@
   box-shadow: 0 0 14px rgba(16, 185, 129, 0.35) !important;
 }
 
+/* ===== БАЗОВАЯ АККУРАТНАЯ ВЁРСТКА ШАПКИ (ТЕЛЕФОНЫ И ПК) ===== */
+.club-header {
+  overflow: hidden;
+}
+.club-header-top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
 .club-header-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  display: flex !important;
+  align-items: center !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+.club-header-text {
+  min-width: 0 !important;
+}
+.club-header-text h1 {
+  margin: 0 !important;
+  line-height: 1.2 !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+}
+.club-header-text p {
+  margin: 3px 0 0 0 !important;
+  line-height: 1.25 !important;
+}
+.header-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+}
+.header-actions > button {
+  flex-shrink: 0 !important;
 }
 
+/* Аккуратный мобильный вид (< 600px): ничего не налезает и не обрезается */
+@media (max-width: 599px) {
+  .club-header {
+    padding: 12px 12px !important;
+  }
+  .club-header-top {
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  .club-header-left {
+    flex: 1 1 100% !important;
+  }
+  .club-header-text h1 {
+    font-size: 16px !important;
+    line-height: 1.22 !important;
+  }
+  .club-header-text p {
+    font-size: 12px !important;
+  }
+  .header-actions {
+    width: 100% !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+  }
+  .social-links-minimal {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    margin-top: 10px !important;
+  }
+  .social-pill {
+    min-width: 0 !important;
+  }
+  .social-pill-left {
+    font-size: 11px !important;
+    padding: 7px 6px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .tour-match-row {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+  .tour-match-names {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  .tour-match-names .clickable-name {
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    overflow-wrap: anywhere !important;
+  }
+  .tour-group-table,
+  #tournaments-list-archive table {
+    display: block !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+}
+
+/* ===== ПОСТОЯННАЯ КАРТОЧКА QR-КОДА ВО ВКЛАДКЕ ТУРНИРОВ ===== */
+.tour-broadcast-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+.tour-broadcast-main {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.tour-persistent-qr-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgba(16, 185, 129, 0.14), rgba(15, 23, 42, 0.82));
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+}
+.tour-qr-badge {
+  display: none;
+}
+.tour-qr-box {
+  width: 128px;
+  height: 128px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+.tour-qr-box img,
+.tour-qr-box canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+.tour-qr-caption {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tour-qr-title {
+  font-size: 15px;
+  font-weight: 900;
+  color: #34d399;
+  line-height: 1.2;
+}
+.tour-qr-sub {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--text-muted, #cbd5e1);
+  font-weight: 600;
+}
+
+/* ===== ПК И БОЛЬШИЕ ЭКРАНЫ (>= 1024px) ===== */
 @media (min-width: 1024px) {
   body {
     padding: 18px 28px !important;
   }
   #main-top-header, .header-container, .container {
-    max-width: min(1440px, 95vw) !important;
+    max-width: min(1480px, 95vw) !important;
     gap: 16px !important;
-    padding-bottom: 104px !important;
+    padding-bottom: 108px !important;
   }
 
   /* Гармоничная шапка на ПК */
@@ -46,8 +210,10 @@
     gap: 12px !important;
     padding: 14px 22px !important;
   }
+  .club-header-text h1 {
+    font-size: clamp(20px, 1.7vw, 26px) !important;
+  }
   .club-header-top {
-    width: 100% !important;
     margin-bottom: 0 !important;
   }
   .social-links-minimal {
@@ -89,7 +255,7 @@
     height: clamp(420px, 56vh, 660px) !important;
   }
 
-  /* Рейтинг и Зал славы: крупнее и просторнее */
+  /* Рейтинг и Зал славы */
   #view-ratings .scrollable-list {
     max-height: 60vh !important;
   }
@@ -101,14 +267,161 @@
     max-width: 480px !important;
   }
 
-  /* Турниры: широкая сетка групп для трансляции */
+  /* Турниры: 2-колоночный макет — слева турниры с КРУПНЫМИ именами, справа закреплённый крупный QR */
+  .tour-broadcast-layout {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .tour-persistent-qr-card {
+    position: sticky;
+    top: 18px;
+    width: 244px;
+    flex-shrink: 0;
+    flex-direction: column;
+    text-align: center;
+    padding: 18px 16px;
+    gap: 12px;
+  }
+  .tour-qr-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.22);
+    border: 1px solid rgba(52, 211, 153, 0.55);
+    color: #34d399;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .tour-qr-box {
+    width: 192px;
+    height: 192px;
+    padding: 8px;
+    border-radius: 14px;
+  }
+  .tour-qr-title {
+    font-size: 17px;
+  }
+  .tour-qr-sub {
+    font-size: 13px;
+  }
+
+  /* КРУПНЫЕ ИМЕНА ИГРОКОВ И СЧЁТ В АКТИВНЫХ ТУРНИРАХ НА ПК И ТВ */
   .tour-groups-grid {
-    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)) !important;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)) !important;
     gap: 16px !important;
   }
+  .tour-group-table th {
+    font-size: 13px !important;
+    padding: 8px 6px !important;
+  }
+  .tour-group-table td {
+    font-size: clamp(16px, 1.3vw, 20px) !important;
+    font-weight: 700 !important;
+    padding: 9px 8px !important;
+  }
+  .tour-group-table td .clickable-name {
+    font-size: clamp(17px, 1.4vw, 22px) !important;
+    font-weight: 800 !important;
+  }
   .tour-match-row {
+    padding: 13px 16px !important;
+    gap: 12px !important;
+    border-radius: 14px !important;
+  }
+  .tour-match-row .tour-match-names {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  .tour-match-row .tour-match-names .clickable-name {
+    font-size: clamp(20px, 1.85vw, 28px) !important;
+    font-weight: 900 !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.01em !important;
+  }
+  .tour-match-row.match-live {
+    border-width: 2px !important;
+    padding: 16px 18px !important;
+  }
+  .tour-match-row.match-live .tour-match-names .clickable-name {
+    font-size: clamp(24px, 2.2vw, 34px) !important;
+    font-weight: 900 !important;
+    color: #ffffff !important;
+  }
+  .tour-score-badge {
+    font-size: clamp(20px, 1.7vw, 26px) !important;
+    font-weight: 900 !important;
+    padding: 6px 14px !important;
+  }
+
+  /* АРХИВ ТУРНИРОВ: КРУПНЫЕ ИМЕНА, СЧЁТ И ТАБЛИЦЫ ДЛЯ ПК И ТВ */
+  #card-tournaments-archive .card-title {
+    font-size: clamp(18px, 1.5vw, 22px) !important;
+    padding: 6px 0 !important;
+  }
+  #tournaments-list-archive {
+    gap: 16px !important;
+  }
+  #tournaments-list-archive > .card {
+    opacity: 1 !important;
+    padding: 18px 22px !important;
+  }
+  #tournaments-list-archive > .card > div:first-child div:first-child {
+    font-size: clamp(19px, 1.6vw, 24px) !important;
+    font-weight: 900 !important;
+    color: var(--text) !important;
+    line-height: 1.25 !important;
+  }
+  #tournaments-list-archive .clickable-name {
+    font-size: clamp(18px, 1.55vw, 24px) !important;
+    font-weight: 800 !important;
+    line-height: 1.25 !important;
+  }
+  /* Строки сыгранных матчей в архиве */
+  #tournaments-list-archive div[style*="border-radius: 8px"] {
+    padding: 11px 16px !important;
+    margin-bottom: 8px !important;
+    gap: 10px !important;
+    align-items: center !important;
+  }
+  #tournaments-list-archive div[style*="border-radius: 8px"] > span:first-child {
     font-size: 14px !important;
-    padding: 10px 12px !important;
+    font-weight: 700 !important;
+  }
+  #tournaments-list-archive div[style*="border-radius: 8px"] > span[style*="flex: 1"] {
+    font-size: clamp(18px, 1.6vw, 25px) !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+  }
+  #tournaments-list-archive div[style*="border-radius: 8px"] > b {
+    font-size: clamp(19px, 1.7vw, 26px) !important;
+    font-weight: 900 !important;
+    padding: 5px 14px !important;
+    border-radius: 8px !important;
+    min-width: 64px !important;
+    text-align: center !important;
+  }
+  /* Пьедестал и таблицы в архиве */
+  #tournaments-list-archive table th {
+    font-size: 13px !important;
+    padding: 8px 8px !important;
+  }
+  #tournaments-list-archive table td {
+    font-size: clamp(16px, 1.35vw, 21px) !important;
+    font-weight: 700 !important;
+    padding: 10px 8px !important;
+  }
+  #tournaments-list-archive .podium-name,
+  #tournaments-list-archive [style*="font-weight: 700"],
+  #tournaments-list-archive [style*="font-weight: 800"] {
+    font-size: clamp(16px, 1.35vw, 21px) !important;
+    line-height: 1.3 !important;
   }
 
   /* Плавающая док-панель навигации снизу */
@@ -130,7 +443,7 @@
     font-size: 20px !important;
   }
   .tour-groups-grid {
-    grid-template-columns: repeat(auto-fit, minmax(370px, 1fr)) !important;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)) !important;
     gap: 18px !important;
   }
 }
@@ -143,12 +456,12 @@ body.is-fullscreen #main-top-header,
 body.is-fullscreen .header-container,
 body.is-fullscreen .container {
   max-width: 97vw !important;
-  padding-bottom: 92px !important;
+  padding-bottom: 96px !important;
 }
 body.is-fullscreen .club-header {
   padding: 12px 20px !important;
 }
 body.is-fullscreen .bottom-nav {
   bottom: 10px !important;
-  opacity: 0.92;
+  opacity: 0.94;
 }

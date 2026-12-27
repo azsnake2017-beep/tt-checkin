@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ТВ-табло турнира — Клуб настольного тенниса Челябинск</title>
-  <link rel="icon" type="image/webp" href="logo.webp">
+  <title>ТВ-табло турнира — Клуб любителей настольного тенниса ЧМЗ</title>
+  <link rel="icon" type="image/svg+xml" href="logo-chmz.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Russo+One&display=swap" rel="stylesheet">
@@ -21,41 +21,45 @@
       overflow-x: hidden;
     }
     .tv-wrap {
-      max-width: 1680px;
+      max-width: 1840px;
       margin: 0 auto;
-      padding: 20px 28px 34px;
+      padding: 18px 24px 36px;
       display: flex;
       flex-direction: column;
       gap: 20px;
     }
+
     /* Шапка ТВ-экрана */
     .tv-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 18px;
-      background: rgba(15, 23, 42, 0.85);
+      gap: 16px;
+      flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 20px;
-      padding: 16px 22px;
+      padding: 14px 20px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
     .tv-brand {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       min-width: 0;
+      flex: 1 1 320px;
     }
     .tv-logo {
-      width: 72px;
-      height: 72px;
+      width: 64px;
+      height: 64px;
       border-radius: 50%;
-      object-fit: cover;
+      object-fit: contain;
       border: 2px solid rgba(251, 191, 36, 0.65);
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
       flex-shrink: 0;
+      background: #0b1120;
     }
-    .tv-title-block { min-width: 0; }
+    .tv-title-block { min-width: 0; flex: 1; }
     .tv-kicker {
       display: inline-flex;
       align-items: center;
@@ -63,7 +67,7 @@
       font-size: 12px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       color: #34d399;
       margin-bottom: 4px;
     }
@@ -74,6 +78,7 @@
       background: #22c55e;
       box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.8);
       animation: tvPulse 1.6s infinite;
+      flex-shrink: 0;
     }
     @keyframes tvPulse {
       0%   { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.8); }
@@ -82,22 +87,23 @@
     }
     .tv-title {
       font-family: 'Russo One', 'Inter', sans-serif;
-      font-size: clamp(22px, 2.4vw, 34px);
+      font-size: clamp(20px, 2.3vw, 34px);
       color: #fbbf24;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.15;
+      overflow-wrap: break-word;
     }
     .tv-rules {
       font-size: 13px;
       color: #94a3b8;
-      margin-top: 3px;
+      margin-top: 4px;
       font-weight: 600;
+      line-height: 1.3;
     }
     .tv-controls {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
       flex-shrink: 0;
     }
     .tv-select, .tv-btn {
@@ -105,76 +111,136 @@
       padding: 0 14px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(30, 41, 59, 0.9);
+      background: rgba(30, 41, 59, 0.92);
       color: #f8fafc;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      max-width: 100%;
+    }
+    .tv-select {
+      max-width: 260px;
     }
     .tv-btn-fs {
       background: linear-gradient(135deg, #10b981, #059669);
       border-color: transparent;
       color: #fff;
+      white-space: nowrap;
     }
-    .tv-qr-card {
+
+    /* Основной 2-колоночный макет: табло слева + ПОСТОЯННЫЙ КРУПНЫЙ QR справа */
+    .tv-layout {
       display: flex;
+      align-items: flex-start;
+      gap: 22px;
+    }
+    .tv-main {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .tv-qr-aside {
+      position: sticky;
+      top: 18px;
+      width: 268px;
+      flex-shrink: 0;
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.18), rgba(15, 23, 42, 0.95));
+      border: 2px solid rgba(52, 211, 153, 0.65);
+      border-radius: 22px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 10px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 14px;
-      padding: 6px 12px 6px 6px;
+      text-align: center;
+      gap: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+    .tv-qr-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.25);
+      border: 1px solid rgba(52, 211, 153, 0.6);
+      color: #34d399;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
     #tv-qr-box {
-      width: 56px;
-      height: 56px;
-      background: #fff;
-      padding: 4px;
-      border-radius: 8px;
+      width: 214px;
+      height: 214px;
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
     }
-    .tv-qr-text { font-size: 11px; line-height: 1.3; color: #cbd5e1; font-weight: 700; }
+    #tv-qr-box img, #tv-qr-box canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+    .tv-qr-heading {
+      font-size: 18px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+    .tv-qr-text {
+      font-size: 13px;
+      line-height: 1.4;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
 
     /* Секции */
     .tv-section-title {
-      font-size: 15px;
+      font-size: clamp(14px, 1.25vw, 18px);
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: #e2e8f0;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    /* 5 СТОЛОВ */
+    /* СТОЛЫ — ОЧЕНЬ КРУПНЫЕ ИМЕНА ИГРОКОВ */
     .tv-tables-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
     }
     .tv-table-card {
-      background: linear-gradient(160deg, rgba(16, 185, 129, 0.16), rgba(15, 23, 42, 0.92));
-      border: 2px solid rgba(16, 185, 129, 0.55);
-      border-radius: 18px;
-      padding: 16px 18px;
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.18), rgba(15, 23, 42, 0.94));
+      border: 2px solid rgba(16, 185, 129, 0.65);
+      border-radius: 20px;
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+      gap: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
     }
     .tv-table-card.empty {
       background: rgba(15, 23, 42, 0.55);
-      border: 1px dashed rgba(148, 163, 184, 0.25);
+      border: 1px dashed rgba(148, 163, 184, 0.28);
     }
     .tv-table-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 13px;
+      gap: 8px;
+      font-size: 14px;
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -182,63 +248,65 @@
     }
     .tv-table-card.empty .tv-table-head { color: #64748b; }
     .tv-match-stage {
-      font-size: 11px;
-      padding: 3px 9px;
+      font-size: 12px;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f1f5f9;
       font-weight: 700;
     }
     .tv-versus {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
     .tv-player-big {
-      font-size: clamp(17px, 1.5vw, 22px);
-      font-weight: 800;
+      font-size: clamp(26px, 2.7vw, 42px);
+      font-weight: 900;
+      line-height: 1.12;
       color: #ffffff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      letter-spacing: -0.01em;
+      overflow-wrap: anywhere;
     }
     .tv-vs-sep {
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 900;
       color: #fbbf24;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.16em;
     }
 
-    /* Очередь «Готовятся» */
+    /* Очередь «Готовятся» и список регистрации */
     .tv-next-strip {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
     }
     .tv-next-pill {
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      border-radius: 12px;
-      padding: 9px 14px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: clamp(16px, 1.45vw, 22px);
+      font-weight: 800;
+      color: #fef3c7;
+      line-height: 1.25;
     }
 
     /* Таблицы групп и плей-офф */
     .tv-groups-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
     }
     .tv-group-box {
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      padding: 14px 16px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 16px 18px;
+      overflow-x: auto;
     }
     .tv-group-title {
-      font-size: 14px;
+      font-size: 16px;
       font-weight: 900;
       color: #fbbf24;
       margin-bottom: 10px;
@@ -248,76 +316,104 @@
     .tv-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13.5px;
+      font-size: clamp(16px, 1.35vw, 21px);
     }
     .tv-table th {
       text-align: left;
-      font-size: 11px;
+      font-size: 12px;
       color: #94a3b8;
-      padding: 4px 6px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 6px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
     .tv-table td {
-      padding: 7px 6px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      font-weight: 600;
+      padding: 9px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-weight: 700;
     }
     .tv-table tr.top2 td:first-child { color: #34d399; font-weight: 900; }
-    .tv-table tr.top2 td:nth-child(2) { color: #ffffff; font-weight: 800; }
+    .tv-table tr.top2 td:nth-child(2) { color: #ffffff; font-weight: 900; }
 
     .tv-playoff-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 14px;
     }
     .tv-po-card {
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 14px;
-      padding: 14px 16px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 16px;
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
     .tv-po-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 16px;
-      font-weight: 700;
+      gap: 12px;
+      font-size: clamp(20px, 1.85vw, 28px);
+      font-weight: 800;
+      line-height: 1.2;
     }
     .tv-po-row.win { color: #34d399; font-weight: 900; }
     .tv-po-score {
-      background: rgba(255, 255, 255, 0.1);
-      padding: 2px 10px;
-      border-radius: 8px;
-      min-width: 34px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 4px 12px;
+      border-radius: 10px;
+      min-width: 42px;
       text-align: center;
+      flex-shrink: 0;
     }
+
     .tv-podium {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 18px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
     .tv-podium-card {
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       border: 2px solid rgba(251, 191, 36, 0.45);
       border-radius: 20px;
-      padding: 24px;
+      padding: 24px 18px;
       text-align: center;
     }
     .tv-podium-card .medal { font-size: 46px; margin-bottom: 8px; }
-    .tv-podium-card .pname { font-size: 24px; font-weight: 900; color: #fff; }
+    .tv-podium-card .pname { font-size: clamp(24px, 2.3vw, 36px); font-weight: 900; color: #fff; overflow-wrap: anywhere; }
+
+    /* Адаптив для планшетов и телефонов */
+    @media (max-width: 1023px) {
+      .tv-wrap { padding: 12px 14px 28px; gap: 14px; }
+      .tv-layout { flex-direction: column; }
+      .tv-qr-aside {
+        position: static;
+        width: 100%;
+        flex-direction: row;
+        text-align: left;
+        padding: 14px 16px;
+        gap: 14px;
+      }
+      .tv-qr-badge { display: none; }
+      #tv-qr-box { width: 124px; height: 124px; padding: 6px; flex-shrink: 0; }
+      .tv-qr-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+      .tv-controls { width: 100%; }
+      .tv-select { flex: 1 1 180px; max-width: none; }
+    }
+    @media (max-width: 639px) {
+      .tv-logo { width: 48px; height: 48px; }
+      .tv-podium { grid-template-columns: 1fr; }
+      .tv-tables-grid, .tv-groups-grid, .tv-playoff-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <div class="tv-wrap">
     <header class="tv-header">
       <div class="tv-brand">
-        <img id="tv-tour-logo" src="logo.webp" alt="Клуб" class="tv-logo" onerror="this.style.display='none'">
+        <img id="tv-tour-logo" src="logo-chmz.svg" alt="Клуб любителей настольного тенниса ЧМЗ" class="tv-logo" onerror="this.style.display='none'">
         <div class="tv-title-block">
-          <div class="tv-kicker"><span class="tv-live-dot"></span> <span id="tv-stage-badge">ТУРНИРНОЕ ТАБЛО</span></div>
+          <div class="tv-kicker"><span class="tv-live-dot"></span> <span id="tv-stage-badge">ТУРНИРНОЕ ТАБЛО ЧМЗ</span></div>
           <div class="tv-title" id="tv-tour-title">Загрузка турнира...</div>
           <div class="tv-rules" id="tv-tour-rules">Группы, 1/8 и 1/4: до 2 побед (из 3 партий) • 1/2 и Финалы: до 3 побед (из 5 партий)</div>
         </div>
@@ -325,20 +421,26 @@
       <div class="tv-controls">
         <select id="tv-tour-select" class="tv-select" title="Выбрать турнир"></select>
         <button type="button" class="tv-btn tv-btn-fs" onclick="toggleTvFullscreen()">⛶ На весь экран</button>
-        <div class="tv-qr-card">
-          <div id="tv-qr-box"></div>
-          <div class="tv-qr-text">Запись на турнир<br>и табло с телефона</div>
-        </div>
       </div>
     </header>
 
-    <div id="tv-body"></div>
+    <div class="tv-layout">
+      <main id="tv-body" class="tv-main"></main>
+      <aside class="tv-qr-aside">
+        <div class="tv-qr-badge">ЗАПИСЬ НА ТУРНИР</div>
+        <div id="tv-qr-box"></div>
+        <div class="tv-qr-info">
+          <div class="tv-qr-heading">Записаться с телефона</div>
+          <div class="tv-qr-text">Наведите камеру на QR-код, чтобы записаться на турнир и следить за сеткой онлайн</div>
+        </div>
+      </aside>
+    </div>
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="js/config.js?v=11"></script>
+  <script src="js/config.js?v=12"></script>
   <script>
     (function() {
       var qrBox = document.getElementById('tv-qr-box');
@@ -346,19 +448,26 @@
       function updateTvQr(tourId) {
         if (!qrBox || typeof QRCode === 'undefined') return;
         var nextUrl = 'https://azsnake2017-beep.github.io/tt-checkin/' + (tourId ? ('?joinTour=' + encodeURIComponent(tourId)) : '');
-        if (nextUrl === lastQrUrl) return;
+        if (nextUrl === lastQrUrl && qrBox.childNodes.length > 0) return;
         lastQrUrl = nextUrl;
         qrBox.innerHTML = '';
+        var qrSize = window.innerWidth >= 1024 ? 194 : 112;
         new QRCode(qrBox, {
           text: nextUrl,
-          width: 48,
-          height: 48,
+          width: qrSize,
+          height: qrSize,
           colorDark: '#0b1120',
           colorLight: '#ffffff',
           correctLevel: QRCode.CorrectLevel.M
         });
       }
       updateTvQr('');
+      window.addEventListener('resize', function() {
+        var cur = lastQrUrl;
+        lastQrUrl = '';
+        var m = cur.match(/joinTour=([^&]+)/);
+        updateTvQr(m ? decodeURIComponent(m[1]) : '');
+      });
 
       window.toggleTvFullscreen = function() {
         if (!document.fullscreenElement) {
@@ -376,7 +485,6 @@
 
       function computeQueue(allMatches, tablesCount) {
         var maxTables = tablesCount || 2;
-        var map = {};
         var indexed = (allMatches || []).map(function(m, idx) {
           return { match: m, orderNum: m.orderNum || (idx + 1) };
         }).sort(function(a, b) { return a.orderNum - b.orderNum; });
@@ -413,15 +521,15 @@
         var bodyEl = document.getElementById('tv-body');
         if (!d) {
           titleEl.textContent = 'Активных турниров пока нет';
-          bodyEl.innerHTML = '<div style="text-align:center; padding:60px; color:#94a3b8; font-size:20px;">Создайте турнир в приложении, и он сразу появится здесь</div>';
+          bodyEl.innerHTML = '<div style="text-align:center; padding:60px 20px; color:#94a3b8; font-size:20px; background:rgba(15,23,42,0.65); border-radius:20px; border:1px solid rgba(255,255,255,0.08);">Создайте турнир в приложении, и он сразу появится здесь</div>';
           return;
         }
 
-        titleEl.textContent = d.title || 'Турнир';
+        titleEl.textContent = d.title || 'Турнир ЧМЗ';
         var logoEl = document.getElementById('tv-tour-logo');
-        var isBarTour = !!(d.isBarLogo || (d.tablesCount >= 5) || /(bla\s*bla|бла\s*бла|бар|чвч)/i.test((d.title || '') + ' ' + (d.desc || '')));
+        var isBarTour = !!(d.isBarLogo || /(bla\s*bla|бла\s*бла)/i.test((d.title || '') + ' ' + (d.desc || '')));
         if (logoEl) {
-          logoEl.src = isBarTour ? 'assets/blablabar-logo.webp' : 'logo.webp';
+          logoEl.src = isBarTour ? 'assets/locations/loc_blabla.svg' : 'logo-chmz.svg';
         }
         var stageLabels = {
           registration: 'РЕГИСТРАЦИЯ УЧАСТНИКОВ',
@@ -440,31 +548,30 @@
 
         if (d.status === 'registration') {
           var parts = d.participants || [];
-          html += '<div class="tv-section-title"><span>👥 Зарегистрированные участники (' + parts.length + ')</span></div>';
+          html += '<div><div class="tv-section-title"><span>👥 Зарегистрированные участники (' + parts.length + ')</span></div>';
           html += '<div class="tv-next-strip">' +
             (parts.length ? parts.map(function(p, idx) {
-              return '<div class="tv-next-pill" style="background:rgba(30,41,59,0.9); border-color:rgba(255,255,255,0.16); color:#f8fafc;">' + (idx + 1) + '. ' + esc(p.name) + ' <span style="color:#94a3b8; font-size:12px;">(' + (p.elo || 1000) + ')</span></div>';
-            }).join('') : '<div style="color:#94a3b8; font-size:18px;">Сканируйте QR-код справа, чтобы записаться на турнир!</div>') +
-          '</div>';
+              return '<div class="tv-next-pill" style="background:rgba(30,41,59,0.92); border-color:rgba(255,255,255,0.18); color:#ffffff;">' + (idx + 1) + '. ' + esc(p.name) + ' <span style="color:#94a3b8; font-size:0.78em;">(' + (p.elo || 1000) + ')</span></div>';
+            }).join('') : '<div style="color:#cbd5e1; font-size:20px; padding:16px 0;">Сканируйте QR-код справа, чтобы записаться на турнир!</div>') +
+          '</div></div>';
           bodyEl.innerHTML = html;
           return;
         }
 
         if (d.status === 'completed' && d.results) {
           var r = d.results;
-          html += '<div class="tv-section-title"><span>🏆 Победители турнира</span></div>';
+          html += '<div><div class="tv-section-title"><span>🏆 Победители турнира</span></div>';
           html += '<div class="tv-podium">' +
             '<div class="tv-podium-card"><div class="medal">🥈</div><div style="color:#94a3b8;font-size:13px;font-weight:800;">2 МЕСТО</div><div class="pname">' + esc(r.silver && r.silver.name || '—') + '</div></div>' +
             '<div class="tv-podium-card" style="border-color:#fbbf24; background:linear-gradient(160deg, rgba(251,191,36,0.18), rgba(15,23,42,0.95));"><div class="medal">🥇</div><div style="color:#fbbf24;font-size:13px;font-weight:900;">ЧЕМПИОН</div><div class="pname" style="color:#fbbf24;">' + esc(r.gold && r.gold.name || '—') + '</div></div>' +
             '<div class="tv-podium-card"><div class="medal">🥉</div><div style="color:#d97706;font-size:13px;font-weight:800;">3 МЕСТО</div><div class="pname">' + esc(r.bronze && r.bronze.name || '—') + '</div></div>' +
-          '</div>';
+          '</div></div>';
         }
 
-        // Очередь на столы (для всех активных стадий)
         var allMatches = d.matches || [];
         var q = computeQueue(allMatches, tablesCnt);
         if (d.status !== 'completed') {
-          html += '<div><div class="tv-section-title"><span>🏓 Сейчас играют за столами</span><span style="color:#34d399; font-size:12px;">' + q.liveList.length + ' из ' + tablesCnt + ' столов занято</span></div>';
+          html += '<div><div class="tv-section-title"><span>🏓 Сейчас играют за столами</span><span style="color:#34d399; font-size:13px;">' + q.liveList.length + ' из ' + tablesCnt + ' столов занято</span></div>';
           html += '<div class="tv-tables-grid">';
           for (var tNum = 1; tNum <= tablesCnt; tNum++) {
             var item = q.liveList.find(function(x) { return x.tableNum === tNum; });
@@ -482,14 +589,14 @@
             } else {
               html += '<div class="tv-table-card empty">' +
                 '<div class="tv-table-head"><span>СТОЛ №' + tNum + '</span><span class="tv-match-stage">Свободен</span></div>' +
-                '<div style="color:#64748b; font-size:15px; font-weight:700; padding:12px 0;">Ожидание следующей пары</div>' +
+                '<div style="color:#64748b; font-size:16px; font-weight:700; padding:14px 0;">Ожидание следующей пары</div>' +
               '</div>';
             }
           }
           html += '</div></div>';
 
           if (q.nextList.length > 0) {
-            html += '<div style="margin-top:16px;"><div class="tv-section-title"><span>⏳ Готовятся следующие</span></div><div class="tv-next-strip">' +
+            html += '<div><div class="tv-section-title"><span>⏳ Готовятся следующие</span></div><div class="tv-next-strip">' +
               q.nextList.map(function(nx) {
                 var stN = nx.match.group ? ('Гр. ' + nx.match.group) : (nx.match.title || '');
                 return '<div class="tv-next-pill">#' + nx.num + ' (' + esc(stN) + '): <b>' + esc(nx.match.p1Name) + '</b> vs <b>' + esc(nx.match.p2Name) + '</b></div>';
@@ -498,7 +605,6 @@
           }
         }
 
-        // Если идут стадии плей-офф — показать крупные карточки плей-офф
         var poMatches = allMatches.filter(function(m) {
           if (d.status === 'round16') return m.stage === 'round16';
           if (d.status === 'quarters') return m.stage === 'quarter';
@@ -507,13 +613,13 @@
           return false;
         });
         if (poMatches.length > 0) {
-          html += '<div style="margin-top:18px;"><div class="tv-section-title"><span>⚔️ Сетка стадии</span></div><div class="tv-playoff-grid">';
+          html += '<div><div class="tv-section-title"><span>⚔️ Сетка стадии</span></div><div class="tv-playoff-grid">';
           poMatches.forEach(function(pm) {
             var done = pm.score1 !== null && pm.score1 !== undefined;
             var w1 = done && pm.score1 > pm.score2;
             var w2 = done && pm.score2 > pm.score1;
             html += '<div class="tv-po-card">' +
-              '<div style="font-size:11px; color:#38bdf8; font-weight:800; text-transform:uppercase;">' + esc(pm.title || 'Матч') + '</div>' +
+              '<div style="font-size:12px; color:#38bdf8; font-weight:800; text-transform:uppercase;">' + esc(pm.title || 'Матч') + '</div>' +
               '<div class="tv-po-row ' + (w1 ? 'win' : '') + '"><span>' + esc(pm.p1Name) + '</span><span class="tv-po-score">' + (done ? pm.score1 : '—') + '</span></div>' +
               '<div class="tv-po-row ' + (w2 ? 'win' : '') + '"><span>' + esc(pm.p2Name) + '</span><span class="tv-po-score">' + (done ? pm.score2 : '—') + '</span></div>' +
             '</div>';
@@ -521,11 +627,10 @@
           html += '</div></div>';
         }
 
-        // Таблицы всех групп (2 / 4 / 8)
         if (d.groups && (d.status === 'active' || d.status === 'completed')) {
           var gKeys = Object.keys(d.groups).sort().filter(function(k) { return (d.groups[k] || []).length > 0; });
           if (gKeys.length > 0) {
-            html += '<div style="margin-top:18px;"><div class="tv-section-title"><span>📊 Положение в группах (Топ-2 выходят в плей-офф)</span></div><div class="tv-groups-grid">';
+            html += '<div><div class="tv-section-title"><span>📊 Положение в группах (Топ-2 выходят в плей-офф)</span></div><div class="tv-groups-grid">';
             gKeys.forEach(function(gk) {
               var sorted = d.groups[gk].slice().sort(function(a, b) {
                 return (b.w || 0) - (a.w || 0) || (b.pts || 0) - (a.pts || 0);
