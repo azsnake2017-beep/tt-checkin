@@ -104,8 +104,9 @@
     min-width: 0 !important;
   }
   .social-pill-left {
-    font-size: 11px !important;
-    padding: 7px 6px !important;
+    font-size: 10.5px !important;
+    padding: 7px 4px !important;
+    gap: 3px !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
@@ -194,6 +195,9 @@
 
 /* ===== ПК И БОЛЬШИЕ ЭКРАНЫ (>= 1024px) ===== */
 @media (min-width: 1024px) {
+  html, body {
+    overflow-x: clip !important;
+  }
   body {
     padding: 18px 28px !important;
   }
@@ -201,6 +205,11 @@
     max-width: min(1480px, 95vw) !important;
     gap: 16px !important;
     padding-bottom: 108px !important;
+    overflow: visible !important;
+  }
+  #view-tournaments,
+  #view-tournaments > .card {
+    overflow: visible !important;
   }
 
   /* Гармоничная шапка на ПК */
@@ -418,15 +427,25 @@
   .tour-summary-table th {
     font-size: 13px !important;
     padding: 10px 10px !important;
+    white-space: nowrap !important;
+    width: auto !important;
   }
   .tour-summary-table td {
     font-size: clamp(16px, 1.4vw, 22px) !important;
     font-weight: 700 !important;
-    padding: 11px 10px !important;
+    padding: 11px 12px !important;
+    white-space: nowrap !important;
+  }
+  .tour-summary-table td:nth-child(2) {
+    white-space: normal !important;
+    text-align: left !important;
   }
   .bracket-round-col {
+    flex: 0 0 248px !important;
+    width: 248px !important;
     min-width: 248px !important;
     gap: 14px !important;
+    box-sizing: border-box !important;
   }
   .bracket-round-label {
     font-size: 14px !important;
@@ -434,22 +453,30 @@
   }
   .bracket-match-card,
   .bracket-round-col > div:not(.bracket-round-label) {
-    min-width: 240px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
     padding: 10px 12px !important;
+    box-sizing: border-box !important;
   }
   .bracket-player-row {
     padding: 6px 8px !important;
-    gap: 10px !important;
+    gap: 8px !important;
     min-height: 36px !important;
     align-items: center !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
   }
   .bracket-player-name {
-    font-size: clamp(16px, 1.35vw, 21px) !important;
+    font-size: clamp(15px, 1.25vw, 19px) !important;
     font-weight: 800 !important;
     max-width: none !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
     white-space: normal !important;
     overflow: visible !important;
     text-overflow: unset !important;
+    overflow-wrap: anywhere !important;
     line-height: 1.2 !important;
   }
   .bracket-score-pill {

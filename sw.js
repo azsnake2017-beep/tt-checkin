@@ -1,5 +1,5 @@
 // sw.js — Service Worker для клуба любителей настольного тенниса ЧМЗ
-var CACHE_NAME = 'tt-chmz-v13';
+var CACHE_NAME = 'tt-chmz-v14';
 
 var STATIC_FILES = [
   './',
