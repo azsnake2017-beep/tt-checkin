@@ -1,0 +1,418 @@
+/* css/bracket-pro.css — Профессиональная турнирная сетка с SVG-линиями, подсветкой пути, зумом и мобильными табами */
+
+.bp-root {
+  position: relative;
+  width: 100%;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  padding: 14px;
+  margin-top: 10px;
+  box-sizing: border-box;
+  color: #f8fafc;
+}
+.bp-root.bp-is-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  background: radial-gradient(circle at 20% 10%, rgba(16, 185, 129, 0.16), transparent 45%), #070b14 !important;
+  padding: 18px 24px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: auto !important;
+}
+
+/* Верхняя панель управления сеткой */
+.bp-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.bp-tabs-group,
+.bp-tools-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.bp-tab,
+.bp-tool-btn {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(30, 41, 59, 0.85);
+  color: #cbd5e1;
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+  white-space: nowrap;
+}
+.bp-tab:hover,
+.bp-tool-btn:hover {
+  border-color: rgba(52, 211, 153, 0.55);
+  color: #ffffff;
+}
+.bp-tab.active {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(5, 150, 105, 0.25));
+  border-color: rgba(52, 211, 153, 0.8);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.22);
+}
+.bp-tab-cons.active {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(217, 119, 6, 0.22));
+  border-color: rgba(251, 191, 36, 0.75);
+  color: #fef3c7;
+}
+.bp-reset-hl {
+  display: none;
+  background: rgba(251, 191, 36, 0.2);
+  border-color: rgba(251, 191, 36, 0.7);
+  color: #fde68a;
+}
+.bp-root.bp-has-highlight .bp-reset-hl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.bp-hint {
+  font-size: 11.5px;
+  color: #94a3b8;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+/* Мобильные табы раундов */
+.bp-round-tabs {
+  display: none;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+  -webkit-overflow-scrolling: touch;
+}
+.bp-round-tab {
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(30, 41, 59, 0.8);
+  color: #cbd5e1;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.bp-round-tab.active {
+  background: #10b981;
+  border-color: #34d399;
+  color: #052e16;
+}
+
+/* Окно прокрутки и сцена дерева */
+.bp-viewport {
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px 4px 12px;
+}
+.bp-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  gap: 48px;
+  min-width: 100%;
+  transform-origin: top left;
+  transition: transform 0.2s ease;
+}
+.bp-svg-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 1;
+}
+.bp-conn {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.32);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease;
+}
+.bp-conn.is-win {
+  stroke: rgba(52, 211, 153, 0.72);
+  stroke-width: 2.8;
+}
+.bp-conn.is-gold {
+  stroke: rgba(251, 191, 36, 0.9);
+  stroke-width: 3.2;
+}
+.bp-root.bp-has-highlight .bp-conn {
+  opacity: 0.14;
+}
+.bp-root.bp-has-highlight .bp-conn.is-hl {
+  opacity: 1;
+  stroke: #fbbf24;
+  stroke-width: 3.8;
+  filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.6));
+}
+
+/* Колонка раунда */
+.bp-col {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 250px;
+  width: 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.bp-col-title {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: 999px;
+  padding: 5px 12px;
+}
+.bp-col-cards {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 16px;
+}
+
+/* Карточка матча */
+.bp-card {
+  position: relative;
+  background: linear-gradient(160deg, rgba(30, 41, 59, 0.94), rgba(15, 23, 42, 0.96));
+  border: 1.5px solid rgba(148, 163, 184, 0.24);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+  transition: transform 0.18s ease, border-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+}
+.bp-card.is-final {
+  border-color: rgba(251, 191, 36, 0.8);
+  box-shadow: 0 0 24px rgba(251, 191, 36, 0.2);
+}
+.bp-card.is-live {
+  border-color: #22c55e;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.28), 0 10px 24px rgba(16, 185, 129, 0.22);
+}
+.bp-root.bp-has-highlight .bp-card {
+  opacity: 0.3;
+}
+.bp-root.bp-has-highlight .bp-card.is-hl {
+  opacity: 1;
+  border-color: #fbbf24;
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.34);
+  transform: translateY(-1px);
+}
+
+.bp-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.bp-card.is-final .bp-card-head {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fde68a;
+}
+.bp-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(34, 197, 94, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.7);
+  color: #4ade80;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 900;
+}
+.bp-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+  animation: bpPulse 1.4s infinite;
+}
+@keyframes bpPulse {
+  0% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(1.35); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.bp-player {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: background 0.16s ease;
+}
+.bp-player + .bp-player {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.bp-player:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.bp-player.is-winner {
+  border-left-color: #10b981;
+  background: rgba(16, 185, 129, 0.11);
+}
+.bp-card.is-final .bp-player.is-winner {
+  border-left-color: #fbbf24;
+  background: rgba(251, 191, 36, 0.14);
+}
+.bp-player.is-loser {
+  opacity: 0.62;
+}
+.bp-player.is-hl-player {
+  background: rgba(251, 191, 36, 0.2) !important;
+  border-left-color: #fbbf24 !important;
+  opacity: 1 !important;
+}
+
+.bp-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.22;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+}
+.bp-player.is-winner .bp-name {
+  color: #ffffff;
+  font-weight: 900;
+}
+.bp-score {
+  flex-shrink: 0;
+  min-width: 30px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 900;
+  color: #cbd5e1;
+}
+.bp-player.is-winner .bp-score {
+  background: #10b981;
+  border-color: #34d399;
+  color: #052e16;
+}
+.bp-card.is-final .bp-player.is-winner .bp-score {
+  background: #fbbf24;
+  border-color: #fde68a;
+  color: #451a03;
+}
+
+/* ПК и ТВ: ещё крупнее для чтения издалека */
+@media (min-width: 1024px) {
+  .bp-col {
+    flex: 0 0 286px;
+    width: 286px;
+  }
+  .bp-stage {
+    gap: 56px;
+  }
+  .bp-name {
+    font-size: clamp(16px, 1.35vw, 21px);
+  }
+  .bp-score {
+    min-width: 36px;
+    height: 32px;
+    font-size: clamp(17px, 1.45vw, 22px);
+  }
+  .bp-col-title {
+    font-size: 13px;
+    padding: 6px 14px;
+  }
+}
+
+/* Крупный ТВ-режим внутри tv.html */
+.bp-root.bp-tv-mode {
+  background: rgba(15, 23, 42, 0.82);
+  padding: 18px 20px;
+}
+.bp-root.bp-tv-mode .bp-col {
+  flex: 0 0 320px;
+  width: 320px;
+}
+.bp-root.bp-tv-mode .bp-name {
+  font-size: clamp(19px, 1.65vw, 26px);
+}
+.bp-root.bp-tv-mode .bp-score {
+  min-width: 42px;
+  height: 36px;
+  font-size: clamp(20px, 1.7vw, 26px);
+}
+
+/* Мобильный режим (< 768px): по умолчанию удобные вкладки раундов без скролла дерева */
+@media (max-width: 767px) {
+  .bp-root {
+    padding: 10px;
+  }
+  .bp-zoom-controls {
+    display: none !important;
+  }
+  .bp-root.bp-mobile-rounds .bp-round-tabs {
+    display: flex;
+  }
+  .bp-root.bp-mobile-rounds .bp-svg-layer {
+    display: none !important;
+  }
+  .bp-root.bp-mobile-rounds .bp-stage {
+    display: block;
+    width: 100%;
+    transform: none !important;
+  }
+  .bp-root.bp-mobile-rounds .bp-col {
+    display: none;
+    width: 100%;
+    flex: none;
+  }
+  .bp-root.bp-mobile-rounds .bp-col.is-active-round {
+    display: flex;
+  }
+  .bp-root.bp-mobile-rounds .bp-col-title {
+    display: none;
+  }
+}
+@media (min-width: 768px) {
+  .bp-mobile-toggle {
+    display: none !important;
+  }
+}

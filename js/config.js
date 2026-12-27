@@ -515,6 +515,20 @@ function closeAchievementModal() {
     link.href = 'css/desktop-tv.css?v=5';
     document.head.appendChild(link);
   }
+  if (!isTvPage && !document.getElementById('chmz-bracket-pro-css')) {
+    var bpCss = document.createElement('link');
+    bpCss.id = 'chmz-bracket-pro-css';
+    bpCss.rel = 'stylesheet';
+    bpCss.href = 'css/bracket-pro.css?v=1';
+    document.head.appendChild(bpCss);
+  }
+  if (!isTvPage && !document.getElementById('chmz-bracket-pro-js')) {
+    var bpJs = document.createElement('script');
+    bpJs.id = 'chmz-bracket-pro-js';
+    bpJs.src = 'js/bracket-pro.js?v=1';
+    bpJs.defer = true;
+    document.head.appendChild(bpJs);
+  }
 
   function syncFullscreenUi(forcedState) {
     var isFs = typeof forcedState === 'boolean' ? forcedState : !!(document.fullscreenElement || document.webkitFullscreenElement);
