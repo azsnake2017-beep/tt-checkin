@@ -407,7 +407,59 @@
     min-width: 64px !important;
     text-align: center !important;
   }
-  /* Пьедестал и таблицы в архиве */
+  /* Пьедестал, протокол и олимпийское дерево в архиве и турнирах */
+  .tour-summary-title {
+    font-size: clamp(18px, 1.5vw, 22px) !important;
+    margin-bottom: 10px !important;
+  }
+  .tour-summary-table {
+    font-size: clamp(16px, 1.35vw, 21px) !important;
+  }
+  .tour-summary-table th {
+    font-size: 13px !important;
+    padding: 10px 10px !important;
+  }
+  .tour-summary-table td {
+    font-size: clamp(16px, 1.4vw, 22px) !important;
+    font-weight: 700 !important;
+    padding: 11px 10px !important;
+  }
+  .bracket-round-col {
+    min-width: 248px !important;
+    gap: 14px !important;
+  }
+  .bracket-round-label {
+    font-size: 14px !important;
+    font-weight: 900 !important;
+  }
+  .bracket-match-card,
+  .bracket-round-col > div:not(.bracket-round-label) {
+    min-width: 240px !important;
+    padding: 10px 12px !important;
+  }
+  .bracket-player-row {
+    padding: 6px 8px !important;
+    gap: 10px !important;
+    min-height: 36px !important;
+    align-items: center !important;
+  }
+  .bracket-player-name {
+    font-size: clamp(16px, 1.35vw, 21px) !important;
+    font-weight: 800 !important;
+    max-width: none !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+    line-height: 1.2 !important;
+  }
+  .bracket-score-pill {
+    font-size: clamp(16px, 1.4vw, 22px) !important;
+    font-weight: 900 !important;
+    padding: 3px 10px !important;
+    min-width: 34px !important;
+    text-align: center !important;
+    flex-shrink: 0 !important;
+  }
   #tournaments-list-archive table th {
     font-size: 13px !important;
     padding: 8px 8px !important;
@@ -422,6 +474,9 @@
   #tournaments-list-archive [style*="font-weight: 800"] {
     font-size: clamp(16px, 1.35vw, 21px) !important;
     line-height: 1.3 !important;
+  }
+  #view-tournaments {
+    padding-bottom: 136px !important;
   }
 
   /* Плавающая док-панель навигации снизу */

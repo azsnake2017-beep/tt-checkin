@@ -512,7 +512,7 @@ function closeAchievementModal() {
     var link = document.createElement('link');
     link.id = 'chmz-desktop-tv-css';
     link.rel = 'stylesheet';
-    link.href = 'css/desktop-tv.css?v=3';
+    link.href = 'css/desktop-tv.css?v=4';
     document.head.appendChild(link);
   }
 
