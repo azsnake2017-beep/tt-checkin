@@ -228,7 +228,7 @@ function switchTab(tab) {
 }
 
 // ==========================================
-// ГОРОДСКОЙ РЕЕСТР ЛОКАЦИЙ ЧЕЛЯБИНСКА
+// РЕЕСТР ЛОКАЦИЙ КЛУБА ЧМЗ
 // ==========================================
 var ALL_LOCATIONS = ['park', 'vostok', 'blabla'];
 var HALL_LOCATIONS = ['vostok', 'blabla']; // Крытые площадки с анонсами встреч
@@ -368,7 +368,7 @@ function sendTelegramAlert(text) {
 
 function sendDevicePushNotification(title, body) {
   if ('Notification' in window && Notification.permission === 'granted') {
-    try { new Notification(title, { body: body, icon: 'logo.webp', badge: 'logo.webp', vibrate: [200, 100, 200] }); } catch (e) {}
+    try { new Notification(title, { body: body, icon: 'logo-chmz.svg', badge: 'logo-chmz.svg', vibrate: [200, 100, 200] }); } catch (e) {}
   }
   if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback && window.Telegram.WebApp.HapticFeedback.notificationOccurred) {
       window.Telegram.WebApp.HapticFeedback.notificationOccurred('warning');
@@ -377,9 +377,9 @@ function sendDevicePushNotification(title, body) {
 
 function shareModalUrl() {
   if (!currentModalUrl) return;
-  var shareText = "Присоединяйся к клубу любителей настольного тенниса Челябинска!";
+  var shareText = "Присоединяйся к клубу любителей настольного тенниса ЧМЗ!";
   if (navigator.share) {
-      navigator.share({ title: 'Настольный теннис Челябинск', text: shareText, url: currentModalUrl }).catch(function(){});
+      navigator.share({ title: 'Клуб любителей настольного тенниса ЧМЗ', text: shareText, url: currentModalUrl }).catch(function(){});
   } else {
       navigator.clipboard.writeText(shareText + ' ' + currentModalUrl).then(function() { customAlert("📋 Ссылка скопирована!"); });
   }
@@ -498,3 +498,111 @@ function showAchievement(title, icon, name, desc) {
 function closeAchievementModal() {
   closeModalSmoothly('achievement-modal');
 }
+
+// ==========================================
+// БРЕНДИНГ ЧМЗ, ПК/ТВ-АДАПТИВ И ПОЛНОЭКРАННЫЙ РЕЖИМ
+// ==========================================
+(function initChmzAndDesktopTv() {
+  var LOGO_URL = 'logo-chmz.svg';
+  var FS_ENTER_SVG = '<svg class="tt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+  var FS_EXIT_SVG = '<svg class="tt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
+
+  if (!document.getElementById('chmz-desktop-tv-css')) {
+    var link = document.createElement('link');
+    link.id = 'chmz-desktop-tv-css';
+    link.rel = 'stylesheet';
+    link.href = 'css/desktop-tv.css?v=2';
+    document.head.appendChild(link);
+  }
+
+  function syncFullscreenUi(forcedState) {
+    var isFs = typeof forcedState === 'boolean' ? forcedState : !!(document.fullscreenElement || document.webkitFullscreenElement);
+    if (document.body) {
+      document.body.classList.toggle('is-fullscreen', isFs);
+    }
+    var btn = document.getElementById('btn-fullscreen');
+    if (btn) {
+      btn.classList.toggle('active', isFs);
+      btn.title = isFs ? 'Выйти из полноэкранного режима' : 'На весь экран';
+      btn.setAttribute('aria-label', btn.title);
+      btn.innerHTML = isFs ? FS_EXIT_SVG : FS_ENTER_SVG;
+    }
+    setTimeout(function() {
+      try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+    }, 150);
+  }
+
+  window.toggleAppFullscreen = function() {
+    var docEl = document.documentElement;
+    var isNativeFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    var isBodyFs = !!(document.body && document.body.classList.contains('is-fullscreen'));
+
+    if (!isNativeFs && !isBodyFs) {
+      var req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+      if (req) {
+        Promise.resolve(req.call(docEl)).catch(function() { syncFullscreenUi(true); });
+        setTimeout(function() {
+          if (!(document.fullscreenElement || document.webkitFullscreenElement)) syncFullscreenUi(true);
+        }, 200);
+      } else {
+        syncFullscreenUi(true);
+      }
+    } else {
+      if (isNativeFs) {
+        var exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) Promise.resolve(exit.call(document)).catch(function() {});
+      }
+      syncFullscreenUi(false);
+    }
+  };
+
+  document.addEventListener('fullscreenchange', function() { syncFullscreenUi(); });
+  document.addEventListener('webkitfullscreenchange', function() { syncFullscreenUi(); });
+
+  function applyChmzBranding() {
+    document.title = 'Клуб любителей настольного тенниса ЧМЗ';
+
+    var favs = document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]');
+    for (var f = 0; f < favs.length; f++) {
+      favs[f].href = LOGO_URL;
+    }
+
+    var imgs = document.querySelectorAll('img[src*="logo.webp"]');
+    for (var i = 0; i < imgs.length; i++) {
+      imgs[i].src = LOGO_URL;
+      imgs[i].alt = 'Клуб любителей настольного тенниса ЧМЗ';
+    }
+
+    var h1 = document.querySelector('.club-header-text h1');
+    if (h1) h1.textContent = 'Клуб любителей настольного тенниса ЧМЗ';
+
+    var headerLeft = document.querySelector('.club-header-left');
+    if (headerLeft && !headerLeft.querySelector('.club-logo')) {
+      var logoImg = document.createElement('img');
+      logoImg.src = LOGO_URL;
+      logoImg.alt = 'Клуб любителей настольного тенниса ЧМЗ';
+      logoImg.className = 'club-logo';
+      logoImg.style.cssText = 'width:46px;height:46px;border-radius:50%;object-fit:contain;flex-shrink:0;';
+      headerLeft.insertBefore(logoImg, headerLeft.firstChild);
+    }
+
+    var actions = document.querySelector('.header-actions');
+    if (actions && !document.getElementById('btn-fullscreen')) {
+      var fsBtn = document.createElement('button');
+      fsBtn.id = 'btn-fullscreen';
+      fsBtn.type = 'button';
+      fsBtn.className = 'btn-fullscreen-toggle';
+      fsBtn.title = 'На весь экран';
+      fsBtn.setAttribute('aria-label', 'На весь экран');
+      fsBtn.innerHTML = FS_ENTER_SVG;
+      fsBtn.onclick = window.toggleAppFullscreen;
+      actions.appendChild(fsBtn);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyChmzBranding);
+  } else {
+    applyChmzBranding();
+  }
+})();
