@@ -189,7 +189,7 @@
       box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
     }
 
-    /* Основной 2-колоночный макет: слайд слева + ПОСТОЯННЫЙ КРУПНЫЙ QR справа */
+    /* Основной макет: во время игр 100% ширины, в лобби регистрации + QR справа */
     .tv-layout {
       display: flex;
       align-items: flex-start;
@@ -260,24 +260,31 @@
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* СЛАЙД «ЛОГОТИП КЛУБА НА ВЕСЬ ЭКРАН» */
+    /* СЛАЙД «ЛОГОТИП КЛУБА + КРУПНЫЙ QR РЯДОМ» */
     .tv-logo-splash {
-      min-height: calc(100vh - 230px);
+      min-height: calc(100vh - 220px);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 20px;
-      padding: 36px 28px;
+      gap: 26px;
+      padding: 36px 32px;
       border-radius: 26px;
-      background: radial-gradient(circle at 50% 42%, rgba(251, 191, 36, 0.18), rgba(16, 185, 129, 0.12) 45%, rgba(15, 23, 42, 0.92) 85%);
+      background: radial-gradient(circle at 35% 45%, rgba(251, 191, 36, 0.16), rgba(16, 185, 129, 0.12) 50%, rgba(15, 23, 42, 0.94) 85%);
       border: 2px solid rgba(251, 191, 36, 0.45);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
     }
+    .tv-splash-pair {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(32px, 5vw, 84px);
+      flex-wrap: wrap;
+    }
     .tv-splash-logo {
-      width: clamp(230px, 36vh, 390px);
-      height: clamp(230px, 36vh, 390px);
+      width: clamp(230px, 38vh, 380px);
+      height: clamp(230px, 38vh, 380px);
       border-radius: 50%;
       object-fit: cover;
       border: 4px solid rgba(251, 191, 36, 0.9);
@@ -285,6 +292,43 @@
       display: block;
       overflow: hidden;
       animation: tvLogoFloat 5s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    .tv-splash-qr-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 20px 22px;
+      border-radius: 26px;
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.22), rgba(15, 23, 42, 0.96));
+      border: 2.5px solid rgba(52, 211, 153, 0.78);
+      box-shadow: 0 0 46px rgba(16, 185, 129, 0.24), 0 16px 38px rgba(0, 0, 0, 0.5);
+      flex-shrink: 0;
+    }
+    #tv-splash-qr-box {
+      width: clamp(210px, 31vh, 310px);
+      height: clamp(210px, 31vh, 310px);
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+    #tv-splash-qr-box img,
+    #tv-splash-qr-box canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+    .tv-splash-qr-label {
+      font-size: clamp(16px, 1.5vw, 22px);
+      font-weight: 900;
+      color: #6ee7b7;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
     }
     @keyframes tvLogoFloat {
       0%, 100% { transform: translateY(0) scale(1); }
@@ -301,18 +345,6 @@
       font-size: clamp(18px, 1.9vw, 28px);
       font-weight: 800;
       color: #fbbf24;
-    }
-    .tv-splash-cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 22px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.22);
-      border: 1.5px solid rgba(52, 211, 153, 0.65);
-      color: #6ee7b7;
-      font-size: clamp(15px, 1.3vw, 20px);
-      font-weight: 800;
     }
 
     /* Заголовок секции */
@@ -597,7 +629,7 @@
 
     <div class="tv-layout">
       <main id="tv-body" class="tv-main"></main>
-      <aside class="tv-qr-aside">
+      <aside id="tv-qr-aside" class="tv-qr-aside" style="display:none;">
         <div class="tv-qr-badge">ЗАПИСЬ НА ТУРНИР</div>
         <div id="tv-qr-box"></div>
         <div class="tv-qr-info">
@@ -818,8 +850,8 @@
           return slides;
         }
         if (d.status === 'registration') {
-          slides.push({ id: 'lobby', label: '👥 Регистрация' });
-          slides.push({ id: 'logo', label: '🏅 Заставка клуба' });
+          slides.push({ id: 'logo', label: '📱 Запись (QR)' });
+          slides.push({ id: 'lobby', label: '👥 Участники' });
           return slides;
         }
         if (d.status !== 'completed') {
@@ -871,14 +903,44 @@
         var allMatches = (d && d.matches) || [];
         var q = computeQueue(allMatches, tablesCnt);
 
+        // Боковой QR показываем только в лобби до старта турнира; во время игр QR убран, а на заставке — огромный QR рядом с логотипом
+        var qrAside = document.getElementById('tv-qr-aside');
+        if (qrAside) {
+          qrAside.style.display = (currentSlide === 'lobby') ? '' : 'none';
+        }
+
         if (currentSlide === 'logo' || !d) {
+          var showSplashQr = !d || d.status === 'registration' || isDemoBlaBla;
           html = '<div class="tv-logo-splash tv-slide-enter">' +
-            '<img class="tv-splash-logo" src="' + logoSrc + '" alt="Турнир по настольному теннису">' +
+            '<div class="tv-splash-pair">' +
+              '<img class="tv-splash-logo" src="' + logoSrc + '" alt="Турнир по настольному теннису">' +
+              (showSplashQr
+                ? '<div class="tv-splash-qr-wrap">' +
+                    '<div class="tv-qr-badge">ЗАПИСЬ НА ТУРНИР</div>' +
+                    '<div id="tv-splash-qr-box"></div>' +
+                    '<div class="tv-splash-qr-label">📱 Сканируй QR-код</div>' +
+                  '</div>'
+                : '') +
+            '</div>' +
             '<div class="tv-splash-title">' + (isBar ? 'ТУРНИР ПО НАСТОЛЬНОМУ ТЕННИСУ' : 'КЛУБ ЛЮБИТЕЛЕЙ НАСТОЛЬНОГО ТЕННИСА ЧМЗ') + '</div>' +
             '<div class="tv-splash-sub">' + esc(isBar ? 'Bla Bla Bar • ул. Кирова, 104' : (d ? formatTourTitle(d) : 'Добро пожаловать на турнир!')) + '</div>' +
-            '<div class="tv-splash-cta">📱 Сканируй QR-код — запись на турнир и сетка в реальном времени</div>' +
           '</div>';
           bodyEl.innerHTML = html;
+          if (showSplashQr && typeof QRCode !== 'undefined') {
+            var spBox = document.getElementById('tv-splash-qr-box');
+            if (spBox) {
+              spBox.innerHTML = '';
+              var spUrl = 'https://azsnake2017-beep.github.io/tt-checkin/' + (currentTourId && !isDemoBlaBla ? ('?joinTour=' + encodeURIComponent(currentTourId)) : '');
+              new QRCode(spBox, {
+                text: spUrl,
+                width: 280,
+                height: 280,
+                colorDark: '#0b1120',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.M
+              });
+            }
+          }
           return;
         }
 
