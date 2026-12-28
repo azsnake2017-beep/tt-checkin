@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ТВ-табло турнира — Клуб любителей настольного тенниса ЧМЗ</title>
+  <title>Турнир по настольному теннису</title>
   <link rel="icon" type="image/svg+xml" href="logo-chmz.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -914,7 +914,7 @@
         });
         var menuBrandEl = document.getElementById('tv-menu-brand-text');
         if (menuBrandEl) {
-          menuBrandEl.textContent = isBar ? 'Клуб любителей настольного тенниса • Bla Bla Bar' : 'Клуб любителей настольного тенниса ЧМЗ';
+          menuBrandEl.textContent = isBar ? 'Турнир по настольному теннису • Bla Bla Bar' : 'Клуб любителей настольного тенниса ЧМЗ';
         }
         var qrClubEl = document.getElementById('tv-qr-club-text');
         if (qrClubEl) {
@@ -932,9 +932,9 @@
 
         if (currentSlide === 'logo' || !d) {
           html = '<div class="tv-logo-splash tv-slide-enter">' +
-            '<img class="tv-splash-logo" src="' + logoSrc + '" alt="Клуб любителей настольного тенниса">' +
-            '<div class="tv-splash-title">' + (isBar ? 'КЛУБ ЛЮБИТЕЛЕЙ НАСТОЛЬНОГО ТЕННИСА' : 'КЛУБ ЛЮБИТЕЛЕЙ НАСТОЛЬНОГО ТЕННИСА ЧМЗ') + '</div>' +
-            '<div class="tv-splash-sub">' + esc(d ? formatTourTitle(d) : 'Добро пожаловать на турнир!') + '</div>' +
+            '<img class="tv-splash-logo" src="' + logoSrc + '" alt="Турнир по настольному теннису">' +
+            '<div class="tv-splash-title">' + (isBar ? 'ТУРНИР ПО НАСТОЛЬНОМУ ТЕННИСУ' : 'КЛУБ ЛЮБИТЕЛЕЙ НАСТОЛЬНОГО ТЕННИСА ЧМЗ') + '</div>' +
+            '<div class="tv-splash-sub">' + esc(isBar ? 'Bla Bla Bar • ул. Кирова, 104' : (d ? formatTourTitle(d) : 'Добро пожаловать на турнир!')) + '</div>' +
             '<div class="tv-splash-cta">📱 Сканируйте QR-код справа — запись на турнир и сетка в реальном времени</div>' +
           '</div>';
           bodyEl.innerHTML = html;
@@ -1145,7 +1145,7 @@
 
       if (isDemoBlaBla) {
         var demoTour = {
-          title: 'Кубок Bla Bla Bar • Вечерний турнир',
+          title: 'Турнир по настольному теннису',
           desc: 'Bla Bla Bar, ул. Кирова, 104',
           isBarLogo: true,
           status: 'active',
@@ -1187,7 +1187,7 @@
             { id: 'third', olympicRound: 3, stage: 'final', title: 'Матч за 3-е место', p1Name: 'Проигравший 1/2 №1', p2Name: 'Проигравший 1/2 №2', score1: null, score2: null, orderNum: 10 }
           ]
         };
-        selectEl.innerHTML = '<option value="demo-blabla">ДЕМО: Кубок Bla Bla Bar (5 столов)</option>';
+        selectEl.innerHTML = '<option value="demo-blabla">ДЕМО: Турнир по настольному теннису (Bla Bla Bar)</option>';
         renderTv(demoTour, 'demo-blabla');
         setTimeout(function() {
           showCallout('🏓 НА СТОЛ №1 ПРИГЛАШАЮТСЯ (1/2 ФИНАЛА)', 'Валера Штиль  vs  Алексей Соколов');
