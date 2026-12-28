@@ -935,7 +935,7 @@
             '<img class="tv-splash-logo" src="' + logoSrc + '" alt="Турнир по настольному теннису">' +
             '<div class="tv-splash-title">' + (isBar ? 'ТУРНИР ПО НАСТОЛЬНОМУ ТЕННИСУ' : 'КЛУБ ЛЮБИТЕЛЕЙ НАСТОЛЬНОГО ТЕННИСА ЧМЗ') + '</div>' +
             '<div class="tv-splash-sub">' + esc(isBar ? 'Bla Bla Bar • ул. Кирова, 104' : (d ? formatTourTitle(d) : 'Добро пожаловать на турнир!')) + '</div>' +
-            '<div class="tv-splash-cta">📱 Сканируйте QR-код справа — запись на турнир и сетка в реальном времени</div>' +
+            '<div class="tv-splash-cta">📱 Сканируй QR-код — запись на турнир и сетка в реальном времени</div>' +
           '</div>';
           bodyEl.innerHTML = html;
           return;
@@ -946,14 +946,14 @@
           html += '<div class="tv-slide-enter">' +
             '<div class="tv-lobby-hero">' +
               '<div><div style="font-size:13px;font-weight:900;color:#fbbf24;letter-spacing:0.08em;text-transform:uppercase;">ОТКРЫТА РЕГИСТРАЦИЯ</div>' +
-              '<div style="font-size:clamp(20px,2vw,30px);font-weight:900;margin-top:4px;">Сканируйте QR-код справа, чтобы попасть в сетку!</div></div>' +
+              '<div style="font-size:clamp(20px,2vw,30px);font-weight:900;margin-top:4px;">Сканируй QR-код, чтобы попасть в сетку!</div></div>' +
               '<div class="tv-lobby-counter">' + parts.length + ' ' + (parts.length === 1 ? 'игрок' : (parts.length >= 2 && parts.length <= 4 ? 'игрока' : 'игроков')) + '</div>' +
             '</div>' +
             secHead('👥 Участники в лобби', '', logoSrc) +
             '<div class="tv-next-strip">' +
               (parts.length ? parts.map(function(p, idx) {
                 return '<div class="tv-lobby-pill">' + (idx + 1) + '. ' + esc(p.name) + ' <span style="color:#94a3b8;font-size:0.76em;">(' + (p.elo || 1000) + ')</span></div>';
-              }).join('') : '<div style="color:#cbd5e1;font-size:22px;padding:18px 0;">Ждём первых участников — наведите камеру телефона на QR-код справа!</div>') +
+              }).join('') : '<div style="color:#cbd5e1;font-size:22px;padding:18px 0;">Ждём первых участников — сканируй QR-код!</div>') +
             '</div></div>';
           bodyEl.innerHTML = html;
           return;
