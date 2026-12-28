@@ -138,7 +138,13 @@
       transition: border-color 0.18s ease, background 0.18s ease;
     }
     .tv-btn:hover { border-color: rgba(52, 211, 153, 0.6); }
-    .tv-select { max-width: 240px; }
+    .tv-select {
+      width: 220px;
+      max-width: 220px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .tv-btn-fs {
       background: linear-gradient(135deg, #10b981, #059669);
       border-color: transparent;
@@ -595,7 +601,7 @@
       #tv-qr-box { width: 124px; height: 124px; padding: 6px; flex-shrink: 0; }
       .tv-qr-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
       .tv-controls { width: 100%; }
-      .tv-select { flex: 1 1 180px; max-width: none; }
+      .tv-select { flex: 1 1 180px; width: auto; max-width: none; }
     }
     @media (max-width: 639px) {
       .tv-logo { width: 48px; height: 48px; }
@@ -1187,7 +1193,7 @@
             { id: 'third', olympicRound: 3, stage: 'final', title: 'Матч за 3-е место', p1Name: 'Проигравший 1/2 №1', p2Name: 'Проигравший 1/2 №2', score1: null, score2: null, orderNum: 10 }
           ]
         };
-        selectEl.innerHTML = '<option value="demo-blabla">ДЕМО: Турнир по настольному теннису (Bla Bla Bar)</option>';
+        selectEl.innerHTML = '<option value="demo-blabla">ДЕМО: Bla Bla Bar (5 столов)</option>';
         renderTv(demoTour, 'demo-blabla');
         setTimeout(function() {
           showCallout('🏓 НА СТОЛ №1 ПРИГЛАШАЮТСЯ (1/2 ФИНАЛА)', 'Валера Штиль  vs  Алексей Соколов');
