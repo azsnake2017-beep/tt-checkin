@@ -32,19 +32,6 @@
       z-index: 2;
     }
 
-    /* Мягкий фоновый логотип-водяной знак на всех слайдах */
-    .tv-watermark {
-      position: fixed;
-      right: 295px;
-      bottom: 24px;
-      width: 120px;
-      height: 120px;
-      opacity: 0.08;
-      pointer-events: none;
-      z-index: 1;
-      border-radius: 50%;
-    }
-
     /* Шапка ТВ-экрана */
     .tv-header {
       display: flex;
@@ -69,11 +56,12 @@
       width: 64px;
       height: 64px;
       border-radius: 50%;
-      object-fit: contain;
-      border: 2px solid rgba(251, 191, 36, 0.72);
-      box-shadow: 0 4px 18px rgba(251, 191, 36, 0.22);
+      object-fit: cover;
+      border: 2px solid rgba(251, 191, 36, 0.85);
+      box-shadow: 0 4px 18px rgba(251, 191, 36, 0.25);
       flex-shrink: 0;
-      background: #0b1120;
+      display: block;
+      overflow: hidden;
     }
     .tv-title-block { min-width: 0; flex: 1; }
     .tv-kicker {
@@ -156,7 +144,7 @@
       color: #6ee7b7;
     }
 
-    /* ТВ-меню переключения слайдов (с логотипом клуба и вкладкой «Заставка») */
+    /* ТВ-меню переключения слайдов */
     .tv-menu-bar {
       display: flex;
       align-items: center;
@@ -176,14 +164,6 @@
       font-weight: 900;
       color: #e2e8f0;
       letter-spacing: 0.03em;
-    }
-    .tv-menu-logo {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      object-fit: contain;
-      border: 1.5px solid rgba(251, 191, 36, 0.7);
-      background: #0b1120;
     }
     .tv-slide-tabs {
       display: flex;
@@ -237,24 +217,6 @@
       text-align: center;
       gap: 11px;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
-    }
-    .tv-qr-club-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 4px 10px 4px 5px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      font-size: 11.5px;
-      font-weight: 800;
-      color: #f8fafc;
-    }
-    .tv-qr-club-chip img {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      object-fit: contain;
     }
     .tv-qr-badge {
       display: inline-flex;
@@ -314,13 +276,14 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
     }
     .tv-splash-logo {
-      width: clamp(220px, 34vh, 380px);
-      height: clamp(220px, 34vh, 380px);
+      width: clamp(230px, 36vh, 390px);
+      height: clamp(230px, 36vh, 390px);
       border-radius: 50%;
-      object-fit: contain;
-      border: 5px solid rgba(251, 191, 36, 0.8);
-      box-shadow: 0 0 60px rgba(251, 191, 36, 0.3), 0 18px 40px rgba(0, 0, 0, 0.6);
-      background: #0b1120;
+      object-fit: cover;
+      border: 4px solid rgba(251, 191, 36, 0.9);
+      box-shadow: 0 0 60px rgba(251, 191, 36, 0.32), 0 18px 40px rgba(0, 0, 0, 0.6);
+      display: block;
+      overflow: hidden;
       animation: tvLogoFloat 5s ease-in-out infinite;
     }
     @keyframes tvLogoFloat {
@@ -352,7 +315,7 @@
       font-weight: 800;
     }
 
-    /* Заголовок секции с логотипом клуба */
+    /* Заголовок секции */
     .tv-section-title {
       font-size: clamp(15px, 1.3vw, 19px);
       font-weight: 900;
@@ -370,13 +333,6 @@
       display: inline-flex;
       align-items: center;
       gap: 10px;
-    }
-    .tv-sec-logo {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      object-fit: contain;
-      border: 1px solid rgba(251, 191, 36, 0.6);
     }
 
     /* СТОЛЫ — ОЧЕНЬ КРУПНЫЕ ИМЕНА ИГРОКОВ */
@@ -536,14 +492,6 @@
     .tv-callout-overlay.show {
       transform: translateX(-50%) translateY(0);
     }
-    .tv-callout-logo {
-      width: 66px;
-      height: 66px;
-      border-radius: 50%;
-      border: 2px solid #fbbf24;
-      flex-shrink: 0;
-      background: #0b1120;
-    }
     .tv-callout-kicker {
       font-size: 14px;
       font-weight: 900;
@@ -587,7 +535,6 @@
     /* Адаптив для планшетов и телефонов */
     @media (max-width: 1023px) {
       .tv-wrap { padding: 12px 14px 28px; gap: 14px; }
-      .tv-watermark { display: none; }
       .tv-layout { flex-direction: column; }
       .tv-qr-aside {
         position: static;
@@ -597,7 +544,7 @@
         padding: 14px 16px;
         gap: 14px;
       }
-      .tv-qr-badge, .tv-qr-club-chip { display: none; }
+      .tv-qr-badge { display: none; }
       #tv-qr-box { width: 124px; height: 124px; padding: 6px; flex-shrink: 0; }
       .tv-qr-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
       .tv-controls { width: 100%; }
@@ -612,13 +559,12 @@
 </head>
 <body>
   <canvas id="tv-confetti"></canvas>
-  <img id="tv-watermark-img" class="tv-watermark" src="logo-chmz.svg" alt="">
 
   <!-- Всплывающий баннер вызова следующей пары к столу -->
   <div id="tv-callout" class="tv-callout-overlay">
-    <img id="tv-callout-logo" class="tv-callout-logo" src="logo-chmz.svg" alt="ЧМЗ">
+    <div style="font-size:44px;line-height:1;flex-shrink:0;">🏓</div>
     <div>
-      <div id="tv-callout-kicker" class="tv-callout-kicker">🏓 ПРИГЛАШАЮТСЯ К СТОЛУ</div>
+      <div id="tv-callout-kicker" class="tv-callout-kicker">ПРИГЛАШАЮТСЯ К СТОЛУ</div>
       <div id="tv-callout-players" class="tv-callout-players">Игрок 1 vs Игрок 2</div>
     </div>
   </div>
@@ -626,7 +572,7 @@
   <div class="tv-wrap">
     <header class="tv-header">
       <div class="tv-brand">
-        <img id="tv-tour-logo" src="logo-chmz.svg" alt="Клуб любителей настольного тенниса ЧМЗ" class="tv-logo" onerror="this.style.display='none'">
+        <img id="tv-tour-logo" src="logo-chmz.svg?v=2" alt="Клуб любителей настольного тенниса ЧМЗ" class="tv-logo" onerror="this.style.display='none'">
         <div class="tv-title-block">
           <div class="tv-kicker"><span class="tv-live-dot"></span> <span id="tv-stage-badge">ТУРНИРНОЕ ТАБЛО ЧМЗ</span></div>
           <div class="tv-title" id="tv-tour-title">Загрузка турнира...</div>
@@ -641,10 +587,9 @@
       </div>
     </header>
 
-    <!-- ТВ-меню с логотипом клуба и переключателем слайдов -->
+    <!-- ТВ-меню переключения слайдов -->
     <nav class="tv-menu-bar">
       <div class="tv-menu-brand">
-        <img id="tv-menu-logo" class="tv-menu-logo" src="logo-chmz.svg" alt="Клуб">
         <span id="tv-menu-brand-text">Клуб любителей настольного тенниса ЧМЗ</span>
       </div>
       <div id="tv-slide-tabs" class="tv-slide-tabs"></div>
@@ -653,10 +598,6 @@
     <div class="tv-layout">
       <main id="tv-body" class="tv-main"></main>
       <aside class="tv-qr-aside">
-        <div class="tv-qr-club-chip">
-          <img id="tv-qr-logo" src="logo-chmz.svg" alt="Клуб">
-          <span id="tv-qr-club-text">Клуб ЧМЗ • Онлайн</span>
-        </div>
         <div class="tv-qr-badge">ЗАПИСЬ НА ТУРНИР</div>
         <div id="tv-qr-box"></div>
         <div class="tv-qr-info">
@@ -867,7 +808,7 @@
       }
 
       function getLogoForTour() {
-        return 'logo-chmz.svg';
+        return 'logo-chmz.svg?v=2';
       }
 
       function buildSlidesList(d) {
@@ -899,9 +840,9 @@
         return slides;
       }
 
-      function secHead(text, rightHtml, logoSrc) {
+      function secHead(text, rightHtml) {
         return '<div class="tv-section-title">' +
-          '<span class="tv-sec-left"><img class="tv-sec-logo" src="' + logoSrc + '" alt=""><span>' + text + '</span></span>' +
+          '<span class="tv-sec-left"><span>' + text + '</span></span>' +
           (rightHtml || '') +
         '</div>';
       }
@@ -914,17 +855,11 @@
 
         var logoSrc = getLogoForTour(d);
         var isBar = isBlaBlaTour(d);
-        ['tv-tour-logo', 'tv-menu-logo', 'tv-qr-logo', 'tv-callout-logo', 'tv-watermark-img'].forEach(function(id) {
-          var img = document.getElementById(id);
-          if (img) img.src = logoSrc;
-        });
+        var topLogo = document.getElementById('tv-tour-logo');
+        if (topLogo) topLogo.src = logoSrc;
         var menuBrandEl = document.getElementById('tv-menu-brand-text');
         if (menuBrandEl) {
           menuBrandEl.textContent = isBar ? 'Турнир по настольному теннису • Bla Bla Bar' : 'Клуб любителей настольного тенниса ЧМЗ';
-        }
-        var qrClubEl = document.getElementById('tv-qr-club-text');
-        if (qrClubEl) {
-          qrClubEl.textContent = isBar ? 'Bla Bla Bar • Онлайн' : 'Клуб ЧМЗ • Онлайн';
         }
 
         tabsEl.innerHTML = availableSlides.map(function(s) {
@@ -955,7 +890,7 @@
               '<div style="font-size:clamp(20px,2vw,30px);font-weight:900;margin-top:4px;">Сканируй QR-код, чтобы попасть в сетку!</div></div>' +
               '<div class="tv-lobby-counter">' + parts.length + ' ' + (parts.length === 1 ? 'игрок' : (parts.length >= 2 && parts.length <= 4 ? 'игрока' : 'игроков')) + '</div>' +
             '</div>' +
-            secHead('👥 Участники в лобби', '', logoSrc) +
+            secHead('👥 Участники в лобби', '') +
             '<div class="tv-next-strip">' +
               (parts.length ? parts.map(function(p, idx) {
                 return '<div class="tv-lobby-pill">' + (idx + 1) + '. ' + esc(p.name) + ' <span style="color:#94a3b8;font-size:0.76em;">(' + (p.elo || 1000) + ')</span></div>';
@@ -967,7 +902,7 @@
 
         if (currentSlide === 'podium' && d.results) {
           var r = d.results;
-          html += '<div class="tv-slide-enter">' + secHead('🏆 Победители турнира', '', logoSrc) +
+          html += '<div class="tv-slide-enter">' + secHead('🏆 Победители турнира', '') +
             '<div class="tv-podium">' +
               '<div class="tv-podium-card"><div class="medal">🥈</div><div style="color:#94a3b8;font-size:14px;font-weight:800;">2 МЕСТО</div><div class="pname">' + esc(r.silver && r.silver.name || '—') + '</div></div>' +
               '<div class="tv-podium-card" style="border-color:#fbbf24; background:linear-gradient(160deg, rgba(251,191,36,0.22), rgba(15,23,42,0.95));"><div class="medal">🥇</div><div style="color:#fbbf24;font-size:15px;font-weight:900;">ЧЕМПИОН</div><div class="pname" style="color:#fbbf24;">' + esc(r.gold && r.gold.name || '—') + '</div></div>' +
@@ -980,7 +915,7 @@
 
         if (currentSlide === 'tables') {
           html += '<div class="tv-slide-enter">' +
-            secHead('🏓 Сейчас играют за столами', '<span style="color:#34d399; font-size:14px;">' + q.liveList.length + ' из ' + tablesCnt + ' столов занято</span>', logoSrc) +
+            secHead('🏓 Сейчас играют за столами', '<span style="color:#34d399; font-size:14px;">' + q.liveList.length + ' из ' + tablesCnt + ' столов занято</span>') +
             '<div class="tv-tables-grid">';
           for (var tNum = 1; tNum <= tablesCnt; tNum++) {
             var item = q.liveList.find(function(x) { return x.tableNum === tNum; });
@@ -1005,7 +940,7 @@
           html += '</div>';
 
           if (q.nextList.length > 0) {
-            html += '<div style="margin-top:18px;">' + secHead('⏳ Готовятся следующие', '', logoSrc) + '<div class="tv-next-strip">' +
+            html += '<div style="margin-top:18px;">' + secHead('⏳ Готовятся следующие', '') + '<div class="tv-next-strip">' +
               q.nextList.map(function(nx) {
                 var stN = nx.match.group ? ('Гр. ' + nx.match.group) : (nx.match.title || '');
                 return '<div class="tv-next-pill">#' + nx.num + ' (' + esc(stN) + '): <b>' + esc(nx.match.p1Name) + '</b> vs <b>' + esc(nx.match.p2Name) + '</b></div>';
@@ -1025,7 +960,7 @@
             liveMap[k] = item.tableNum;
           });
           var brHtml = window.TTBracketPro ? window.TTBracketPro.renderHtml(allMatches, { tvMode: true, liveTableMap: liveMap }) : '';
-          bodyEl.innerHTML = '<div class="tv-slide-enter">' + secHead('🌳 Турнирная сетка', '', logoSrc) + brHtml + '</div>';
+          bodyEl.innerHTML = '<div class="tv-slide-enter">' + secHead('🌳 Турнирная сетка', '') + brHtml + '</div>';
           if (window.TTBracketPro) {
             setTimeout(function() { window.TTBracketPro.hydrateAll(bodyEl); }, 30);
           }
@@ -1034,7 +969,7 @@
 
         if (currentSlide === 'groups' && d.groups) {
           var gKeys = Object.keys(d.groups).sort().filter(function(k) { return (d.groups[k] || []).length > 0; });
-          html += '<div class="tv-slide-enter">' + secHead('📊 Положение в группах (Топ-2 выходят в плей-офф)', '', logoSrc) + '<div class="tv-groups-grid">';
+          html += '<div class="tv-slide-enter">' + secHead('📊 Положение в группах (Топ-2 выходят в плей-офф)', '') + '<div class="tv-groups-grid">';
           gKeys.forEach(function(gk) {
             var sorted = d.groups[gk].slice().sort(function(a, b) {
               return (b.w || 0) - (a.w || 0) || (b.pts || 0) - (a.pts || 0);
