@@ -1252,6 +1252,19 @@ function toggleTourReaction(id, type) {
   }).catch(function(e) {});
 }
 
+function copyTourJoinLink(tourId) {
+  var url = 'https://azsnake2017-beep.github.io/tt-checkin/?joinTour=' + encodeURIComponent(tourId);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(function() {
+      if (typeof customAlert === 'function') customAlert('🔗 Ссылка на регистрацию скопирована:\n' + url);
+    }).catch(function() {
+      if (typeof customAlert === 'function') customAlert('🔗 Ссылка на регистрацию:\n' + url);
+    });
+  } else {
+    if (typeof customAlert === 'function') customAlert('🔗 Ссылка на регистрацию:\n' + url);
+  }
+}
+
 function joinTournament(id, title) {
   var uid = getVerifiedUserId(); if (!uid) return typeof customAlert==='function'?customAlert('Авторизуйтесь!'):null;
   var ref = db.collection('tournaments').doc(id); var joined = false;
@@ -2580,7 +2593,7 @@ function listenTournaments() {
             } else {
               buttonsHtml += '<button class="btn btn-join" style="flex: 1; padding: 8px 12px; font-size: 12px;" onclick="openGuestTourModal(\''+escapeJS(id)+'\', \''+escapeJS(cleanHtml(d.title))+'\', ' + (isBarReg ? 'true' : 'false') + ')">Участвовать (Гость / Вход)</button>';
             }
-            if (isAdmin) { buttonsHtml += '</div><div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px; width: 100%;"><button class="btn btn-plan" style="width: 100%; padding: 8px 12px; font-size: 12px;" onclick="openTourPlayersModal(\''+escapeJS(id)+'\')">' + ico('icon-users') + ' Управление составом</button><div style="display: flex; gap: 8px; width: 100%;"><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px;" onclick="startTournament(\''+escapeJS(id)+'\', \'random\')">' + ico('icon-dice') + ' 2 гр. (случ.)</button><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px;" onclick="startTournament(\''+escapeJS(id)+'\', \'smart\')">2 гр. (по Эло)</button></div><div style="display: flex; gap: 8px; width: 100%;"><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px; border-color: rgba(16,185,129,0.45); color: #34d399;" onclick="startTournament(\''+escapeJS(id)+'\', \'groups4\')">4 группы (Топ-8)</button><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px; border-color: rgba(56,189,248,0.45); color: #38bdf8;" onclick="startTournament(\''+escapeJS(id)+'\', \'groups8\')">8 групп (Топ-16)</button></div><button class="btn btn-join" style="width: 100%; padding: 9px 12px; font-size: 12px;" onclick="startTournament(\''+escapeJS(id)+'\', \'olympic\')">' + ico('icon-nav-ratings') + ' Олимпийка (розыгрыш всех мест)</button></div><div style="display:none;">'; }
+            if (isAdmin) { buttonsHtml += '</div><div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px; width: 100%;"><button class="btn btn-plan" style="width: 100%; padding: 8px 12px; font-size: 12px;" onclick="copyTourJoinLink(\''+escapeJS(id)+'\')">🔗 Скопировать ссылку на регистрацию</button><button class="btn btn-plan" style="width: 100%; padding: 8px 12px; font-size: 12px;" onclick="openTourPlayersModal(\''+escapeJS(id)+'\')">' + ico('icon-users') + ' Управление составом</button><div style="display: flex; gap: 8px; width: 100%;"><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px;" onclick="startTournament(\''+escapeJS(id)+'\', \'random\')">' + ico('icon-dice') + ' 2 гр. (случ.)</button><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px;" onclick="startTournament(\''+escapeJS(id)+'\', \'smart\')">2 гр. (по Эло)</button></div><div style="display: flex; gap: 8px; width: 100%;"><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px; border-color: rgba(16,185,129,0.45); color: #34d399;" onclick="startTournament(\''+escapeJS(id)+'\', \'groups4\')">4 группы (Топ-8)</button><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px; border-color: rgba(56,189,248,0.45); color: #38bdf8;" onclick="startTournament(\''+escapeJS(id)+'\', \'groups8\')">8 групп (Топ-16)</button></div><button class="btn btn-join" style="width: 100%; padding: 9px 12px; font-size: 12px;" onclick="startTournament(\''+escapeJS(id)+'\', \'olympic\')">' + ico('icon-nav-ratings') + ' Олимпийка (розыгрыш всех мест)</button></div><div style="display:none;">'; }
           } 
           else if (d.status === 'olympic') {
             var curRound = d.olympicRound || 1;
@@ -2713,8 +2726,26 @@ function listenTournaments() {
               var alreadyIn = (td.participants || []).some(function(p) { return p.uid === myUid; });
               window.__pendingJoinTourId = '';
               if (!alreadyIn) {
-                joinTournament(targetTourDoc.id, cleanHtml(td.title || 'Турнир'));
-                if (typeof customAlert === 'function') customAlert('✅ Вы записаны на турнир «' + cleanHtml(td.title || 'Турнир') + '»!');
+                var safeTourTitle = cleanHtml(td.title || 'Турнир');
+                var safeTourDate = td.dateStr ? ('<div style="font-size:12px; color:var(--text-muted); margin-top:4px;">📅 ' + cleanHtml(td.dateStr) + '</div>') : '';
+                if (typeof openConfirmModal === 'function') {
+                  var cBtn = document.querySelector('#confirm-modal .btn-join');
+                  var cTitle = document.querySelector('#confirm-modal h3');
+                  var cBox = document.querySelector('#confirm-modal .modal-box');
+                  if (cBtn) { cBtn.innerText = 'Записаться на турнир'; cBtn.style.background = '#059669'; }
+                  if (cTitle) { cTitle.innerText = 'Подтверждение записи'; cTitle.style.color = '#34d399'; }
+                  if (cBox) { cBox.style.borderColor = '#10b981'; }
+                  openConfirmModal(
+                    'Вы хотите зарегистрироваться на турнир <b>«' + safeTourTitle + '»</b>?' + safeTourDate,
+                    function() {
+                      joinTournament(targetTourDoc.id, safeTourTitle);
+                      if (typeof customAlert === 'function') customAlert('✅ Вы записаны на турнир «' + safeTourTitle + '»!');
+                    }
+                  );
+                } else {
+                  joinTournament(targetTourDoc.id, safeTourTitle);
+                  if (typeof customAlert === 'function') customAlert('✅ Вы записаны на турнир «' + safeTourTitle + '»!');
+                }
               } else {
                 if (typeof customAlert === 'function') customAlert('Вы уже в списке участников турнира «' + cleanHtml(td.title || 'Турнир') + '»!');
               }
