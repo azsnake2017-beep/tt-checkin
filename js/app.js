@@ -1265,6 +1265,41 @@ function copyTourJoinLink(tourId) {
   }
 }
 
+window.setTourTvMode = function(tourId, mode) {
+  if (!isSuperAdmin() || !tourId) return;
+  if (typeof vibrate === 'function') vibrate('light');
+  db.collection('tournaments').doc(tourId).update({
+    tvMode: mode || 'auto',
+    tvModeUpdatedAt: Date.now()
+  }).catch(function(e) { console.error('Ошибка переключения ТВ:', e); });
+};
+
+function buildAdminTvRemoteHtml(id, d) {
+  var curMode = (d && d.tvMode) ? d.tvMode : 'auto';
+  var btns = [
+    { m: 'auto', label: '▶ Авто' },
+    { m: 'logo', label: '🏅 Заставка (Перерыв)' }
+  ];
+  if (d.status === 'registration') {
+    btns.push({ m: 'lobby', label: '👥 Участники' });
+  } else {
+    if (d.status !== 'completed') btns.push({ m: 'tables', label: '🏓 Столы' });
+    if (d.status === 'completed' && d.results) btns.push({ m: 'podium', label: '🏆 Пьедестал' });
+    var hasBr = (d.matches || []).some(function(m) { return m && m.stage !== 'group'; });
+    if (hasBr) btns.push({ m: 'bracket', label: '🌳 Сетка' });
+    var hasGr = d.groups && Object.keys(d.groups).some(function(k) { return (d.groups[k] || []).length > 0; });
+    if (hasGr) btns.push({ m: 'groups', label: '📊 Группы' });
+  }
+  return '<div class="tv-remote-panel">' +
+    '<div class="tv-remote-head"><span>📺 Пульт ТВ-экрана</span><a href="tv.html?id=' + encodeURIComponent(id) + '" target="_blank" rel="noopener" class="tv-remote-open">Открыть ТВ ↗</a></div>' +
+    '<div class="tv-remote-grid">' +
+      btns.map(function(b) {
+        return '<button type="button" class="tv-remote-btn' + (curMode === b.m ? ' active' : '') + '" onclick="setTourTvMode(\'' + escapeJS(id) + '\', \'' + b.m + '\')">' + b.label + '</button>';
+      }).join('') +
+    '</div>' +
+  '</div>';
+}
+
 window.shareTournamentInvite = function(tourId, tourTitle) {
   if (typeof vibrate === 'function') vibrate('light');
   var url = 'https://azsnake2017-beep.github.io/tt-checkin/?joinTour=' + encodeURIComponent(tourId);
@@ -2634,7 +2669,8 @@ function listenTournaments() {
           var isDisliked = myUid && dislikes.indexOf(myUid) !== -1;
           var isPart = false; for(var i=0; i<parts.length; i++) { if (parts[i].uid === myUid) isPart = true; }
           var withdrawBtnHtml = (isAdmin && d.status !== 'registration' && d.status !== 'completed') ? '<button class="btn btn-leave" style="flex: 1; padding: 8px 10px; font-size: 12px; color: #fbbf24; border-color: rgba(251,191,36,0.4);" onclick="openTourWithdrawModal(\''+escapeJS(id)+'\')">🚫 Снять (ТП)</button>' : '';
-          var adminActionHtml = isAdmin ? '<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; width: 100%;">' + withdrawBtnHtml + '<button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px;" onclick="openTournamentModal(\''+escapeJS(id)+'\')">Изменить</button><button class="btn btn-leave" style="flex: 1; padding: 8px 10px; font-size: 12px; color: var(--accent-red); border-color: rgba(244,63,94,0.35);" onclick="deleteTournament(\''+escapeJS(id)+'\')">Удалить</button></div>' : '';
+          var tvRemoteHtml = isAdmin ? buildAdminTvRemoteHtml(id, d) : '';
+          var adminActionHtml = isAdmin ? tvRemoteHtml + '<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; width: 100%;">' + withdrawBtnHtml + '<button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px;" onclick="openTournamentModal(\''+escapeJS(id)+'\')">Изменить</button><button class="btn btn-leave" style="flex: 1; padding: 8px 10px; font-size: 12px; color: var(--accent-red); border-color: rgba(244,63,94,0.35);" onclick="deleteTournament(\''+escapeJS(id)+'\')">Удалить</button></div>' : '';
 
           if (d.status === 'completed') {
             var res = d.results || {};

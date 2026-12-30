@@ -1022,6 +1022,177 @@
       align-items: center;
       gap: 14px;
     }
+    /* На ТВ кнопки управления скрыты (управление перенесено в админку); кнопка Fullscreen видна только по наведению в угол */
+    .tv-controls,
+    .tv-menu-bar {
+      display: none !important;
+    }
+    .tv-fs-ghost {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 60;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .tv-fs-ghost:hover,
+    .tv-fs-ghost:focus-visible {
+      opacity: 0.95;
+    }
+
+    /* Крупный план: СТОЛ ФИНАЛИСТОВ (полноформатный, без номера стола) */
+    .tv-final-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      height: 100%;
+      width: 100%;
+    }
+    .tv-final-hero-card {
+      width: 100%;
+      padding: clamp(24px, 4vh, 48px) clamp(24px, 3vw, 48px);
+      border-radius: 28px;
+      background: radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.22), rgba(15, 23, 42, 0.96) 68%);
+      border: 2px solid rgba(251, 191, 36, 0.65);
+      box-shadow: 0 0 60px rgba(251, 191, 36, 0.22), 0 22px 50px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: clamp(16px, 2.8vh, 30px);
+    }
+    .tv-final-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.18);
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      color: #fde68a;
+      font-family: 'Unbounded', 'Manrope', sans-serif;
+      font-size: clamp(13px, 1.3vw, 19px);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .tv-final-subtitle {
+      font-family: 'Manrope', sans-serif;
+      font-size: clamp(14px, 1.25vw, 19px);
+      font-weight: 700;
+      color: #cbd5e1;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .tv-final-vs-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(16px, 3vw, 44px);
+      width: 100%;
+    }
+    .tv-final-player {
+      font-family: 'Unbounded', 'Manrope', sans-serif;
+      font-size: clamp(26px, 3.6vw, 56px);
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.15;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+      overflow-wrap: anywhere;
+    }
+    .tv-final-player.left { text-align: right; }
+    .tv-final-player.right { text-align: left; }
+    .tv-final-vs-badge {
+      width: clamp(58px, 6vw, 86px);
+      height: clamp(58px, 6vw, 86px);
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #0b1120;
+      font-family: 'Unbounded', 'Manrope', sans-serif;
+      font-size: clamp(18px, 1.9vw, 28px);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 36px rgba(251, 191, 36, 0.55);
+      flex-shrink: 0;
+    }
+    .tv-third-card {
+      width: min(760px, 100%);
+      padding: 14px 22px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .tv-third-label {
+      font-family: 'Unbounded', 'Manrope', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      color: #38bdf8;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .tv-third-names {
+      font-family: 'Manrope', sans-serif;
+      font-size: clamp(18px, 1.7vw, 26px);
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    /* Полоска этапов (только в демо-режиме ?demo=blabla) */
+    .tv-demo-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      max-width: 96vw;
+    }
+    .tv-demo-bar.show { display: flex; }
+    .tv-demo-step {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(30, 41, 59, 0.8);
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tv-demo-step.active {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #34d399;
+      color: #ffffff;
+    }
+
     .tv-denied-title {
       font-family: 'Unbounded', 'Manrope', sans-serif;
       font-size: 20px;
@@ -1051,6 +1222,10 @@
 </head>
 <body>
   <canvas id="tv-confetti"></canvas>
+  <button type="button" class="tv-fs-ghost" onclick="toggleTvFullscreen()" title="На весь экран">
+    <span class="tv-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></span>
+  </button>
+  <div id="tv-demo-bar" class="tv-demo-bar"></div>
 
   <div id="tv-denied" class="tv-denied" style="display:none;">
     <div class="tv-denied-card">
@@ -1557,6 +1732,36 @@
         }
 
         if (currentSlide === 'tables') {
+          var finalMatchLive = allMatches.find(function(m) {
+            return m && m.id === 'first' && (m.score1 === null || m.score1 === undefined);
+          });
+          var thirdMatchLive = allMatches.find(function(m) {
+            return m && m.id === 'third' && (m.score1 === null || m.score1 === undefined);
+          });
+
+          // Если идёт финал — показываем крупным планом отдельный полноформатный «СТОЛ ФИНАЛИСТОВ» без номера стола
+          if (d.status === 'finals' && finalMatchLive) {
+            html += '<div class="tv-final-stage tv-slide-enter">' +
+              '<div class="tv-final-hero-card">' +
+                '<div class="tv-final-badge">' + tvIcon('trophy', '#fbbf24') + '<span>СТОЛ ФИНАЛИСТОВ • ФИНАЛ</span></div>' +
+                '<div class="tv-final-vs-row">' +
+                  '<div class="tv-final-player left">' + esc(finalMatchLive.p1Name) + '</div>' +
+                  '<div class="tv-final-vs-badge">VS</div>' +
+                  '<div class="tv-final-player right">' + esc(finalMatchLive.p2Name) + '</div>' +
+                '</div>' +
+                '<div class="tv-final-subtitle">ЧЕМПИОНСКИЙ МАТЧ • ДО 3 ПОБЕД (ИЗ 5 ПАРТИЙ)</div>' +
+              '</div>' +
+              (thirdMatchLive
+                ? '<div class="tv-third-card">' +
+                    '<span class="tv-third-label">МАТЧ ЗА 3-Е МЕСТО • ДО 3 ПОБЕД</span>' +
+                    '<span class="tv-third-names">' + esc(thirdMatchLive.p1Name) + ' <span style="color:#fbbf24;margin:0 8px;">VS</span> ' + esc(thirdMatchLive.p2Name) + '</span>' +
+                  '</div>'
+                : '') +
+            '</div>';
+            bodyEl.innerHTML = html;
+            return;
+          }
+
           html += '<div class="tv-slide-enter">' +
             secHead(tvIcon('paddle', '#34d399') + '<span>Сейчас играют за столами</span>', '<span style="color:#34d399; font-size:14px;">' + q.liveList.length + ' из ' + tablesCnt + ' столов занято</span>') +
             '<div class="tv-tables-grid">';
@@ -1564,9 +1769,10 @@
             var item = q.liveList.find(function(x) { return x.tableNum === tNum; });
             if (item) {
               var m = item.match;
+              var isFinalCard = (m.id === 'first');
               var stText = m.group ? ('Группа ' + m.group) : (m.title || 'Плей-офф');
-              html += '<div class="tv-table-card">' +
-                '<div class="tv-table-head"><span>СТОЛ №' + tNum + '</span><span class="tv-match-stage">#' + item.num + ' • ' + esc(stText) + '</span></div>' +
+              html += '<div class="tv-table-card"' + (isFinalCard ? ' style="border-color:#fbbf24;"' : '') + '>' +
+                '<div class="tv-table-head"><span>' + (isFinalCard ? 'СТОЛ ФИНАЛИСТОВ' : ('СТОЛ №' + tNum)) + '</span><span class="tv-match-stage">#' + item.num + ' • ' + esc(stText) + '</span></div>' +
                 '<div class="tv-versus">' +
                   '<div class="tv-player-big">' + esc(m.p1Name) + '</div>' +
                   '<div class="tv-vs-sep">VS</div>' +
@@ -1761,7 +1967,8 @@
             var sig = (item.match.p1Name || '') + ' vs ' + (item.match.p2Name || '');
             nextMap[item.tableNum] = sig;
             if (!isNewTour && prevTablePairs[item.tableNum] && prevTablePairs[item.tableNum] !== sig) {
-              showCallout('НА СТОЛ №' + item.tableNum + ' ПРИГЛАШАЮТСЯ', sig, { icon: 'paddle' });
+              var callHead = (item.match.id === 'first') ? 'НА СТОЛ ФИНАЛИСТОВ ПРИГЛАШАЮТСЯ' : ('НА СТОЛ №' + item.tableNum + ' ПРИГЛАШАЮТСЯ');
+              showCallout(callHead, sig, { icon: item.match.id === 'first' ? 'trophy' : 'paddle' });
             }
           });
           prevTablePairs = nextMap;
@@ -1770,11 +1977,21 @@
         }
 
         availableSlides = buildSlidesList(d);
-        var hasCur = availableSlides.some(function(s) { return s.id === currentSlide; });
-        if (isNewTour || !hasCur) {
-          currentSlide = availableSlides[0].id;
+        // Управление ТВ-экраном из админки (d.tvMode: 'auto' | 'logo' | 'tables' | 'bracket' | 'groups' | 'lobby' | 'podium')
+        var remoteMode = d.tvMode || 'auto';
+        if (remoteMode !== 'auto') {
+          autoRotate = false;
+          var hasRemote = availableSlides.some(function(s) { return s.id === remoteMode; });
+          currentSlide = hasRemote ? remoteMode : (remoteMode === 'logo' ? 'logo' : availableSlides[0].id);
           slideStartTime = Date.now();
-          confettiActive = false;
+        } else {
+          autoRotate = true;
+          var hasCur = availableSlides.some(function(s) { return s.id === currentSlide; });
+          if (isNewTour || !hasCur) {
+            currentSlide = availableSlides[0].id;
+            slideStartTime = Date.now();
+            confettiActive = false;
+          }
         }
         renderActiveSlide();
       }
@@ -1786,64 +2003,130 @@
       var selectEl = document.getElementById('tv-tour-select');
 
       if (isDemoBlaBla) {
-        var demoTour = {
-          title: 'Турнир по настольному теннису',
-          desc: 'Bla Bla Bar, ул. Кирова, 104',
-          isBarLogo: true,
-          status: 'active',
-          tablesCount: 5,
-          participants: [
-            { uid: 'd1', name: 'Алексей Соколов', elo: 1640 },
-            { uid: 'd2', name: 'Дмитрий Волков', elo: 1585 },
-            { uid: 'd3', name: 'Сергей Морозов', elo: 1520 },
-            { uid: 'd4', name: 'Иван Кузнецов', elo: 1490 },
-            { uid: 'd5', name: 'Максим Петров', elo: 1450 },
-            { uid: 'd6', name: 'Евгений Дерябин', elo: 1610 },
-            { uid: 'd7', name: 'Валера Штиль', elo: 1690 },
-            { uid: 'd8', name: 'Александр Холодилин', elo: 1550 }
+        var demoPlayers = [
+          { uid: 'd1', name: 'Валера Штиль', elo: 1690 },
+          { uid: 'd2', name: 'Алексей Соколов', elo: 1640 },
+          { uid: 'd3', name: 'Евгений Дерябин', elo: 1610 },
+          { uid: 'd4', name: 'Дмитрий Волков', elo: 1585 },
+          { uid: 'd5', name: 'Александр Холодилин', elo: 1550 },
+          { uid: 'd6', name: 'Сергей Морозов', elo: 1520 },
+          { uid: 'd7', name: 'Иван Кузнецов', elo: 1490 },
+          { uid: 'd8', name: 'Максим Петров', elo: 1450 },
+          { uid: 'd9', name: 'Артём Смирнов', elo: 1430 },
+          { uid: 'd10', name: 'Никита Орлов', elo: 1410 },
+          { uid: 'd11', name: 'Денис Крылов', elo: 1380 },
+          { uid: 'd12', name: 'Павел Новиков', elo: 1350 }
+        ];
+        var demoGroups = {
+          A: [
+            { name: 'Валера Штиль', w: 3, l: 0, pts: 6 },
+            { name: 'Алексей Соколов', w: 2, l: 1, pts: 5 },
+            { name: 'Сергей Морозов', w: 1, l: 2, pts: 4 },
+            { name: 'Максим Петров', w: 0, l: 3, pts: 3 }
           ],
-          groups: {
-            A: [
-              { name: 'Валера Штиль', w: 3, l: 0, pts: 6 },
-              { name: 'Алексей Соколов', w: 2, l: 1, pts: 5 },
-              { name: 'Сергей Морозов', w: 1, l: 2, pts: 4 },
-              { name: 'Максим Петров', w: 0, l: 3, pts: 3 }
-            ],
-            B: [
-              { name: 'Евгений Дерябин', w: 3, l: 0, pts: 6 },
-              { name: 'Александр Холодилин', w: 2, l: 1, pts: 5 },
-              { name: 'Дмитрий Волков', w: 1, l: 2, pts: 4 },
-              { name: 'Иван Кузнецов', w: 0, l: 3, pts: 3 }
-            ]
-          },
-          matches: [
-            { id: 'r1m1', olympicRound: 1, stage: 'quarter', title: '1/4 финала • Пара 1', p1Name: 'Валера Штиль', p2Name: 'Максим Петров', score1: 2, score2: 0, orderNum: 1 },
-            { id: 'r1m2', olympicRound: 1, stage: 'quarter', title: '1/4 финала • Пара 2', p1Name: 'Дмитрий Волков', p2Name: 'Алексей Соколов', score1: 1, score2: 2, orderNum: 2 },
-            { id: 'r1m3', olympicRound: 1, stage: 'quarter', title: '1/4 финала • Пара 3', p1Name: 'Евгений Дерябин', p2Name: 'Иван Кузнецов', score1: 2, score2: 0, orderNum: 3 },
-            { id: 'r1m4', olympicRound: 1, stage: 'quarter', title: '1/4 финала • Пара 4', p1Name: 'Александр Холодилин', p2Name: 'Сергей Морозов', score1: 2, score2: 1, orderNum: 4 },
-            { id: 'r2m1', olympicRound: 2, stage: 'semi', title: '1/2 финала • Матч 1', p1Name: 'Валера Штиль', p2Name: 'Алексей Соколов', score1: null, score2: null, orderNum: 5 },
-            { id: 'r2m2', olympicRound: 2, stage: 'semi', title: '1/2 финала • Матч 2', p1Name: 'Евгений Дерябин', p2Name: 'Александр Холодилин', score1: null, score2: null, orderNum: 6 },
-            { id: 'r2c1', olympicRound: 2, stage: 'olympic', placeFrom: 5, title: 'За 5–8 места • Пара 1', p1Name: 'Максим Петров', p2Name: 'Дмитрий Волков', score1: null, score2: null, orderNum: 7 },
-            { id: 'r2c2', olympicRound: 2, stage: 'olympic', placeFrom: 5, title: 'За 5–8 места • Пара 2', p1Name: 'Иван Кузнецов', p2Name: 'Сергей Морозов', score1: null, score2: null, orderNum: 8 },
-            { id: 'first', olympicRound: 3, stage: 'final', title: 'ФИНАЛ (за 1-е место)', p1Name: 'Победитель 1/2 №1', p2Name: 'Победитель 1/2 №2', score1: null, score2: null, orderNum: 9 },
-            { id: 'third', olympicRound: 3, stage: 'final', title: 'Матч за 3-е место', p1Name: 'Проигравший 1/2 №1', p2Name: 'Проигравший 1/2 №2', score1: null, score2: null, orderNum: 10 }
+          B: [
+            { name: 'Евгений Дерябин', w: 3, l: 0, pts: 6 },
+            { name: 'Александр Холодилин', w: 2, l: 1, pts: 5 },
+            { name: 'Дмитрий Волков', w: 1, l: 2, pts: 4 },
+            { name: 'Иван Кузнецов', w: 0, l: 3, pts: 3 }
           ]
         };
-        selectEl.innerHTML = '<option value="demo-blabla">ДЕМО: Bla Bla Bar (5 столов)</option>';
-        renderTv(demoTour, 'demo-blabla');
-        setTimeout(function() {
-          showCallout('НОВЫЙ УЧАСТНИК ТУРНИРА', 'Артём Смирнов', { icon: 'userPlus', variant: 'join', chime: 'join', duration: 4200 });
-          showCallout(
-            'МАТЧ ЗАВЕРШЁН • 1/4 ФИНАЛА',
-            'Валера Штиль<span class="tv-callout-score-pill">2 : 0</span>Максим Петров',
-            { icon: 'trophy', variant: 'score', chime: 'join', isHtml: true, duration: 4500 }
-          );
-          showCallout(
-            'ТЕХНИЧЕСКОЕ ПОРАЖЕНИЕ • 1/4 ФИНАЛА',
-            'Иван Кузнецов выбыл • победа: <b>Евгений Дерябин</b> <span class="tv-callout-score-pill">2 : 0</span>',
-            { icon: 'ban', variant: 'techloss', chime: 'call', isHtml: true, duration: 4500 }
-          );
-        }, 1800);
+        var demoPlayoffMatches = [
+          { id: 'r1m1', olympicRound: 1, stage: 'quarter', title: '1/4 финала • Пара 1', p1Name: 'Валера Штиль', p2Name: 'Максим Петров', score1: 2, score2: 0, orderNum: 1 },
+          { id: 'r1m2', olympicRound: 1, stage: 'quarter', title: '1/4 финала • Пара 2', p1Name: 'Дмитрий Волков', p2Name: 'Алексей Соколов', score1: 1, score2: 2, orderNum: 2 },
+          { id: 'r1m3', olympicRound: 1, stage: 'quarter', title: '1/4 финала • Пара 3', p1Name: 'Евгений Дерябин', p2Name: 'Иван Кузнецов', score1: 2, score2: 0, techLoss: true, orderNum: 3 },
+          { id: 'r1m4', olympicRound: 1, stage: 'quarter', title: '1/4 финала • Пара 4', p1Name: 'Александр Холодилин', p2Name: 'Сергей Морозов', score1: 2, score2: 1, orderNum: 4 },
+          { id: 'r2m1', olympicRound: 2, stage: 'semi', title: '1/2 финала • Матч 1', p1Name: 'Валера Штиль', p2Name: 'Алексей Соколов', score1: 3, score2: 1, orderNum: 5 },
+          { id: 'r2m2', olympicRound: 2, stage: 'semi', title: '1/2 финала • Матч 2', p1Name: 'Евгений Дерябин', p2Name: 'Александр Холодилин', score1: 3, score2: 2, orderNum: 6 },
+          { id: 'first', olympicRound: 3, stage: 'final', title: 'ФИНАЛ (за 1-е место)', p1Name: 'Валера Штиль', p2Name: 'Евгений Дерябин', score1: null, score2: null, orderNum: 7 },
+          { id: 'third', olympicRound: 3, stage: 'final', title: 'Матч за 3-е место', p1Name: 'Алексей Соколов', p2Name: 'Александр Холодилин', score1: null, score2: null, orderNum: 8 }
+        ];
+        var demoStages = [
+          {
+            label: '1. Регистрация (QR)',
+            data: { title: 'Турнир по настольному теннису', desc: 'Bla Bla Bar', isBarLogo: true, status: 'registration', tvMode: 'logo', tablesCount: 5, participants: demoPlayers },
+            callout: function() { showCallout('НОВЫЙ УЧАСТНИК ТУРНИРА', 'Артём Смирнов', { icon: 'userPlus', variant: 'join', chime: 'join', duration: 4000 }); }
+          },
+          {
+            label: '2. Лобби участников',
+            data: { title: 'Турнир по настольному теннису', desc: 'Bla Bla Bar', isBarLogo: true, status: 'registration', tvMode: 'lobby', tablesCount: 5, participants: demoPlayers }
+          },
+          {
+            label: '3. Группы и Столы',
+            data: {
+              title: 'Турнир по настольному теннису', desc: 'Bla Bla Bar', isBarLogo: true, status: 'active', tvMode: 'tables', tablesCount: 5,
+              participants: demoPlayers, groups: demoGroups,
+              matches: [
+                { id: 'g1', stage: 'group', group: 'A', p1Name: 'Валера Штиль', p2Name: 'Алексей Соколов', score1: null, score2: null, orderNum: 1 },
+                { id: 'g2', stage: 'group', group: 'B', p1Name: 'Евгений Дерябин', p2Name: 'Дмитрий Волков', score1: null, score2: null, orderNum: 2 },
+                { id: 'g3', stage: 'group', group: 'A', p1Name: 'Сергей Морозов', p2Name: 'Максим Петров', score1: null, score2: null, orderNum: 3 },
+                { id: 'g4', stage: 'group', group: 'B', p1Name: 'Александр Холодилин', p2Name: 'Иван Кузнецов', score1: null, score2: null, orderNum: 4 },
+                { id: 'g5', stage: 'group', group: 'A', p1Name: 'Артём Смирнов', p2Name: 'Никита Орлов', score1: null, score2: null, orderNum: 5 },
+                { id: 'g6', stage: 'group', group: 'B', p1Name: 'Денис Крылов', p2Name: 'Павел Новиков', score1: null, score2: null, orderNum: 6 }
+              ]
+            },
+            callout: function() {
+              showCallout('МАТЧ ЗАВЕРШЁН • ГРУППА A', 'Валера Штиль<span class="tv-callout-score-pill">2 : 0</span>Максим Петров', { icon: 'trophy', variant: 'score', chime: 'join', isHtml: true, duration: 4000 });
+            }
+          },
+          {
+            label: '4. Перерыв (Заставка)',
+            data: { title: 'Турнир по настольному теннису', desc: 'Bla Bla Bar', isBarLogo: true, status: 'active', tvMode: 'logo', tablesCount: 5, participants: demoPlayers, groups: demoGroups, matches: demoPlayoffMatches }
+          },
+          {
+            label: '5. Плей-офф (Сетка)',
+            data: { title: 'Турнир по настольному теннису', desc: 'Bla Bla Bar', isBarLogo: true, status: 'playoffs', tvMode: 'bracket', tablesCount: 5, participants: demoPlayers, groups: demoGroups, matches: demoPlayoffMatches },
+            callout: function() {
+              showCallout('ТЕХНИЧЕСКОЕ ПОРАЖЕНИЕ • 1/4 ФИНАЛА', 'Иван Кузнецов выбыл • победа: <b>Евгений Дерябин</b> <span class="tv-callout-score-pill">2 : 0</span>', { icon: 'ban', variant: 'techloss', chime: 'call', isHtml: true, duration: 4000 });
+            }
+          },
+          {
+            label: '6. СТОЛ ФИНАЛИСТОВ',
+            data: { title: 'Турнир по настольному теннису', desc: 'Bla Bla Bar', isBarLogo: true, status: 'finals', tvMode: 'tables', tablesCount: 5, participants: demoPlayers, groups: demoGroups, matches: demoPlayoffMatches },
+            callout: function() {
+              showCallout('НА СТОЛ ФИНАЛИСТОВ ПРИГЛАШАЮТСЯ', 'Валера Штиль  VS  Евгений Дерябин', { icon: 'trophy', variant: 'score', chime: 'call', duration: 4200 });
+            }
+          },
+          {
+            label: '7. Пьедестал',
+            data: {
+              title: 'Турнир по настольному теннису', desc: 'Bla Bla Bar', isBarLogo: true, status: 'completed', tvMode: 'podium', tablesCount: 5,
+              participants: demoPlayers, groups: demoGroups, matches: demoPlayoffMatches,
+              results: { gold: { name: 'Валера Штиль' }, silver: { name: 'Евгений Дерябин' }, bronze: { name: 'Алексей Соколов' } }
+            }
+          }
+        ];
+
+        var demoIdx = 0;
+        var demoTimer = null;
+        var demoBarEl = document.getElementById('tv-demo-bar');
+        function renderDemoBar() {
+          if (!demoBarEl) return;
+          demoBarEl.classList.add('show');
+          demoBarEl.innerHTML = demoStages.map(function(st, i) {
+            return '<button type="button" class="tv-demo-step' + (i === demoIdx ? ' active' : '') + '" data-demo-idx="' + i + '">' + st.label + '</button>';
+          }).join('');
+        }
+        function showDemoStage(idx) {
+          demoIdx = (idx + demoStages.length) % demoStages.length;
+          confettiActive = false;
+          var st = demoStages[demoIdx];
+          renderDemoBar();
+          renderTv(st.data, 'demo-stage-' + demoIdx);
+          if (typeof st.callout === 'function') {
+            setTimeout(st.callout, 900);
+          }
+          if (demoTimer) clearTimeout(demoTimer);
+          demoTimer = setTimeout(function() { showDemoStage(demoIdx + 1); }, 7000);
+        }
+        if (demoBarEl) {
+          demoBarEl.addEventListener('click', function(ev) {
+            var b = ev.target.closest('.tv-demo-step');
+            if (!b) return;
+            showDemoStage(parseInt(b.getAttribute('data-demo-idx'), 10) || 0);
+          });
+        }
+        showDemoStage(0);
       } else if (typeof db !== 'undefined') {
         db.collection('tournaments').orderBy('createdAt', 'desc').limit(15).onSnapshot(function(snap) {
           toursById = {};
