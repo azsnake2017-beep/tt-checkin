@@ -539,6 +539,7 @@
       var matchFilter = 'mine';
       var selectedScore = [2, 1];
       var match1Saved = false;
+      var poRoundTab = 'quarter';
 
       var steps = [
         {
@@ -587,6 +588,11 @@
 
       window.setDemoFilter = function(mode) {
         matchFilter = mode;
+        renderStep();
+      };
+
+      window.setDemoPoRound = function(rd) {
+        poRoundTab = rd;
         renderStep();
       };
 
@@ -777,24 +783,47 @@
         }
 
         if (curStep === 5) {
-          var poMatches = [
-            { id: 'r1m1', olympicRound: 1, stage: 'quarter', title: '1/4 финала • Пара 1', p1Name: 'Валера Штиль', p2Name: 'Максим Петров', score1: 2, score2: 0 },
-            { id: 'r1m2', olympicRound: 1, stage: 'quarter', title: '1/4 финала • Пара 2', p1Name: 'Артём Смирнов', p2Name: 'Дмитрий Волков', score1: 2, score2: 1 },
-            { id: 'r1m3', olympicRound: 1, stage: 'quarter', title: '1/4 финала • Пара 3', p1Name: 'Евгений Дерябин', p2Name: 'Иван Кузнецов', score1: 2, score2: 0, techLoss: true },
-            { id: 'r1m4', olympicRound: 1, stage: 'quarter', title: '1/4 финала • Пара 4', p1Name: 'Алексей Соколов', p2Name: 'Сергей Морозов', score1: 2, score2: 0 },
-            { id: 'r2m1', olympicRound: 2, stage: 'semi', title: '1/2 финала • Матч 1', p1Name: 'Валера Штиль', p2Name: 'Артём Смирнов', score1: 3, score2: 1 },
-            { id: 'r2m2', olympicRound: 2, stage: 'semi', title: '1/2 финала • Матч 2', p1Name: 'Евгений Дерябин', p2Name: 'Алексей Соколов', score1: 3, score2: 2 },
-            { id: 'third', olympicRound: 3, stage: 'final', title: 'Матч за 3 место', p1Name: 'Артём Смирнов', p2Name: 'Алексей Соколов', score1: 3, score2: 1 },
-            { id: 'first', olympicRound: 3, stage: 'final', title: 'Финал (за 1 место)', p1Name: 'Валера Штиль', p2Name: 'Евгений Дерябин', score1: 3, score2: 2 }
-          ];
-          var brHtml = window.TTBracketPro ? window.TTBracketPro.renderHtml(poMatches, { mobileTabs: true, forceMobile: true }) : '';
+          var poRounds = {
+            quarter: [
+              { title: '1/4 финала • Пара 1', p1: 'Валера Штиль', p2: 'Максим Петров', s1: 2, s2: 0 },
+              { title: '1/4 финала • Пара 2', p1: 'Артём Смирнов', p2: 'Дмитрий Волков', s1: 2, s2: 1, mine: true },
+              { title: '1/4 финала • Пара 3', p1: 'Евгений Дерябин', p2: 'Иван Кузнецов', s1: 2, s2: 0, tp: true },
+              { title: '1/4 финала • Пара 4', p1: 'Алексей Соколов', p2: 'Сергей Морозов', s1: 2, s2: 0 }
+            ],
+            semi: [
+              { title: '1/2 финала • Матч 1 (до 3 побед)', p1: 'Валера Штиль', p2: 'Артём Смирнов', s1: 3, s2: 1, mine: true },
+              { title: '1/2 финала • Матч 2 (до 3 побед)', p1: 'Евгений Дерябин', p2: 'Алексей Соколов', s1: 3, s2: 2 }
+            ],
+            final: [
+              { title: 'Матч за 3 место (до 3 побед)', p1: 'Артём Смирнов', p2: 'Алексей Соколов', s1: 3, s2: 1, mine: true },
+              { title: '🏆 Финал (за 1 место) • до 3 побед', p1: 'Валера Штиль', p2: 'Евгений Дерябин', s1: 3, s2: 2, isFinal: true }
+            ]
+          };
+          var curPoList = poRounds[poRoundTab] || poRounds.quarter;
+          var cardsHtml = curPoList.map(function(m) {
+            var w1 = m.s1 > m.s2, w2 = m.s2 > m.s1;
+            return '<div class="m-match-row' + (m.mine ? ' mine' : '') + '" style="' + (m.isFinal ? 'border-color:rgba(251,191,36,0.65); background:rgba(251,191,36,0.08);' : '') + ' flex-direction:column; align-items:stretch; gap:6px; padding:8px 10px;">' +
+              '<div style="font-size:10px; font-weight:800; color:' + (m.isFinal ? '#fbbf24' : '#38bdf8') + '; text-transform:uppercase;">' + m.title + '</div>' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+                '<span style="font-size:13px; font-weight:' + (w1 ? '900' : '600') + '; color:' + (w1 ? '#ffffff' : '#94a3b8') + ';">' + m.p1 + '</span>' +
+                '<span class="m-score-pill" style="' + (w1 ? 'background:#10b981; color:#052e16;' : 'background:rgba(30,41,59,0.95); color:#f8fafc;') + '">' + m.s1 + '</span>' +
+              '</div>' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+                '<span style="font-size:13px; font-weight:' + (w2 ? '900' : '600') + '; color:' + (w2 ? '#ffffff' : '#94a3b8') + ';">' + m.p2 + '</span>' +
+                '<span class="m-score-pill" style="' + (w2 ? 'background:#10b981; color:#052e16;' : 'background:rgba(30,41,59,0.95); color:#f8fafc;') + '">' + m.s2 + (m.tp ? ' ТП' : '') + '</span>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+
           body.innerHTML = '<div class="m-card">' + tourHeader +
-            '<div style="font-size:12px;font-weight:800;color:#38bdf8;">⚔️ Плей-офф (переключайте раунды вкладками)</div>' +
-            brHtml +
+            '<div style="font-size:12px;font-weight:800;color:#38bdf8;">⚔️ Плей-офф — компактная сетка по раундам</div>' +
+            '<div class="m-filter-bar">' +
+              '<button type="button" class="m-filter-btn' + (poRoundTab === 'quarter' ? ' active' : '') + '" onclick="setDemoPoRound(\'quarter\')">1/4 финала</button>' +
+              '<button type="button" class="m-filter-btn' + (poRoundTab === 'semi' ? ' active' : '') + '" onclick="setDemoPoRound(\'semi\')">1/2 финала</button>' +
+              '<button type="button" class="m-filter-btn' + (poRoundTab === 'final' ? ' active' : '') + '" onclick="setDemoPoRound(\'final\')">Финалы</button>' +
+            '</div>' +
+            cardsHtml +
           '</div>';
-          if (window.TTBracketPro) {
-            setTimeout(function() { window.TTBracketPro.hydrateAll(body); }, 30);
-          }
           return;
         }
 
