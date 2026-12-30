@@ -701,8 +701,6 @@ function closeAchievementModal() {
       fsBtn.onclick = window.toggleAppFullscreen;
       actions.appendChild(fsBtn);
     }
-
-    ensureTournamentQrLayout();
   }
 
   if (document.readyState === 'loading') {
