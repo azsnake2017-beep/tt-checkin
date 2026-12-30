@@ -905,6 +905,25 @@
     <button type="button" class="btn-cancel-modal" style="margin-top: 2px;" onclick="closeTourPlayersModal()">Закрыть</button>
   </div>
 </div>
+
+<!-- ОКНО СНЯТИЯ УЧАСТНИКА (ТЕХНИЧЕСКОЕ ПОРАЖЕНИЕ) -->
+<div class="modal-overlay" id="tour-withdraw-modal">
+  <div class="modal-box" style="border-color: var(--accent-red);">
+    <div class="roster-header">
+      <h3 style="font-size: 17px; color: #f87171; margin:0;">🚫 Снять участника (ТП)</h3>
+      <button type="button" class="btn-cancel-modal" style="margin:0; width:auto; padding:6px 10px;" onclick="closeTourWithdrawModal()">✕</button>
+    </div>
+    <div style="text-align: left; font-size: 12px; color: var(--text-muted); line-height: 1.4;">
+      Выберите игрока, который выбыл из турнира. Во всех его несыгранных матчах текущей стадии автоматически засчитается техническое поражение (<b>0:2</b> / <b>0:3</b>, без изменения Эло), чтобы сетка продолжила формироваться корректно.
+    </div>
+    <div id="tour-withdraw-list" class="roster-list-scroll">
+      <span class="empty-note">Загрузка...</span>
+    </div>
+    <input type="hidden" id="withdraw-tour-id" />
+    <button type="button" class="btn-cancel-modal" style="margin-top: 2px;" onclick="closeTourWithdrawModal()">Закрыть</button>
+  </div>
+</div>
+
 <div class="modal-overlay" id="tour-match-modal">
   <div class="modal-box" style="border-color: var(--accent-amber);">
     <h3 style="font-size: 16px; color: var(--accent-amber);">Внести счет матча</h3>
@@ -918,6 +937,7 @@
     <input type="hidden" id="tour-match-s1" />
     <input type="hidden" id="tour-match-s2" />
     <button class="btn btn-join" style="background: var(--accent-amber); color: #0b1120; margin-top: 8px;" onclick="submitTourMatchScore()">Сохранить результат</button>
+    <div id="tour-match-tech-loss" class="tech-loss-box" style="display:none;"></div>
     <button class="btn-cancel-modal" onclick="closeTourMatchModal()">Отмена</button>
   </div>
 </div>
@@ -962,14 +982,14 @@
 
   <!-- 3. Ваши локальные модули -->
   <script defer src="js/sounds.js?v=12"></script>
-  <script defer src="js/config.js?v=14"></script>
+  <script defer src="js/config.js?v=15"></script>
   <script defer src="js/matches.js?v=5"></script>
   <script defer src="js/radar.js?v=17"></script>
   <script defer src="js/quests.js?v=8"></script>
   <script defer src="js/news.js?v=17"></script>
-  <script defer src="js/app.js?v=149"></script>
+  <script defer src="js/app.js?v=150"></script>
   <script defer src="js/tour-roster.js?v=2"></script>
-  <script defer src="js/score-confirm.js?v=1"></script>
+  <script defer src="js/score-confirm.js?v=2"></script>
    <!-- Генератор конфетти -->
   <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
   

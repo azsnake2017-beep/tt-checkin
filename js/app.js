@@ -1265,6 +1265,206 @@ function copyTourJoinLink(tourId) {
   }
 }
 
+window.shareTournamentInvite = function(tourId, tourTitle) {
+  if (typeof vibrate === 'function') vibrate('light');
+  var url = 'https://azsnake2017-beep.github.io/tt-checkin/?joinTour=' + encodeURIComponent(tourId);
+  var title = tourTitle ? ('Турнир: ' + tourTitle) : 'Турнир по настольному теннису';
+  var text = '🏓 Приглашаю поучаствовать в турнире «' + (tourTitle || 'Клуб настольного тенниса') + '»! Регистрация по ссылке:';
+  if (navigator.share) {
+    navigator.share({ title: title, text: text, url: url }).catch(function(err) {
+      if (err && err.name === 'AbortError') return;
+      copyTourJoinLink(tourId);
+    });
+  } else {
+    copyTourJoinLink(tourId);
+  }
+};
+
+// ==========================================
+// ТЕХНИЧЕСКОЕ ПОРАЖЕНИЕ (ВЫБЫВАНИЕ УЧАСТНИКА)
+// ==========================================
+window.openTourWithdrawModal = function(tourId) {
+  if (!isSuperAdmin()) return;
+  if (typeof vibrate === 'function') vibrate('light');
+  var idEl = document.getElementById('withdraw-tour-id');
+  if (idEl) idEl.value = tourId;
+  var listEl = document.getElementById('tour-withdraw-list');
+  if (listEl) listEl.innerHTML = '<span class="empty-note">Загрузка участников...</span>';
+  if (typeof openModalSmoothly === 'function') openModalSmoothly('tour-withdraw-modal');
+
+  db.collection('tournaments').doc(tourId).get().then(function(doc) {
+    if (!doc.exists || !listEl) return;
+    var data = doc.data() || {};
+    var matches = data.matches || [];
+    var activeMap = {};
+    matches.forEach(function(m) {
+      if (m && m.score1 === null && m.p1Uid && m.p2Uid) {
+        if (!activeMap[m.p1Uid]) activeMap[m.p1Uid] = { uid: m.p1Uid, name: m.p1Name || 'Игрок', cnt: 0 };
+        if (!activeMap[m.p2Uid]) activeMap[m.p2Uid] = { uid: m.p2Uid, name: m.p2Name || 'Игрок', cnt: 0 };
+        activeMap[m.p1Uid].cnt++;
+        activeMap[m.p2Uid].cnt++;
+      }
+    });
+    var list = Object.keys(activeMap).map(function(k) { return activeMap[k]; })
+      .sort(function(a, b) { return a.name.localeCompare(b.name, 'ru'); });
+
+    if (list.length === 0) {
+      listEl.innerHTML = '<span class="empty-note">Нет игроков с несыгранными матчами в текущей стадии</span>';
+      return;
+    }
+    var html = '';
+    list.forEach(function(pl, idx) {
+      html += '<div class="roster-player-row">' +
+        '<div class="roster-player-info">' +
+          '<span class="roster-player-num">' + (idx + 1) + '.</span>' +
+          '<span class="roster-player-name">' + cleanHtml(pl.name) + '</span>' +
+          '<span class="roster-player-elo">' + pl.cnt + ' мат.</span>' +
+        '</div>' +
+        '<button type="button" class="roster-del-btn" onclick="applyTourTechLossForPlayer(\'' + escapeJS(tourId) + '\', \'' + escapeJS(pl.uid) + '\', \'' + escapeJS(pl.name) + '\')">ТП</button>' +
+      '</div>';
+    });
+    listEl.innerHTML = html;
+  }).catch(function() {
+    if (listEl) listEl.innerHTML = '<span class="empty-note">Ошибка загрузки</span>';
+  });
+};
+
+window.closeTourWithdrawModal = function() {
+  if (typeof closeModalSmoothly === 'function') closeModalSmoothly('tour-withdraw-modal');
+};
+
+window.applyTourTechLossForPlayer = function(tourId, playerUid, playerName) {
+  if (!isSuperAdmin()) return;
+  var safeName = cleanHtml(playerName || 'Игрок');
+  var cBtn = document.querySelector('#confirm-modal .btn-join');
+  var cTitle = document.querySelector('#confirm-modal h3');
+  var cBox = document.querySelector('#confirm-modal .modal-box');
+  if (cBtn) { cBtn.innerText = 'Засчитать ТП'; cBtn.style.background = 'var(--accent-red)'; }
+  if (cTitle) { cTitle.innerText = 'Техническое поражение'; cTitle.style.color = 'var(--accent-red)'; }
+  if (cBox) { cBox.style.borderColor = 'var(--accent-red)'; }
+
+  openConfirmModal(
+    'Снять игрока <b>' + safeName + '</b> с турнира?<br><br><span style="font-size:12px; color:var(--text-muted);">Во всех его несыгранных матчах текущей стадии будет проставлено ТП (0:2 / 0:3) без изменения Эло, соперники пройдут дальше по сетке.</span>',
+    function() {
+      closeTourWithdrawModal();
+      var updatedCount = 0;
+      db.runTransaction(function(t) {
+        var ref = db.collection('tournaments').doc(tourId);
+        return t.get(ref).then(function(doc) {
+          if (!doc.exists) return;
+          var data = doc.data() || {};
+          var matches = data.matches || [];
+          var groups = data.groups || null;
+          var withdrawn = Array.isArray(data.withdrawnUids) ? data.withdrawnUids.slice() : [];
+          if (withdrawn.indexOf(playerUid) === -1) withdrawn.push(playerUid);
+
+          for (var i = 0; i < matches.length; i++) {
+            var m = matches[i];
+            if (!m || m.score1 !== null) continue;
+            if (m.p1Uid !== playerUid && m.p2Uid !== playerUid) continue;
+
+            var isBo5 = (m.stage === 'semi' || m.stage === 'final' || m.id === 'first' || m.id === 'third' || m.id === 'semi1' || m.id === 'semi2');
+            var winScore = isBo5 ? 3 : 2;
+            var p1Lost = (m.p1Uid === playerUid);
+            m.score1 = p1Lost ? 0 : winScore;
+            m.score2 = p1Lost ? winScore : 0;
+            m.techLoss = true;
+            m.techLoserUid = playerUid;
+            updatedCount++;
+
+            if (m.stage === 'group' && groups && groups[m.group]) {
+              var grp = groups[m.group];
+              var pl1 = null, pl2 = null;
+              for (var k = 0; k < grp.length; k++) {
+                if (grp[k].uid === m.p1Uid) pl1 = grp[k];
+                if (grp[k].uid === m.p2Uid) pl2 = grp[k];
+              }
+              if (pl1 && pl2) {
+                if (p1Lost) { pl2.w = (pl2.w || 0) + 1; pl2.pts = (pl2.pts || 0) + 2; pl1.l = (pl1.l || 0) + 1; }
+                else { pl1.w = (pl1.w || 0) + 1; pl1.pts = (pl1.pts || 0) + 2; pl2.l = (pl2.l || 0) + 1; }
+              }
+            }
+          }
+
+          var upd = { matches: matches, withdrawnUids: withdrawn };
+          if (groups) upd.groups = groups;
+          t.update(ref, upd);
+        });
+      }).then(function() {
+        if (typeof customAlert === 'function') {
+          customAlert('🚫 Игроку <b>' + safeName + '</b> засчитано техническое поражение (' + updatedCount + ' мат.). Сетка и таблица обновлены.');
+        }
+      }).catch(function(e) { console.error('Ошибка ТП:', e); });
+    }
+  );
+};
+
+window.applySingleMatchTechLoss = function(tourId, matchId, loserSide) {
+  if (!isSuperAdmin()) return;
+  var loserName = loserSide === 1 ? (window.tourMatchP1Name || 'Игрок 1') : (window.tourMatchP2Name || 'Игрок 2');
+  var cBtn = document.querySelector('#confirm-modal .btn-join');
+  var cTitle = document.querySelector('#confirm-modal h3');
+  var cBox = document.querySelector('#confirm-modal .modal-box');
+  if (cBtn) { cBtn.innerText = 'Засчитать ТП'; cBtn.style.background = 'var(--accent-red)'; }
+  if (cTitle) { cTitle.innerText = 'Техническое поражение'; cTitle.style.color = 'var(--accent-red)'; }
+  if (cBox) { cBox.style.borderColor = 'var(--accent-red)'; }
+
+  openConfirmModal(
+    'Засчитать техническое поражение игроку <b>' + cleanHtml(loserName) + '</b> в этом матче?<br><br><span style="font-size:12px; color:var(--text-muted);">Эло не изменится, соперник получит победу и пройдёт дальше.</span>',
+    function() {
+      closeTourMatchModal();
+      db.runTransaction(function(t) {
+        var ref = db.collection('tournaments').doc(tourId);
+        return t.get(ref).then(function(doc) {
+          if (!doc.exists) return;
+          var data = doc.data() || {};
+          var matches = data.matches || [];
+          var mIdx = -1;
+          for (var j = 0; j < matches.length; j++) { if (matches[j].id === matchId) { mIdx = j; break; } }
+          if (mIdx === -1) return;
+          var m = matches[mIdx];
+          var isBo5 = (m.stage === 'semi' || m.stage === 'final' || m.id === 'first' || m.id === 'third' || m.id === 'semi1' || m.id === 'semi2');
+          var winScore = isBo5 ? 3 : 2;
+          var oldDone = (m.score1 !== null && m.score1 !== undefined);
+          var oldP1Win = oldDone ? (m.score1 > m.score2) : false;
+          var oldTech = !!m.techLoss;
+
+          var s1 = loserSide === 1 ? 0 : winScore;
+          var s2 = loserSide === 1 ? winScore : 0;
+          var isP1Win = s1 > s2;
+          m.score1 = s1;
+          m.score2 = s2;
+          m.techLoss = true;
+          m.techLoserUid = loserSide === 1 ? m.p1Uid : m.p2Uid;
+
+          if (m.stage === 'group' && data.groups && data.groups[m.group]) {
+            var groups = data.groups;
+            var grp = groups[m.group];
+            var pl1 = null, pl2 = null;
+            for (var k = 0; k < grp.length; k++) {
+              if (grp[k].uid === m.p1Uid) pl1 = grp[k];
+              if (grp[k].uid === m.p2Uid) pl2 = grp[k];
+            }
+            if (pl1 && pl2) {
+              if (oldDone) {
+                if (oldP1Win) { pl1.w--; pl1.pts -= 2; pl2.l--; if (!oldTech) pl2.pts -= 1; }
+                else { pl2.w--; pl2.pts -= 2; pl1.l--; if (!oldTech) pl1.pts -= 1; }
+              }
+              if (isP1Win) { pl1.w++; pl1.pts += 2; pl2.l++; }
+              else { pl2.w++; pl2.pts += 2; pl1.l++; }
+            }
+            t.update(ref, { matches: matches, groups: groups });
+          } else {
+            t.update(ref, { matches: matches });
+          }
+        });
+      }).then(function() {
+        if (typeof customAlert === 'function') customAlert('🚫 Техническое поражение засчитано.');
+      }).catch(function(e) { console.error('Ошибка ТП матча:', e); });
+    }
+  );
+};
+
 function joinTournament(id, title) {
   var uid = getVerifiedUserId(); if (!uid) return typeof customAlert==='function'?customAlert('Авторизуйтесь!'):null;
   var ref = db.collection('tournaments').doc(id); var joined = false;
@@ -2406,8 +2606,9 @@ function renderMatchList(matches, tourId, titleFilter, queueMap) {
 
     var orderBadgeHtml = '<div class="match-order-badge">' + orderLabel + '</div>';
 
+    var scoreLabelText = m.score1 + ' : ' + m.score2 + (m.techLoss ? ' (ТП)' : '');
     var badge = isDone 
-        ? '<span class="tour-score-badge" style="cursor:pointer;" onclick="openTourMatchModal(\''+escapeJS(tourId)+'\', \''+escapeJS(m.id)+'\', \''+escapeJS(cleanHtml(m.p1Name))+'\', \''+escapeJS(cleanHtml(m.p2Name))+'\', \''+escapeJS(m.stage)+'\')" title="Изменить счет">' + m.score1 + ' : ' + m.score2 + ' ✏️</span>' 
+        ? '<span class="tour-score-badge" style="cursor:pointer;" onclick="openTourMatchModal(\''+escapeJS(tourId)+'\', \''+escapeJS(m.id)+'\', \''+escapeJS(cleanHtml(m.p1Name))+'\', \''+escapeJS(cleanHtml(m.p2Name))+'\', \''+escapeJS(m.stage)+'\')" title="Изменить счет">' + scoreLabelText + ' ✏️</span>' 
         : '<button class="btn-info" style="font-size: 10px; width: auto; padding: 5px 10px; border-radius: 6px; height: auto;" onclick="openTourMatchModal(\''+escapeJS(tourId)+'\', \''+escapeJS(m.id)+'\', \''+escapeJS(cleanHtml(m.p1Name))+'\', \''+escapeJS(cleanHtml(m.p2Name))+'\', \''+escapeJS(m.stage)+'\')">Указать счет</button>';
     
     var n1C = (isDone && m.score1 > m.score2) ? 'tour-badge-winner' : '';
@@ -2432,7 +2633,8 @@ function listenTournaments() {
           var isLiked = myUid && likes.indexOf(myUid) !== -1;
           var isDisliked = myUid && dislikes.indexOf(myUid) !== -1;
           var isPart = false; for(var i=0; i<parts.length; i++) { if (parts[i].uid === myUid) isPart = true; }
-          var adminActionHtml = isAdmin ? '<div style="display: flex; gap: 8px; margin-top: 8px; width: 100%;"><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px;" onclick="openTournamentModal(\''+escapeJS(id)+'\')">Изменить</button><button class="btn btn-leave" style="flex: 1; padding: 8px 10px; font-size: 12px; color: var(--accent-red); border-color: rgba(244,63,94,0.35);" onclick="deleteTournament(\''+escapeJS(id)+'\')">Удалить</button></div>' : '';
+          var withdrawBtnHtml = (isAdmin && d.status !== 'registration' && d.status !== 'completed') ? '<button class="btn btn-leave" style="flex: 1; padding: 8px 10px; font-size: 12px; color: #fbbf24; border-color: rgba(251,191,36,0.4);" onclick="openTourWithdrawModal(\''+escapeJS(id)+'\')">🚫 Снять (ТП)</button>' : '';
+          var adminActionHtml = isAdmin ? '<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; width: 100%;">' + withdrawBtnHtml + '<button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px;" onclick="openTournamentModal(\''+escapeJS(id)+'\')">Изменить</button><button class="btn btn-leave" style="flex: 1; padding: 8px 10px; font-size: 12px; color: var(--accent-red); border-color: rgba(244,63,94,0.35);" onclick="deleteTournament(\''+escapeJS(id)+'\')">Удалить</button></div>' : '';
 
           if (d.status === 'completed') {
             var res = d.results || {};
@@ -2728,7 +2930,8 @@ function listenTournaments() {
           var isBarTour = !!(d.isBarLogo || (d.tablesCount >= 5) || /(bla\s*bla|бла\s*бла|бар|чвч)/i.test((d.title || '') + ' ' + (d.desc || '')));
           var tourLogoHtml = isBarTour ? '<img src="assets/blablabar-logo.webp?v=2" alt="ЧВЧ" style="width:38px; height:38px; border-radius:50%; object-fit:cover; box-shadow:0 0 12px rgba(56,189,248,0.28), 0 2px 8px rgba(0,0,0,0.4); flex-shrink:0;" onerror="this.style.display=\'none\'">' : '';
           var tvBtnHtml = isAdmin ? '<a href="tv.html?id=' + encodeURIComponent(id) + '" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:8px; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.4); color:#38bdf8; font-size:11px; font-weight:700; text-decoration:none;">📺 ТВ-экран</a>' : '';
-          activeHtml += '<div class="card" data-tour-id="' + cleanHtml(id) + '" style="border-color: var(--accent-amber);"><div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;"><div style="display:flex; align-items:center; gap:10px; min-width:0;">' + tourLogoHtml + '<div style="font-size: 16px; font-weight: 700; color: var(--accent-amber);">' + cleanHtml(d.title) + '</div></div><div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">' + tvBtnHtml + '<div style="font-size: 12px; color: var(--text-muted);">' + (d.dateStr || '') + '</div></div></div>' + dDesc + content + '<div style="display: flex; gap: 8px; margin-top: 12px;"><button class="score-btn ' + (isLiked ? 'active' : '') + '" style="width: 50px; padding: 6px; font-size: 12px;" onclick="toggleTourReaction(\''+escapeJS(id)+'\', \'like\')">👍 ' + likes.length + '</button><button class="score-btn ' + (isDisliked ? 'active' : '') + '" style="width: 50px; padding: 6px; font-size: 12px;" onclick="toggleTourReaction(\''+escapeJS(id)+'\', \'dislike\')">👎 ' + dislikes.length + '</button>' + buttonsHtml + '</div>' + adminActionHtml + '</div>';
+          var shareInviteBtnHtml = '<button type="button" class="btn-share-tour" onclick="shareTournamentInvite(\''+escapeJS(id)+'\', \''+escapeJS(d.title || 'Турнир')+'\')">📤 Пригласить</button>';
+          activeHtml += '<div class="card" data-tour-id="' + cleanHtml(id) + '" style="border-color: var(--accent-amber);"><div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;"><div style="display:flex; align-items:center; gap:10px; min-width:0;">' + tourLogoHtml + '<div style="font-size: 16px; font-weight: 700; color: var(--accent-amber);">' + cleanHtml(d.title) + '</div></div><div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">' + tvBtnHtml + '<div style="font-size: 12px; color: var(--text-muted);">' + (d.dateStr || '') + '</div></div></div>' + dDesc + content + '<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center;"><button class="score-btn ' + (isLiked ? 'active' : '') + '" style="width: 50px; padding: 6px; font-size: 12px;" onclick="toggleTourReaction(\''+escapeJS(id)+'\', \'like\')">👍 ' + likes.length + '</button><button class="score-btn ' + (isDisliked ? 'active' : '') + '" style="width: 50px; padding: 6px; font-size: 12px;" onclick="toggleTourReaction(\''+escapeJS(id)+'\', \'dislike\')">👎 ' + dislikes.length + '</button>' + shareInviteBtnHtml + buttonsHtml + '</div>' + adminActionHtml + '</div>';
         } catch (err) {
           console.error('Ошибка рендера турнира:', doc.id, err);
           if (isAdmin) {

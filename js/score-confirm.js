@@ -211,6 +211,20 @@ window.openTourMatchModal = function(tourId, matchId, p1Name, p2Name, stage) {
       }
   }
 
+  var techBox = document.getElementById('tour-match-tech-loss');
+  if (techBox) {
+      if (typeof isSuperAdmin === 'function' && isSuperAdmin()) {
+          techBox.style.display = 'flex';
+          techBox.innerHTML =
+              '<div class="tech-loss-label">Техническое поражение (выбывание):</div>' +
+              '<button type="button" class="tech-loss-btn" onclick="applySingleMatchTechLoss(\'' + escapeJS(tourId) + '\', \'' + escapeJS(matchId) + '\', 1)">🚫 ТП: выбыл ' + cleanHtml(p1Name) + '</button>' +
+              '<button type="button" class="tech-loss-btn" onclick="applySingleMatchTechLoss(\'' + escapeJS(tourId) + '\', \'' + escapeJS(matchId) + '\', 2)">🚫 ТП: выбыл ' + cleanHtml(p2Name) + '</button>';
+      } else {
+          techBox.style.display = 'none';
+          techBox.innerHTML = '';
+      }
+  }
+
   if (typeof openModalSmoothly === 'function') {
       openModalSmoothly('tour-match-modal');
   } else {
