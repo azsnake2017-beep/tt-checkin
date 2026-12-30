@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Russo+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/bracket-pro.css?v=4">
+  <link rel="stylesheet" href="css/bracket-pro.css?v=5">
   <style>
     :root {
       --bg: #070c18;
@@ -532,7 +532,7 @@
     </aside>
   </div>
 
-  <script src="js/bracket-pro.js?v=2"></script>
+  <script src="js/bracket-pro.js?v=3"></script>
   <script>
     (function() {
       var curStep = 0;
@@ -787,7 +787,7 @@
             { id: 'third', olympicRound: 3, stage: 'final', title: 'Матч за 3 место', p1Name: 'Артём Смирнов', p2Name: 'Алексей Соколов', score1: 3, score2: 1 },
             { id: 'first', olympicRound: 3, stage: 'final', title: 'Финал (за 1 место)', p1Name: 'Валера Штиль', p2Name: 'Евгений Дерябин', score1: 3, score2: 2 }
           ];
-          var brHtml = window.TTBracketPro ? window.TTBracketPro.renderHtml(poMatches, { mobileTabs: true }) : '';
+          var brHtml = window.TTBracketPro ? window.TTBracketPro.renderHtml(poMatches, { mobileTabs: true, forceMobile: true }) : '';
           body.innerHTML = '<div class="m-card">' + tourHeader +
             '<div style="font-size:12px;font-weight:800;color:#38bdf8;">⚔️ Плей-офф (переключайте раунды вкладками)</div>' +
             brHtml +

@@ -59,11 +59,19 @@
       if (hasFinalTitle) lastRound.label = 'Финалы';
     }
 
+    var activeRoundIdx = roundList.length - 1;
+    for (var ar = 0; ar < roundList.length; ar++) {
+      var hasOpen = roundList[ar].items.some(function(pm) {
+        return pm.score1 === null || pm.score1 === undefined || pm.score2 === null || pm.score2 === undefined;
+      });
+      if (hasOpen) { activeRoundIdx = ar; break; }
+    }
+
     var roundTabsHtml = '';
     var colsHtml = '';
     for (var r = 0; r < roundList.length; r++) {
       var rd = roundList[r];
-      var isActiveRound = r === roundList.length - 1;
+      var isActiveRound = r === activeRoundIdx;
       roundTabsHtml += '<button type="button" class="bp-round-tab ' + (isActiveRound ? 'active' : '') + '" data-round-idx="' + r + '">' + esc(rd.label) + '</button>';
 
       var cardsHtml = '';
@@ -175,7 +183,8 @@
         '</div>';
     }
 
-    return '<div id="' + rootId + '" class="bp-root ' + (isTv ? 'bp-tv-mode ' : '') + (mobileDefault ? 'bp-mobile-rounds' : '') + '">' +
+    var forceMobile = !!(opts && opts.forceMobile);
+    return '<div id="' + rootId + '" class="bp-root ' + (isTv ? 'bp-tv-mode ' : '') + (mobileDefault ? 'bp-mobile-rounds ' : '') + (forceMobile ? 'bp-force-mobile' : '') + '">' +
       '<div class="bp-toolbar">' + tabsHtml + toolsHtml + '</div>' +
       (!isTv ? '<div class="bp-hint">💡 Нажмите на имя любого игрока, чтобы подсветить весь его путь по сетке</div>' : '') +
       panelsHtml +

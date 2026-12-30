@@ -394,37 +394,152 @@
   font-weight: 800;
 }
 
-/* Мобильный режим (< 768px): по умолчанию удобные вкладки раундов без скролла дерева */
+/* Мобильный режим (< 768px или .bp-force-mobile): компактные вкладки раундов строго по ширине экрана без горизонтального скролла. ТВ-режим (.bp-tv-mode) не затрагивается. */
 @media (max-width: 767px) {
-  .bp-root {
-    padding: 10px;
+  .bp-root:not(.bp-tv-mode) {
+    padding: 8px;
+    border-radius: 14px;
   }
-  .bp-zoom-controls {
+  .bp-root:not(.bp-tv-mode) .bp-zoom-controls,
+  .bp-root:not(.bp-tv-mode) .bp-hint,
+  .bp-root:not(.bp-tv-mode) [data-bp-action="fullscreen"] {
     display: none !important;
   }
-  .bp-root.bp-mobile-rounds .bp-round-tabs {
+  .bp-root:not(.bp-tv-mode) .bp-toolbar {
+    margin-bottom: 8px;
+    gap: 6px;
+  }
+  .bp-root:not(.bp-tv-mode) .bp-tab,
+  .bp-root:not(.bp-tv-mode) .bp-tool-btn {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+  .bp-root.bp-mobile-rounds:not(.bp-tv-mode) .bp-round-tabs {
     display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    margin-bottom: 8px;
+    padding-bottom: 2px;
+    scrollbar-width: none;
   }
-  .bp-root.bp-mobile-rounds .bp-svg-layer {
+  .bp-root.bp-mobile-rounds:not(.bp-tv-mode) .bp-round-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .bp-root.bp-mobile-rounds:not(.bp-tv-mode) .bp-round-tab {
+    flex: 1 0 auto;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+  .bp-root.bp-mobile-rounds:not(.bp-tv-mode) .bp-viewport {
+    overflow-x: hidden !important;
+    padding: 2px 0 !important;
+  }
+  .bp-root.bp-mobile-rounds:not(.bp-tv-mode) .bp-svg-layer {
     display: none !important;
   }
-  .bp-root.bp-mobile-rounds .bp-stage {
+  .bp-root.bp-mobile-rounds:not(.bp-tv-mode) .bp-stage {
     display: block;
-    width: 100%;
+    width: 100% !important;
+    min-width: 0 !important;
     transform: none !important;
   }
-  .bp-root.bp-mobile-rounds .bp-col {
+  .bp-root.bp-mobile-rounds:not(.bp-tv-mode) .bp-col {
     display: none;
-    width: 100%;
+    width: 100% !important;
     flex: none;
   }
-  .bp-root.bp-mobile-rounds .bp-col.is-active-round {
+  .bp-root.bp-mobile-rounds:not(.bp-tv-mode) .bp-col.is-active-round {
     display: flex;
+    gap: 8px;
   }
-  .bp-root.bp-mobile-rounds .bp-col-title {
+  .bp-root.bp-mobile-rounds:not(.bp-tv-mode) .bp-col-cards {
+    gap: 8px;
+    width: 100%;
+  }
+  .bp-root.bp-mobile-rounds:not(.bp-tv-mode) .bp-col-title {
     display: none;
   }
+  .bp-root.bp-mobile-rounds:not(.bp-tv-mode) .bp-card {
+    width: 100%;
+    border-radius: 12px;
+  }
+  .bp-root.bp-mobile-rounds:not(.bp-tv-mode) .bp-card-head {
+    padding: 5px 10px;
+    font-size: 10px;
+  }
+  .bp-root.bp-mobile-rounds:not(.bp-tv-mode) .bp-player {
+    padding: 7px 10px;
+  }
+  .bp-root.bp-mobile-rounds:not(.bp-tv-mode) .bp-name {
+    font-size: 13px;
+  }
+  .bp-root.bp-mobile-rounds:not(.bp-tv-mode) .bp-score {
+    min-width: 28px;
+    height: 24px;
+    font-size: 13px;
+  }
 }
+
+/* Принудительный мобильный режим для превью-рамки смартфона (demo-mobile.html) */
+.bp-root.bp-force-mobile {
+  padding: 8px;
+  border-radius: 14px;
+}
+.bp-root.bp-force-mobile .bp-zoom-controls,
+.bp-root.bp-force-mobile .bp-hint,
+.bp-root.bp-force-mobile [data-bp-action="fullscreen"] {
+  display: none !important;
+}
+.bp-root.bp-force-mobile .bp-round-tabs {
+  display: flex !important;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+  margin-bottom: 8px;
+  scrollbar-width: none;
+}
+.bp-root.bp-force-mobile .bp-round-tabs::-webkit-scrollbar { display: none; }
+.bp-root.bp-force-mobile .bp-round-tab {
+  flex: 1 0 auto;
+  padding: 7px 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.bp-root.bp-force-mobile .bp-viewport {
+  overflow-x: hidden !important;
+  padding: 2px 0 !important;
+}
+.bp-root.bp-force-mobile .bp-svg-layer,
+.bp-root.bp-force-mobile .bp-col-title {
+  display: none !important;
+}
+.bp-root.bp-force-mobile .bp-stage {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  transform: none !important;
+}
+.bp-root.bp-force-mobile .bp-col {
+  display: none;
+  width: 100% !important;
+  flex: none;
+}
+.bp-root.bp-force-mobile .bp-col.is-active-round {
+  display: flex;
+  gap: 8px;
+}
+.bp-root.bp-force-mobile .bp-col-cards { gap: 8px; width: 100%; }
+.bp-root.bp-force-mobile .bp-card { width: 100%; border-radius: 12px; }
+.bp-root.bp-force-mobile .bp-card-head { padding: 5px 10px; font-size: 10px; }
+.bp-root.bp-force-mobile .bp-player { padding: 7px 10px; }
+.bp-root.bp-force-mobile .bp-name { font-size: 13px; }
+.bp-root.bp-force-mobile .bp-score { min-width: 28px; height: 24px; font-size: 13px; }
 @media (min-width: 768px) {
   .bp-mobile-toggle {
     display: none !important;
