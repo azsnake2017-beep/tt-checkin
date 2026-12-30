@@ -1801,21 +1801,21 @@
           var finalMatchLive = finalMatchObj && (finalMatchObj.score1 === null || finalMatchObj.score1 === undefined);
 
           // Порядок финалов на отдельном полноформатном столе без номера:
-          // 1) Сначала играется матч за 3-е место (крупным планом), ниже — анонс главного финала
+          // 1) Сначала играется матч за 3 место (крупным планом), ниже — анонс финала
           if (d.status === 'finals' && thirdMatchLive) {
             html += '<div class="tv-final-stage tv-slide-enter">' +
               '<div class="tv-final-hero-card is-bronze">' +
-                '<div class="tv-final-badge">' + tvIcon('medal', '#38bdf8') + '<span>СТОЛ ФИНАЛИСТОВ • МАТЧ ЗА 3-Е МЕСТО</span></div>' +
+                '<div class="tv-final-badge">' + tvIcon('medal', '#38bdf8') + '<span>СТОЛ ФИНАЛИСТОВ • МАТЧ ЗА 3 МЕСТО</span></div>' +
                 '<div class="tv-final-vs-row">' +
                   '<div class="tv-final-player left">' + esc(thirdMatchObj.p1Name) + '</div>' +
                   '<div class="tv-final-vs-badge">VS</div>' +
                   '<div class="tv-final-player right">' + esc(thirdMatchObj.p2Name) + '</div>' +
                 '</div>' +
-                '<div class="tv-final-subtitle">МАТЧ ЗА БРОНЗУ (3 / 4 МЕСТО) • ДО 3 ПОБЕД (ИЗ 5 ПАРТИЙ)</div>' +
+                '<div class="tv-final-subtitle">МАТЧ ЗА 3 МЕСТО • ДО 3 ПОБЕД (ИЗ 5 ПАРТИЙ)</div>' +
               '</div>' +
               (finalMatchObj
                 ? '<div class="tv-third-card" style="border-color: rgba(251,191,36,0.45);">' +
-                    '<span class="tv-third-label" style="color:#fbbf24;">ДАЛЕЕ: ГЛАВНЫЙ ФИНАЛ ЗА 1-Е МЕСТО</span>' +
+                    '<span class="tv-third-label" style="color:#fbbf24;">ДАЛЕЕ: ФИНАЛ (ЗА 1 МЕСТО)</span>' +
                     '<span class="tv-third-names">' + esc(finalMatchObj.p1Name) + ' <span style="color:#fbbf24;margin:0 8px;">VS</span> ' + esc(finalMatchObj.p2Name) + '</span>' +
                   '</div>'
                 : '') +
@@ -1824,25 +1824,25 @@
             return;
           }
 
-          // 2) Затем — главный ФИНАЛ за 1-е место крупным планом, ниже — итог матча за 3-е место
+          // 2) Затем — ФИНАЛ (за 1 место) крупным планом, ниже — итог матча за 3 место
           if (d.status === 'finals' && finalMatchLive) {
             var bronzeWinnerHtml = '';
             if (thirdMatchObj && thirdMatchObj.score1 !== null && thirdMatchObj.score1 !== undefined) {
               var bWin = Number(thirdMatchObj.score1) > Number(thirdMatchObj.score2) ? thirdMatchObj.p1Name : thirdMatchObj.p2Name;
               bronzeWinnerHtml = '<div class="tv-third-card">' +
-                '<span class="tv-third-label">3-Е МЕСТО ЗАВОЕВАЛ</span>' +
+                '<span class="tv-third-label">3 МЕСТО ЗАВОЕВАЛ</span>' +
                 '<span class="tv-third-names">' + esc(bWin) + ' <span style="color:#38bdf8;margin-left:8px;">(' + esc(thirdMatchObj.score1) + ' : ' + esc(thirdMatchObj.score2) + ')</span></span>' +
               '</div>';
             }
             html += '<div class="tv-final-stage tv-slide-enter">' +
               '<div class="tv-final-hero-card">' +
-                '<div class="tv-final-badge">' + tvIcon('trophy', '#fbbf24') + '<span>СТОЛ ФИНАЛИСТОВ • ГЛАВНЫЙ ФИНАЛ</span></div>' +
+                '<div class="tv-final-badge">' + tvIcon('trophy', '#fbbf24') + '<span>СТОЛ ФИНАЛИСТОВ • ФИНАЛ (ЗА 1 МЕСТО)</span></div>' +
                 '<div class="tv-final-vs-row">' +
                   '<div class="tv-final-player left">' + esc(finalMatchObj.p1Name) + '</div>' +
                   '<div class="tv-final-vs-badge">VS</div>' +
                   '<div class="tv-final-player right">' + esc(finalMatchObj.p2Name) + '</div>' +
                 '</div>' +
-                '<div class="tv-final-subtitle">ЧЕМПИОНСКИЙ МАТЧ ЗА 1 / 2 МЕСТО • ДО 3 ПОБЕД (ИЗ 5 ПАРТИЙ)</div>' +
+                '<div class="tv-final-subtitle">ФИНАЛ (ЗА 1 МЕСТО) • ДО 3 ПОБЕД (ИЗ 5 ПАРТИЙ)</div>' +
               '</div>' +
               bronzeWinnerHtml +
             '</div>';
@@ -2056,9 +2056,9 @@
             nextMap[item.tableNum] = sig;
             if (!isNewTour && prevTablePairs[item.tableNum] && prevTablePairs[item.tableNum] !== sig) {
               var callHead = item.match.id === 'first'
-                ? 'НА СТОЛ ФИНАЛИСТОВ ПРИГЛАШАЮТСЯ • ГЛАВНЫЙ ФИНАЛ'
+                ? 'НА СТОЛ ФИНАЛИСТОВ ПРИГЛАШАЮТСЯ • ФИНАЛ (ЗА 1 МЕСТО)'
                 : (item.match.id === 'third'
-                    ? 'НА СТОЛ ФИНАЛИСТОВ ПРИГЛАШАЮТСЯ • МАТЧ ЗА 3-Е МЕСТО'
+                    ? 'НА СТОЛ ФИНАЛИСТОВ ПРИГЛАШАЮТСЯ • МАТЧ ЗА 3 МЕСТО'
                     : ('НА СТОЛ №' + item.tableNum + ' ПРИГЛАШАЮТСЯ'));
               var callIcon = item.match.id === 'first' ? 'trophy' : (item.match.id === 'third' ? 'medal' : 'paddle');
               showCallout(callHead, sig, { icon: callIcon });
@@ -2183,17 +2183,17 @@
             }
           },
           {
-            label: '6. Матч за 3/4 место',
+            label: '6. Матч за 3 место',
             data: { title: 'Турнир по настольному теннису', desc: 'Bla Bla Bar', isBarLogo: true, status: 'finals', tvMode: 'tables', tablesCount: 5, participants: demoPlayers, groups: demoGroups, matches: demoPlayoffBeforeBronze },
             callout: function() {
-              showCallout('НА СТОЛ ФИНАЛИСТОВ • МАТЧ ЗА 3-Е МЕСТО', 'Алексей Соколов  VS  Александр Холодилин', { icon: 'medal', variant: 'join', chime: 'call', duration: 4200 });
+              showCallout('НА СТОЛ ФИНАЛИСТОВ • МАТЧ ЗА 3 МЕСТО', 'Алексей Соколов  VS  Александр Холодилин', { icon: 'medal', variant: 'join', chime: 'call', duration: 4200 });
             }
           },
           {
-            label: '7. ГЛАВНЫЙ ФИНАЛ',
+            label: '7. Финал (за 1 место)',
             data: { title: 'Турнир по настольному теннису', desc: 'Bla Bla Bar', isBarLogo: true, status: 'finals', tvMode: 'tables', tablesCount: 5, participants: demoPlayers, groups: demoGroups, matches: demoPlayoffBeforeGold },
             callout: function() {
-              showCallout('НА СТОЛ ФИНАЛИСТОВ • ГЛАВНЫЙ ФИНАЛ', 'Валера Штиль  VS  Евгений Дерябин', { icon: 'trophy', variant: 'score', chime: 'call', duration: 4200 });
+              showCallout('НА СТОЛ ФИНАЛИСТОВ • ФИНАЛ (ЗА 1 МЕСТО)', 'Валера Штиль  VS  Евгений Дерябин', { icon: 'trophy', variant: 'score', chime: 'call', duration: 4200 });
             }
           },
           {
