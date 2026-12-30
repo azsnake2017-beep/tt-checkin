@@ -938,20 +938,8 @@
   <div class="tv-wrap" id="tv-wrap" style="display:none;">
     <header class="tv-header">
       <div class="tv-brand">
-        <div class="tv-coin-stage is-header">
-          <div class="tv-coin-3d">
-            <div class="tv-coin-edge e1"></div>
-            <div class="tv-coin-edge e2"></div>
-            <div class="tv-coin-face front">
-              <img id="tv-tour-logo" src="assets/blablabar-logo.webp?v=2" alt="Клуб любителей настольного тенниса ЧВЧ" onerror="this.style.display='none'">
-            </div>
-            <div class="tv-coin-face back">
-              <img id="tv-tour-logo-back" src="assets/blablabar-logo.webp?v=2" alt="Клуб любителей настольного тенниса ЧВЧ" onerror="this.style.display='none'">
-            </div>
-          </div>
-        </div>
         <div class="tv-title-block">
-          <div class="tv-kicker"><span class="tv-live-dot"></span> <span id="tv-stage-badge">ТУРНИРНОЕ ТАБЛО ЧМЗ</span></div>
+          <div class="tv-kicker"><span class="tv-live-dot"></span> <span id="tv-stage-badge">ТУРНИРНОЕ ТАБЛО</span></div>
           <div class="tv-title" id="tv-tour-title">Загрузка турнира...</div>
           <div class="tv-rules" id="tv-tour-rules">Группы, 1/8 и 1/4: до 2 побед (из 3 партий) • 1/2 и Финалы: до 3 побед (из 5 партий)</div>
         </div>
@@ -1309,9 +1297,9 @@
         var allMatches = (d && d.matches) || [];
         var q = computeQueue(allMatches, tablesCnt);
 
-        // На слайде заставки с QR при регистрации убираем дублирующее название турнира из шапки и укрупняем «РЕГИСТРАЦИЯ УЧАСТНИКОВ»
+        // На странице записи (регистрация) убираем надпись про турнир в шапке и оставляем крупно «РЕГИСТРАЦИЯ УЧАСТНИКОВ»
         var headerEl = document.querySelector('.tv-header');
-        var isRegSplash = (currentSlide === 'logo' || !d) && (!d || d.status === 'registration');
+        var isRegSplash = !d || d.status === 'registration';
         if (headerEl) headerEl.classList.toggle('is-reg-splash', isRegSplash);
 
         // Боковой QR показываем только в лобби до старта турнира; во время игр QR убран, а на заставке — огромный QR рядом с логотипом
