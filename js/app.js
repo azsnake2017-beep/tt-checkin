@@ -39,6 +39,8 @@ function updateAdminControls() {
   var isAdmin = isSuperAdmin();
   var btnAddTour = document.getElementById('btn-add-tournament'); 
   if (btnAddTour) btnAddTour.style.display = isAdmin ? 'block' : 'none';
+  var demoTourBar = document.getElementById('admin-tour-demo-bar');
+  if (demoTourBar) demoTourBar.style.display = isAdmin ? 'flex' : 'none';
   var btnAddStreet = document.getElementById('btn-add-street-spot');
   if (btnAddStreet) btnAddStreet.style.display = isAdmin ? 'inline-flex' : 'none';
   

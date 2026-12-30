@@ -567,6 +567,10 @@
   <h2 style="font-size: 18px; color: var(--accent-amber); margin: 0; display:flex; align-items:center; gap:8px;"><svg class="tt-icon"><use href="#icon-nav-ratings"></use></svg> Активные турниры</h2>
         <button id="btn-add-tournament" class="badge-admin-btn" style="display:none; padding: 6px 12px; font-size: 12px; margin: 0;" onclick="openTournamentModal()">+ Добавить</button>
       </div>
+      <div id="admin-tour-demo-bar" style="display:none; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px;">
+        <a href="tv.html?demo=blabla" target="_blank" rel="noopener noreferrer" class="btn btn-plan" style="width:auto; margin:0; padding:6px 12px; font-size:12px; text-decoration:none; border-color:rgba(56,189,248,0.45); color:#38bdf8;" onclick="if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openLink) { event.preventDefault(); window.Telegram.WebApp.openLink('https://azsnake2017-beep.github.io/tt-checkin/tv.html?demo=blabla'); }">📺 Демо ТВ</a>
+        <a href="demo-mobile.html" target="_blank" rel="noopener noreferrer" class="btn btn-plan" style="width:auto; margin:0; padding:6px 12px; font-size:12px; text-decoration:none; border-color:rgba(16,185,129,0.45); color:#34d399;" onclick="if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openLink) { event.preventDefault(); window.Telegram.WebApp.openLink('https://azsnake2017-beep.github.io/tt-checkin/demo-mobile.html'); }">📱 Демо мобильный</a>
+      </div>
       <div id="tournaments-list-active" style="display: flex; flex-direction: column; gap: 12px;"></div>
       
       <div class="card" id="card-tournaments-archive" style="margin-top: 16px;">
@@ -997,7 +1001,7 @@
   <script defer src="js/radar.js?v=17"></script>
   <script defer src="js/quests.js?v=8"></script>
   <script defer src="js/news.js?v=17"></script>
-  <script defer src="js/app.js?v=154"></script>
+  <script defer src="js/app.js?v=155"></script>
   <script defer src="js/tour-roster.js?v=3"></script>
   <script defer src="js/score-confirm.js?v=4"></script>
    <!-- Генератор конфетти -->
