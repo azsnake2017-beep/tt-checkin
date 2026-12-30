@@ -55,60 +55,15 @@
     /* 3D-монетка + стеклянный блик для логотипа ЧВЧ на ТВ */
     .tv-coin-stage {
       position: relative;
-      perspective: 1100px;
+      perspective: 1200px;
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
-    .tv-coin-stage.is-splash::before {
-      content: '';
-      position: absolute;
-      inset: -14px;
-      border-radius: 50%;
-      background: conic-gradient(
-        from 0deg,
-        rgba(16, 185, 129, 0.25) 0deg,
-        rgba(56, 189, 248, 0.15) 180deg,
-        rgba(16, 185, 129, 0.45) 250deg,
-        #34d399 295deg,
-        #38bdf8 328deg,
-        #ffffff 346deg,
-        #34d399 356deg,
-        rgba(16, 185, 129, 0.25) 360deg
-      );
-      filter: blur(16px);
-      opacity: 0.9;
-      animation: tvLogoHaloRun 3.2s linear infinite;
-      pointer-events: none;
-      z-index: 0;
-    }
-    @keyframes tvLogoHaloRun {
-      from { transform: rotate(0deg); }
-      to   { transform: rotate(360deg); }
-    }
     .tv-coin-stage.is-header {
       width: 64px;
       height: 64px;
-    }
-    .tv-coin-stage.is-header::before {
-      content: '';
-      position: absolute;
-      inset: -5px;
-      border-radius: 50%;
-      background: conic-gradient(
-        from 0deg,
-        transparent 0deg 220deg,
-        rgba(52, 211, 153, 0.65) 290deg,
-        #38bdf8 335deg,
-        #ffffff 350deg,
-        transparent 360deg
-      );
-      filter: blur(6px);
-      opacity: 0.85;
-      animation: tvLogoHaloRun 3.6s linear infinite;
-      pointer-events: none;
-      z-index: 0;
     }
     .tv-coin-stage.is-splash {
       width: clamp(240px, 40vh, 400px);
@@ -125,7 +80,7 @@
       animation: tvCoinSpin 9s cubic-bezier(0.45, 0.05, 0.25, 1) infinite;
     }
     .tv-coin-stage.is-header .tv-coin-3d {
-      animation-duration: 11s;
+      animation: none;
     }
     .tv-coin-face {
       position: absolute;
@@ -134,30 +89,40 @@
       overflow: hidden;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      box-shadow: 0 0 26px rgba(56, 189, 248, 0.28), 0 0 14px rgba(16, 185, 129, 0.16), 0 10px 26px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.26), 0 8px 22px rgba(0, 0, 0, 0.5);
     }
     .tv-coin-stage.is-splash .tv-coin-face {
-      box-shadow: 0 0 50px rgba(56, 189, 248, 0.28), 0 0 26px rgba(16, 185, 129, 0.18), 0 18px 42px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 0 42px rgba(56, 189, 248, 0.28), 0 0 20px rgba(16, 185, 129, 0.16), 0 18px 42px rgba(0, 0, 0, 0.6);
     }
     .tv-coin-face.front {
-      transform: translateZ(5px);
+      transform: translateZ(14px);
     }
     .tv-coin-face.back {
-      transform: rotateY(180deg) translateZ(5px);
+      transform: rotateY(180deg) translateZ(14px);
     }
-    .tv-coin-stage.is-header .tv-coin-face.front { transform: translateZ(3px); }
-    .tv-coin-stage.is-header .tv-coin-face.back { transform: rotateY(180deg) translateZ(3px); }
-    /* Объёмная толщина (ребро монетки) */
+    .tv-coin-stage.is-header .tv-coin-face.front { transform: translateZ(2px); }
+    .tv-coin-stage.is-header .tv-coin-face.back { transform: rotateY(180deg) translateZ(2px); }
+    /* Объёмная толщина (массивное ребро монетки) */
     .tv-coin-edge {
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      background: linear-gradient(135deg, #38bdf8, #0f172a 45%, #fbbf24 75%, #1e293b);
-      transform: translateZ(0px);
+      background: linear-gradient(135deg, #0f172a 0%, #38bdf8 22%, #e2e8f0 42%, #1e293b 58%, #fbbf24 80%, #0f172a 100%);
       pointer-events: none;
     }
-    .tv-coin-edge.e1 { transform: translateZ(-2px); }
-    .tv-coin-edge.e2 { transform: translateZ(2px); }
+    .tv-coin-edge.e-n12 { transform: translateZ(-12px); }
+    .tv-coin-edge.e-n10 { transform: translateZ(-10px); }
+    .tv-coin-edge.e-n8  { transform: translateZ(-8px); }
+    .tv-coin-edge.e-n6  { transform: translateZ(-6px); }
+    .tv-coin-edge.e-n4  { transform: translateZ(-4px); }
+    .tv-coin-edge.e-n2  { transform: translateZ(-2px); }
+    .tv-coin-edge.e-0   { transform: translateZ(0px); }
+    .tv-coin-edge.e-p2  { transform: translateZ(2px); }
+    .tv-coin-edge.e-p4  { transform: translateZ(4px); }
+    .tv-coin-edge.e-p6  { transform: translateZ(6px); }
+    .tv-coin-edge.e-p8  { transform: translateZ(8px); }
+    .tv-coin-edge.e-p10 { transform: translateZ(10px); }
+    .tv-coin-edge.e-p12 { transform: translateZ(12px); }
     .tv-coin-face img {
       width: 100%;
       height: 100%;
@@ -901,10 +866,7 @@
     </header>
 
     <!-- ТВ-меню переключения слайдов -->
-    <nav class="tv-menu-bar">
-      <div class="tv-menu-brand">
-        <span id="tv-menu-brand-text">Клуб любителей настольного тенниса ЧМЗ</span>
-      </div>
+    <nav class="tv-menu-bar" style="justify-content: center;">
       <div id="tv-slide-tabs" class="tv-slide-tabs"></div>
     </nav>
 
@@ -1177,7 +1139,7 @@
       function formatTourTitle(d) {
         var raw = (d && d.title) ? String(d.title) : 'Турнир';
         if (isBlaBlaTour(d)) {
-          return raw.replace(/\s*[•\-–—]?\s*чмз\b/gi, '').replace(/\s{2,}/g, ' ').trim();
+          return 'Турнир по настольному теннису в Bla Bla Bar';
         }
         return raw;
       }
@@ -1260,8 +1222,7 @@
             '<div class="tv-splash-pair">' +
               '<div class="tv-coin-stage is-splash">' +
                 '<div class="tv-coin-3d">' +
-                  '<div class="tv-coin-edge e1"></div>' +
-                  '<div class="tv-coin-edge e2"></div>' +
+                  '<div class="tv-coin-edge e-n12"></div><div class="tv-coin-edge e-n10"></div><div class="tv-coin-edge e-n8"></div><div class="tv-coin-edge e-n6"></div><div class="tv-coin-edge e-n4"></div><div class="tv-coin-edge e-n2"></div><div class="tv-coin-edge e-0"></div><div class="tv-coin-edge e-p2"></div><div class="tv-coin-edge e-p4"></div><div class="tv-coin-edge e-p6"></div><div class="tv-coin-edge e-p8"></div><div class="tv-coin-edge e-p10"></div><div class="tv-coin-edge e-p12"></div>' +
                   '<div class="tv-coin-face front"><img src="' + logoSrc + '" alt="Клуб любителей настольного тенниса ЧВЧ"></div>' +
                   '<div class="tv-coin-face back"><img src="' + logoSrc + '" alt="Клуб любителей настольного тенниса ЧВЧ"></div>' +
                 '</div>' +
@@ -1454,7 +1415,7 @@
           completed: 'ТУРНИР ЗАВЕРШЁН'
         };
         var tablesCnt = d.tablesCount || 2;
-        badgeEl.textContent = (stageLabels[d.status] || 'LIVE') + ' • ' + tablesCnt + ' ' + (tablesCnt >= 5 ? 'СТОЛОВ' : 'СТОЛА');
+        badgeEl.textContent = stageLabels[d.status] || 'LIVE';
 
         // 1. Отслеживание вновь зарегистрированных участников
         var curParts = d.participants || [];
