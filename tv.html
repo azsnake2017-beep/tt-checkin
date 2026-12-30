@@ -571,7 +571,8 @@
       gap: 10px;
       flex-wrap: wrap;
     }
-    .tv-sec-left {
+    .tv-sec-left,
+    .tv-sec-left > span {
       display: inline-flex;
       align-items: center;
       gap: 10px;
@@ -981,8 +982,9 @@
       .tv-wrap { padding: 12px 14px 28px; gap: 14px; }
       .tv-layout { flex-direction: column; }
       .tv-qr-aside {
-        position: static;
+        position: relative;
         width: 100%;
+        height: auto;
         flex-direction: row;
         text-align: left;
         padding: 14px 16px;
