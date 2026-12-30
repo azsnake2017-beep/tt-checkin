@@ -17,6 +17,11 @@ window.openTourPlayersModal = function(tourId) {
         window.tourPlayersUnsubscribe = null;
     }
 
+    // Сбрасываем поле поиска при открытии
+    var searchEl = document.getElementById('tour-club-search');
+    if (searchEl) searchEl.value = '';
+    window.tourCurrentPartsCache = [];
+
     // Подгружаем список игроков клуба для быстрого добавления в состав
     var sel = document.getElementById('tour-club-player-select');
     if (sel) sel.innerHTML = '<option value="">Загрузка списка игроков...</option>';
@@ -41,14 +46,24 @@ window.openTourPlayersModal = function(tourId) {
     window.tourPlayersUnsubscribe = db.collection('tournaments').doc(tourId).onSnapshot(function(doc) {
         if (!doc.exists) return;
         var parts = doc.data().participants || [];
+        window.tourCurrentPartsCache = parts;
+        var countEl = document.getElementById('tour-players-count');
+        if (countEl) countEl.textContent = parts.length + ' чел.';
+
         var listEl = document.getElementById('tour-players-list');
         if (!listEl) return;
 
         var html = '';
-        parts.forEach(function(p) {
-            html += '<div style="display: flex; justify-content: space-between; align-items: center; background: var(--list-bg); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--card-border);">' +
-                    '<span style="font-size: 14px; font-weight: bold; color: #fff;">' + cleanHtml(p.name) + '</span>' +
-                    '<button class="btn-info" style="background: var(--accent-red); color: #fff; width: auto; height: auto; padding: 4px 10px; border-radius: 4px; border: none; font-weight: bold;" onclick="removePlayerFromTour(\''+escapeJS(tourId)+'\', \''+escapeJS(p.uid)+'\')">Удалить</button>' +
+        parts.forEach(function(p, idx) {
+            var isGuest = (p.uid && p.uid.indexOf('guest_') === 0);
+            html += '<div class="roster-player-row">' +
+                    '<div class="roster-player-info">' +
+                      '<span class="roster-player-num">' + (idx + 1) + '.</span>' +
+                      '<span class="roster-player-name">' + cleanHtml(p.name) + '</span>' +
+                      '<span class="roster-player-elo">' + (parseInt(p.elo, 10) || 1000) + '</span>' +
+                      (isGuest ? '<span class="roster-player-guest">Гость</span>' : '') +
+                    '</div>' +
+                    '<button type="button" class="roster-del-btn" onclick="removePlayerFromTour(\''+escapeJS(tourId)+'\', \''+escapeJS(p.uid)+'\')">Удалить</button>' +
                     '</div>';
         });
         listEl.innerHTML = html || '<span class="empty-note">Пока никто не записался</span>';
@@ -66,24 +81,34 @@ window.closeTourPlayersModal = function() {
     if(typeof closeModalSmoothly === 'function') closeModalSmoothly('tour-players-modal');
 };
 
-// Обновление выпадающего списка игроков клуба (показываем только тех, кого еще нет в составе)
+// Обновление выпадающего списка игроков клуба (показываем только тех, кого еще нет в составе + фильтр поиска)
 function renderTourClubSelect(parts) {
     var sel = document.getElementById('tour-club-player-select');
     if (!sel) return;
+    var searchEl = document.getElementById('tour-club-search');
+    var query = searchEl ? searchEl.value.trim().toLowerCase() : '';
     var cache = window.tourClubPlayersCache || [];
-    var html = '<option value="">-- Выберите игрока клуба --</option>';
+    var html = '';
     var available = 0;
     cache.forEach(function(p) {
         var alreadyIn = false;
         (parts || []).forEach(function(tp) { if (tp.uid === p.uid) alreadyIn = true; });
-        if (!alreadyIn) {
-            html += '<option value="' + escapeJS(p.uid) + '">' + cleanHtml(p.name) + ' (' + (parseInt(p.elo, 10) || 1000) + ')</option>';
-            available++;
-        }
+        if (alreadyIn) return;
+        if (query && (p.name || '').toLowerCase().indexOf(query) === -1) return;
+        html += '<option value="' + escapeJS(p.uid) + '">' + cleanHtml(p.name) + ' (' + (parseInt(p.elo, 10) || 1000) + ')</option>';
+        available++;
     });
-    if (available === 0) html = '<option value="">(Все игроки клуба уже в составе)</option>';
-    sel.innerHTML = html;
+    if (available === 0) {
+        sel.innerHTML = '<option value="">' + (query ? '(Никого не найдено)' : '(Все игроки клуба уже в составе)') + '</option>';
+    } else {
+        var headerOpt = query ? ('-- Найдено: ' + available + ' --') : '-- Выберите игрока клуба --';
+        sel.innerHTML = '<option value="">' + headerOpt + '</option>' + html;
+    }
 }
+
+window.filterTourClubSelect = function() {
+    renderTourClubSelect(window.tourCurrentPartsCache || []);
+};
 
 // Добавление игрока клуба из выпадающего списка (с настоящим uid и реальным Эло)
 window.addClubPlayerToTour = function() {

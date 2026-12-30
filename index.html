@@ -874,28 +874,35 @@
 <!-- ОКНО УПРАВЛЕНИЯ УЧАСТНИКАМИ ТУРНИРА -->
 <div class="modal-overlay" id="tour-players-modal">
   <div class="modal-box" style="border-color: #ec4899;">
-    <h3 style="font-size: 18px; color: #ec4899;">👥 Состав турнира</h3>
-    
-    <div style="text-align: left; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: -4px; padding-left: 4px; text-transform: uppercase;">Игрок клуба:</div>
-    <div style="display: flex; gap: 8px; margin-bottom: 10px;">
-      <select id="tour-club-player-select" class="input-select" style="margin: 0; flex: 1;">
+    <div class="roster-header">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <h3 style="font-size: 18px; color: #ec4899; margin:0;">👥 Состав турнира</h3>
+        <span id="tour-players-count" class="tour-admin-count-pill">0 чел.</span>
+      </div>
+      <button type="button" class="btn-cancel-modal" style="margin:0; width:auto; padding:6px 10px;" onclick="closeTourPlayersModal()">✕</button>
+    </div>
+
+    <div style="text-align: left; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: -4px; padding-left: 2px; text-transform: uppercase;">Добавить игрока клуба:</div>
+    <input type="text" id="tour-club-search" class="input-name" placeholder="🔍 Поиск по имени..." style="margin: 0; font-size: 13px;" oninput="if(typeof filterTourClubSelect==='function') filterTourClubSelect();" />
+    <div class="roster-add-row">
+      <select id="tour-club-player-select" class="input-select">
         <option value="">Загрузка списка...</option>
       </select>
-      <button class="btn btn-join" style="background: var(--accent-amber); width: auto; margin: 0; padding: 0 15px; color: #0b1120; font-weight: bold;" onclick="addClubPlayerToTour()">+ В состав</button>
+      <button type="button" class="btn btn-join roster-add-btn" style="background: var(--accent-amber); color: #0b1120;" onclick="addClubPlayerToTour()">+ В состав</button>
     </div>
-    
-    <div style="text-align: left; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: -4px; padding-left: 4px; text-transform: uppercase;">Гость (без приложения):</div>
-    <div style="display: flex; gap: 8px; margin-bottom: 12px;">
-      <input type="text" id="new-tour-player-name" class="input-name" placeholder="Имя игрока (гостя)..." style="margin: 0; flex: 1;" />
-      <button class="btn btn-join" style="background: #06b6d4; width: auto; margin: 0; padding: 0 15px; color: #000; font-weight: bold;" onclick="addPlayerToTour()">+ Добавить</button>
+
+    <div style="text-align: left; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: -4px; padding-left: 2px; text-transform: uppercase;">Добавить гостя (без приложения):</div>
+    <div class="roster-add-row">
+      <input type="text" id="new-tour-player-name" class="input-name" placeholder="Имя и фамилия гостя..." onkeydown="if(event.key==='Enter'){event.preventDefault(); addPlayerToTour();}" />
+      <button type="button" class="btn btn-join roster-add-btn" style="background: #06b6d4; color: #000;" onclick="addPlayerToTour()">+ Гость</button>
     </div>
-    
-    <div id="tour-players-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; margin-bottom: 12px;">
+
+    <div id="tour-players-list" class="roster-list-scroll">
       <span class="empty-note">Загрузка...</span>
     </div>
-    
+
     <input type="hidden" id="manage-tour-id" />
-    <button class="btn-cancel-modal" onclick="closeTourPlayersModal()">Закрыть</button>
+    <button type="button" class="btn-cancel-modal" style="margin-top: 2px;" onclick="closeTourPlayersModal()">Закрыть</button>
   </div>
 </div>
 <div class="modal-overlay" id="tour-match-modal">
@@ -955,13 +962,13 @@
 
   <!-- 3. Ваши локальные модули -->
   <script defer src="js/sounds.js?v=12"></script>
-  <script defer src="js/config.js?v=13"></script>
+  <script defer src="js/config.js?v=14"></script>
   <script defer src="js/matches.js?v=5"></script>
   <script defer src="js/radar.js?v=17"></script>
   <script defer src="js/quests.js?v=8"></script>
   <script defer src="js/news.js?v=17"></script>
-  <script defer src="js/app.js?v=148"></script>
-  <script defer src="js/tour-roster.js?v=1"></script>
+  <script defer src="js/app.js?v=149"></script>
+  <script defer src="js/tour-roster.js?v=2"></script>
   <script defer src="js/score-confirm.js?v=1"></script>
    <!-- Генератор конфетти -->
   <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>

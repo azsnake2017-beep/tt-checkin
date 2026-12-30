@@ -2593,7 +2593,41 @@ function listenTournaments() {
             } else {
               buttonsHtml += '<button class="btn btn-join" style="flex: 1; padding: 8px 12px; font-size: 12px;" onclick="openGuestTourModal(\''+escapeJS(id)+'\', \''+escapeJS(cleanHtml(d.title))+'\', ' + (isBarReg ? 'true' : 'false') + ')">Участвовать (Гость / Вход)</button>';
             }
-            if (isAdmin) { buttonsHtml += '</div><div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px; width: 100%;"><button class="btn btn-plan" style="width: 100%; padding: 8px 12px; font-size: 12px;" onclick="copyTourJoinLink(\''+escapeJS(id)+'\')">🔗 Скопировать ссылку на регистрацию</button><button class="btn btn-plan" style="width: 100%; padding: 8px 12px; font-size: 12px;" onclick="openTourPlayersModal(\''+escapeJS(id)+'\')">' + ico('icon-users') + ' Управление составом</button><div style="display: flex; gap: 8px; width: 100%;"><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px;" onclick="startTournament(\''+escapeJS(id)+'\', \'random\')">' + ico('icon-dice') + ' 2 гр. (случ.)</button><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px;" onclick="startTournament(\''+escapeJS(id)+'\', \'smart\')">2 гр. (по Эло)</button></div><div style="display: flex; gap: 8px; width: 100%;"><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px; border-color: rgba(16,185,129,0.45); color: #34d399;" onclick="startTournament(\''+escapeJS(id)+'\', \'groups4\')">4 группы (Топ-8)</button><button class="btn btn-plan" style="flex: 1; padding: 8px 10px; font-size: 12px; border-color: rgba(56,189,248,0.45); color: #38bdf8;" onclick="startTournament(\''+escapeJS(id)+'\', \'groups8\')">8 групп (Топ-16)</button></div><button class="btn btn-join" style="width: 100%; padding: 9px 12px; font-size: 12px;" onclick="startTournament(\''+escapeJS(id)+'\', \'olympic\')">' + ico('icon-nav-ratings') + ' Олимпийка (розыгрыш всех мест)</button></div><div style="display:none;">'; }
+            if (isAdmin) {
+              var pCnt = parts.length;
+              var recFormat = pCnt >= 41 ? 'olympic' : (pCnt >= 29 ? 'groups8' : (pCnt >= 15 ? 'groups4' : (pCnt >= 4 ? 'smart' : '')));
+              var recBadge = '<span class="tour-format-rec-badge">Оптимально</span>';
+              buttonsHtml += '</div><div class="tour-admin-panel">' +
+                '<div class="tour-admin-head"><span>⚙️ Управление турниром</span><span class="tour-admin-count-pill">Участников: ' + pCnt + '</span></div>' +
+                '<div class="tour-admin-quick">' +
+                  '<button type="button" class="btn btn-plan" onclick="openTourPlayersModal(\''+escapeJS(id)+'\')">' + ico('icon-users') + ' Состав (' + pCnt + ')</button>' +
+                  '<button type="button" class="btn btn-plan" onclick="copyTourJoinLink(\''+escapeJS(id)+'\')">🔗 Ссылка на запись</button>' +
+                '</div>' +
+                '<div style="font-size:11px; font-weight:700; color:var(--text-muted); margin-top:2px;">Запуск сетки (ориентир на ~2–3 часа при 5 столах):</div>' +
+                '<div class="tour-format-grid">' +
+                  '<button type="button" class="tour-format-btn" onclick="startTournament(\''+escapeJS(id)+'\', \'random\')">' +
+                    '<div class="tour-format-title"><span>🎲 2 группы (случайно)</span></div>' +
+                    '<div class="tour-format-sub">На 8–14 чел. • ~1.5–2 ч • выход в Топ-4/8</div>' +
+                  '</button>' +
+                  '<button type="button" class="tour-format-btn' + (recFormat === 'smart' ? ' is-recommended' : '') + '" onclick="startTournament(\''+escapeJS(id)+'\', \'smart\')">' +
+                    '<div class="tour-format-title"><span>📊 2 группы (по Эло)</span>' + (recFormat === 'smart' ? recBadge : '') + '</div>' +
+                    '<div class="tour-format-sub">На 8–14 чел. • ~1.5–2 ч • посев змейкой</div>' +
+                  '</button>' +
+                  '<button type="button" class="tour-format-btn' + (recFormat === 'groups4' ? ' is-recommended' : '') + '" onclick="startTournament(\''+escapeJS(id)+'\', \'groups4\')">' +
+                    '<div class="tour-format-title"><span>🏆 4 группы (Топ-8)</span>' + (recFormat === 'groups4' ? recBadge : '') + '</div>' +
+                    '<div class="tour-format-sub">На 15–28 чел. • ~1.5–2.5 ч • по 2 лучших в 1/4</div>' +
+                  '</button>' +
+                  '<button type="button" class="tour-format-btn' + (recFormat === 'groups8' ? ' is-recommended' : '') + '" onclick="startTournament(\''+escapeJS(id)+'\', \'groups8\')">' +
+                    '<div class="tour-format-title"><span>🔥 8 групп (Топ-16)</span>' + (recFormat === 'groups8' ? recBadge : '') + '</div>' +
+                    '<div class="tour-format-sub">На 29–40 чел. • ~2–3 ч • по 2 лучших в 1/8</div>' +
+                  '</button>' +
+                  '<button type="button" class="tour-format-btn tour-format-wide' + (recFormat === 'olympic' ? ' is-recommended' : '') + '" onclick="startTournament(\''+escapeJS(id)+'\', \'olympic\')">' +
+                    '<div class="tour-format-title"><span>⚔️ Олимпийка (розыгрыш всех мест)</span>' + (recFormat === 'olympic' ? recBadge : '') + '</div>' +
+                    '<div class="tour-format-sub">На 41–50+ чел. • ~2.5–3 ч • без групп, каждый играет за своё итоговое место</div>' +
+                  '</button>' +
+                '</div>' +
+              '</div><div style="display:none;">';
+            }
           } 
           else if (d.status === 'olympic') {
             var curRound = d.olympicRound || 1;
