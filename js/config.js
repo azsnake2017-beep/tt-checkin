@@ -519,7 +519,7 @@ function closeAchievementModal() {
     var bpCss = document.createElement('link');
     bpCss.id = 'chmz-bracket-pro-css';
     bpCss.rel = 'stylesheet';
-    bpCss.href = 'css/bracket-pro.css?v=3';
+    bpCss.href = 'css/bracket-pro.css?v=4';
     document.head.appendChild(bpCss);
   }
   if (!isTvPage && !document.getElementById('chmz-bracket-pro-js')) {

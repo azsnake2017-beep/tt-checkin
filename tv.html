@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Unbounded:wght@700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/bracket-pro.css?v=3">
+  <link rel="stylesheet" href="css/bracket-pro.css?v=4">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -889,7 +889,7 @@
       z-index: 50;
     }
 
-    /* На ПК и ТВ (1024px+): всё чётко в 100vh без прокрутки */
+    /* На ПК и ТВ (1024px+): всё чётко в 100vh без прокрутки и перекрытий */
     @media (min-width: 1024px) {
       html, body {
         height: 100vh;
@@ -901,9 +901,12 @@
         gap: 10px;
         overflow: hidden;
       }
+      body.is-demo-mode .tv-wrap {
+        padding-bottom: 64px;
+      }
       .tv-header {
         flex-wrap: nowrap;
-        padding: 10px 16px;
+        padding: 9px 16px;
         gap: 12px;
         flex-shrink: 0;
       }
@@ -935,45 +938,88 @@
       .tv-main::-webkit-scrollbar {
         display: none;
       }
+      .tv-slide-enter {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
       .tv-logo-splash {
         height: 100%;
         min-height: 0;
-        padding: 14px 22px;
-        gap: clamp(8px, 1.5vh, 16px);
+        padding: 12px 22px;
+        gap: clamp(8px, 1.4vh, 16px);
       }
       .tv-splash-pair {
-        gap: clamp(32px, 5vw, 90px);
+        gap: clamp(28px, 4.5vw, 84px);
         align-items: center;
       }
       .tv-coin-stage.is-splash {
-        width: clamp(230px, 44vh, 430px);
-        height: clamp(230px, 44vh, 430px);
+        width: clamp(210px, 42vh, 410px);
+        height: clamp(210px, 42vh, 410px);
       }
       .tv-splash-qr-wrap {
-        padding: 18px 22px;
-        gap: 10px;
+        padding: 16px 20px;
+        gap: 8px;
         height: auto;
         justify-content: center;
       }
       #tv-splash-qr-box {
-        width: clamp(210px, 36vh, 360px);
-        height: clamp(210px, 36vh, 360px);
+        width: clamp(190px, 34vh, 340px);
+        height: clamp(190px, 34vh, 340px);
         aspect-ratio: 1 / 1;
-        padding: 12px;
+        padding: 10px;
         flex-shrink: 0;
       }
       .tv-splash-title {
-        font-size: clamp(22px, 2.7vw, 42px);
+        font-size: clamp(20px, 2.5vw, 40px);
       }
       .tv-splash-sub {
-        font-size: clamp(16px, 1.55vw, 24px);
+        font-size: clamp(15px, 1.45vw, 22px);
+      }
+      .tv-section-title {
+        margin-bottom: 8px;
+        font-size: clamp(13px, 1.15vw, 18px);
       }
       .tv-tables-grid {
-        gap: 12px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(8px, 1.2vh, 14px);
       }
       .tv-table-card {
-        padding: 14px 16px;
-        gap: 8px;
+        padding: clamp(10px, 1.5vh, 16px) clamp(12px, 1.4vw, 18px);
+        gap: clamp(5px, 0.8vh, 9px);
+        border-radius: 16px;
+      }
+      .tv-player-big {
+        font-size: clamp(18px, 2.2vh, 30px);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .tv-vs-sep { font-size: 11px; }
+      .tv-next-pill {
+        padding: 6px 12px;
+        font-size: clamp(12px, 1.35vh, 16px);
+      }
+      .tv-lobby-hero {
+        padding: clamp(10px, 1.4vh, 16px) 18px;
+        margin-bottom: 10px;
+      }
+      .tv-groups-grid {
+        gap: 10px;
+      }
+      .tv-group-box {
+        padding: 10px 14px;
+      }
+      .tv-table {
+        font-size: clamp(13px, 1.5vh, 19px);
+      }
+      .tv-table td {
+        padding: clamp(4px, 0.65vh, 8px) 6px;
+      }
+      .tv-podium {
+        margin-top: auto;
+        margin-bottom: auto;
       }
     }
 
@@ -1130,6 +1176,21 @@
       justify-content: center;
       box-shadow: 0 0 36px rgba(251, 191, 36, 0.55);
       flex-shrink: 0;
+    }
+    .tv-final-hero-card.is-bronze {
+      background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.2), rgba(15, 23, 42, 0.96) 68%);
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 0 56px rgba(56, 189, 248, 0.2), 0 22px 50px rgba(0, 0, 0, 0.6);
+    }
+    .tv-final-hero-card.is-bronze .tv-final-badge {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.6);
+      color: #7dd3fc;
+    }
+    .tv-final-hero-card.is-bronze .tv-final-vs-badge {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #ffffff;
+      box-shadow: 0 0 34px rgba(56, 189, 248, 0.45);
     }
     .tv-third-card {
       width: min(760px, 100%);
@@ -1734,31 +1795,56 @@
         }
 
         if (currentSlide === 'tables') {
-          var finalMatchLive = allMatches.find(function(m) {
-            return m && m.id === 'first' && (m.score1 === null || m.score1 === undefined);
-          });
-          var thirdMatchLive = allMatches.find(function(m) {
-            return m && m.id === 'third' && (m.score1 === null || m.score1 === undefined);
-          });
+          var finalMatchObj = allMatches.find(function(m) { return m && m.id === 'first'; });
+          var thirdMatchObj = allMatches.find(function(m) { return m && m.id === 'third'; });
+          var thirdMatchLive = thirdMatchObj && (thirdMatchObj.score1 === null || thirdMatchObj.score1 === undefined);
+          var finalMatchLive = finalMatchObj && (finalMatchObj.score1 === null || finalMatchObj.score1 === undefined);
 
-          // Если идёт финал — показываем крупным планом отдельный полноформатный «СТОЛ ФИНАЛИСТОВ» без номера стола
-          if (d.status === 'finals' && finalMatchLive) {
+          // Порядок финалов на отдельном полноформатном столе без номера:
+          // 1) Сначала играется матч за 3-е место (крупным планом), ниже — анонс главного финала
+          if (d.status === 'finals' && thirdMatchLive) {
             html += '<div class="tv-final-stage tv-slide-enter">' +
-              '<div class="tv-final-hero-card">' +
-                '<div class="tv-final-badge">' + tvIcon('trophy', '#fbbf24') + '<span>СТОЛ ФИНАЛИСТОВ • ФИНАЛ</span></div>' +
+              '<div class="tv-final-hero-card is-bronze">' +
+                '<div class="tv-final-badge">' + tvIcon('medal', '#38bdf8') + '<span>СТОЛ ФИНАЛИСТОВ • МАТЧ ЗА 3-Е МЕСТО</span></div>' +
                 '<div class="tv-final-vs-row">' +
-                  '<div class="tv-final-player left">' + esc(finalMatchLive.p1Name) + '</div>' +
+                  '<div class="tv-final-player left">' + esc(thirdMatchObj.p1Name) + '</div>' +
                   '<div class="tv-final-vs-badge">VS</div>' +
-                  '<div class="tv-final-player right">' + esc(finalMatchLive.p2Name) + '</div>' +
+                  '<div class="tv-final-player right">' + esc(thirdMatchObj.p2Name) + '</div>' +
                 '</div>' +
-                '<div class="tv-final-subtitle">ЧЕМПИОНСКИЙ МАТЧ • ДО 3 ПОБЕД (ИЗ 5 ПАРТИЙ)</div>' +
+                '<div class="tv-final-subtitle">МАТЧ ЗА БРОНЗУ (3 / 4 МЕСТО) • ДО 3 ПОБЕД (ИЗ 5 ПАРТИЙ)</div>' +
               '</div>' +
-              (thirdMatchLive
-                ? '<div class="tv-third-card">' +
-                    '<span class="tv-third-label">МАТЧ ЗА 3-Е МЕСТО • ДО 3 ПОБЕД</span>' +
-                    '<span class="tv-third-names">' + esc(thirdMatchLive.p1Name) + ' <span style="color:#fbbf24;margin:0 8px;">VS</span> ' + esc(thirdMatchLive.p2Name) + '</span>' +
+              (finalMatchObj
+                ? '<div class="tv-third-card" style="border-color: rgba(251,191,36,0.45);">' +
+                    '<span class="tv-third-label" style="color:#fbbf24;">ДАЛЕЕ: ГЛАВНЫЙ ФИНАЛ ЗА 1-Е МЕСТО</span>' +
+                    '<span class="tv-third-names">' + esc(finalMatchObj.p1Name) + ' <span style="color:#fbbf24;margin:0 8px;">VS</span> ' + esc(finalMatchObj.p2Name) + '</span>' +
                   '</div>'
                 : '') +
+            '</div>';
+            bodyEl.innerHTML = html;
+            return;
+          }
+
+          // 2) Затем — главный ФИНАЛ за 1-е место крупным планом, ниже — итог матча за 3-е место
+          if (d.status === 'finals' && finalMatchLive) {
+            var bronzeWinnerHtml = '';
+            if (thirdMatchObj && thirdMatchObj.score1 !== null && thirdMatchObj.score1 !== undefined) {
+              var bWin = Number(thirdMatchObj.score1) > Number(thirdMatchObj.score2) ? thirdMatchObj.p1Name : thirdMatchObj.p2Name;
+              bronzeWinnerHtml = '<div class="tv-third-card">' +
+                '<span class="tv-third-label">3-Е МЕСТО ЗАВОЕВАЛ</span>' +
+                '<span class="tv-third-names">' + esc(bWin) + ' <span style="color:#38bdf8;margin-left:8px;">(' + esc(thirdMatchObj.score1) + ' : ' + esc(thirdMatchObj.score2) + ')</span></span>' +
+              '</div>';
+            }
+            html += '<div class="tv-final-stage tv-slide-enter">' +
+              '<div class="tv-final-hero-card">' +
+                '<div class="tv-final-badge">' + tvIcon('trophy', '#fbbf24') + '<span>СТОЛ ФИНАЛИСТОВ • ГЛАВНЫЙ ФИНАЛ</span></div>' +
+                '<div class="tv-final-vs-row">' +
+                  '<div class="tv-final-player left">' + esc(finalMatchObj.p1Name) + '</div>' +
+                  '<div class="tv-final-vs-badge">VS</div>' +
+                  '<div class="tv-final-player right">' + esc(finalMatchObj.p2Name) + '</div>' +
+                '</div>' +
+                '<div class="tv-final-subtitle">ЧЕМПИОНСКИЙ МАТЧ ЗА 1 / 2 МЕСТО • ДО 3 ПОБЕД (ИЗ 5 ПАРТИЙ)</div>' +
+              '</div>' +
+              bronzeWinnerHtml +
             '</div>';
             bodyEl.innerHTML = html;
             return;
@@ -1969,8 +2055,13 @@
             var sig = (item.match.p1Name || '') + ' vs ' + (item.match.p2Name || '');
             nextMap[item.tableNum] = sig;
             if (!isNewTour && prevTablePairs[item.tableNum] && prevTablePairs[item.tableNum] !== sig) {
-              var callHead = (item.match.id === 'first') ? 'НА СТОЛ ФИНАЛИСТОВ ПРИГЛАШАЮТСЯ' : ('НА СТОЛ №' + item.tableNum + ' ПРИГЛАШАЮТСЯ');
-              showCallout(callHead, sig, { icon: item.match.id === 'first' ? 'trophy' : 'paddle' });
+              var callHead = item.match.id === 'first'
+                ? 'НА СТОЛ ФИНАЛИСТОВ ПРИГЛАШАЮТСЯ • ГЛАВНЫЙ ФИНАЛ'
+                : (item.match.id === 'third'
+                    ? 'НА СТОЛ ФИНАЛИСТОВ ПРИГЛАШАЮТСЯ • МАТЧ ЗА 3-Е МЕСТО'
+                    : ('НА СТОЛ №' + item.tableNum + ' ПРИГЛАШАЮТСЯ'));
+              var callIcon = item.match.id === 'first' ? 'trophy' : (item.match.id === 'third' ? 'medal' : 'paddle');
+              showCallout(callHead, sig, { icon: callIcon });
             }
           });
           prevTablePairs = nextMap;
@@ -2005,6 +2096,7 @@
       var selectEl = document.getElementById('tv-tour-select');
 
       if (isDemoBlaBla) {
+        document.body.classList.add('is-demo-mode');
         var demoPlayers = [
           { uid: 'd1', name: 'Валера Штиль', elo: 1690 },
           { uid: 'd2', name: 'Алексей Соколов', elo: 1640 },
@@ -2017,7 +2109,11 @@
           { uid: 'd9', name: 'Артём Смирнов', elo: 1430 },
           { uid: 'd10', name: 'Никита Орлов', elo: 1410 },
           { uid: 'd11', name: 'Денис Крылов', elo: 1380 },
-          { uid: 'd12', name: 'Павел Новиков', elo: 1350 }
+          { uid: 'd12', name: 'Павел Новиков', elo: 1350 },
+          { uid: 'd13', name: 'Андрей Белов', elo: 1320 },
+          { uid: 'd14', name: 'Илья Фёдоров', elo: 1295 },
+          { uid: 'd15', name: 'Роман Егоров', elo: 1260 },
+          { uid: 'd16', name: 'Кирилл Захаров', elo: 1240 }
         ];
         var demoGroups = {
           A: [
@@ -2033,16 +2129,20 @@
             { name: 'Иван Кузнецов', w: 0, l: 3, pts: 3 }
           ]
         };
-        var demoPlayoffMatches = [
+        var demoPlayoffBeforeBronze = [
           { id: 'r1m1', olympicRound: 1, stage: 'quarter', title: '1/4 финала • Пара 1', p1Name: 'Валера Штиль', p2Name: 'Максим Петров', score1: 2, score2: 0, orderNum: 1 },
           { id: 'r1m2', olympicRound: 1, stage: 'quarter', title: '1/4 финала • Пара 2', p1Name: 'Дмитрий Волков', p2Name: 'Алексей Соколов', score1: 1, score2: 2, orderNum: 2 },
           { id: 'r1m3', olympicRound: 1, stage: 'quarter', title: '1/4 финала • Пара 3', p1Name: 'Евгений Дерябин', p2Name: 'Иван Кузнецов', score1: 2, score2: 0, techLoss: true, orderNum: 3 },
           { id: 'r1m4', olympicRound: 1, stage: 'quarter', title: '1/4 финала • Пара 4', p1Name: 'Александр Холодилин', p2Name: 'Сергей Морозов', score1: 2, score2: 1, orderNum: 4 },
           { id: 'r2m1', olympicRound: 2, stage: 'semi', title: '1/2 финала • Матч 1', p1Name: 'Валера Штиль', p2Name: 'Алексей Соколов', score1: 3, score2: 1, orderNum: 5 },
           { id: 'r2m2', olympicRound: 2, stage: 'semi', title: '1/2 финала • Матч 2', p1Name: 'Евгений Дерябин', p2Name: 'Александр Холодилин', score1: 3, score2: 2, orderNum: 6 },
-          { id: 'first', olympicRound: 3, stage: 'final', title: 'ФИНАЛ (за 1-е место)', p1Name: 'Валера Штиль', p2Name: 'Евгений Дерябин', score1: null, score2: null, orderNum: 7 },
-          { id: 'third', olympicRound: 3, stage: 'final', title: 'Матч за 3-е место', p1Name: 'Алексей Соколов', p2Name: 'Александр Холодилин', score1: null, score2: null, orderNum: 8 }
+          { id: 'third', olympicRound: 3, stage: 'final', title: 'Матч за 3-е место', p1Name: 'Алексей Соколов', p2Name: 'Александр Холодилин', score1: null, score2: null, orderNum: 7 },
+          { id: 'first', olympicRound: 3, stage: 'final', title: 'ФИНАЛ (за 1-е место)', p1Name: 'Валера Штиль', p2Name: 'Евгений Дерябин', score1: null, score2: null, orderNum: 8 }
         ];
+        var demoPlayoffBeforeGold = demoPlayoffBeforeBronze.map(function(m) {
+          if (m.id === 'third') return Object.assign({}, m, { score1: 3, score2: 1 });
+          return m;
+        });
         var demoStages = [
           {
             label: '1. Регистрация (QR)',
@@ -2073,27 +2173,34 @@
           },
           {
             label: '4. Перерыв (Заставка)',
-            data: { title: 'Турнир по настольному теннису', desc: 'Bla Bla Bar', isBarLogo: true, status: 'active', tvMode: 'logo', tablesCount: 5, participants: demoPlayers, groups: demoGroups, matches: demoPlayoffMatches }
+            data: { title: 'Турнир по настольному теннису', desc: 'Bla Bla Bar', isBarLogo: true, status: 'active', tvMode: 'logo', tablesCount: 5, participants: demoPlayers, groups: demoGroups, matches: demoPlayoffBeforeBronze }
           },
           {
             label: '5. Плей-офф (Сетка)',
-            data: { title: 'Турнир по настольному теннису', desc: 'Bla Bla Bar', isBarLogo: true, status: 'playoffs', tvMode: 'bracket', tablesCount: 5, participants: demoPlayers, groups: demoGroups, matches: demoPlayoffMatches },
+            data: { title: 'Турнир по настольному теннису', desc: 'Bla Bla Bar', isBarLogo: true, status: 'playoffs', tvMode: 'bracket', tablesCount: 5, participants: demoPlayers, groups: demoGroups, matches: demoPlayoffBeforeBronze },
             callout: function() {
               showCallout('ТЕХНИЧЕСКОЕ ПОРАЖЕНИЕ • 1/4 ФИНАЛА', 'Иван Кузнецов выбыл • победа: <b>Евгений Дерябин</b> <span class="tv-callout-score-pill">2 : 0</span>', { icon: 'ban', variant: 'techloss', chime: 'call', isHtml: true, duration: 4000 });
             }
           },
           {
-            label: '6. СТОЛ ФИНАЛИСТОВ',
-            data: { title: 'Турнир по настольному теннису', desc: 'Bla Bla Bar', isBarLogo: true, status: 'finals', tvMode: 'tables', tablesCount: 5, participants: demoPlayers, groups: demoGroups, matches: demoPlayoffMatches },
+            label: '6. Матч за 3/4 место',
+            data: { title: 'Турнир по настольному теннису', desc: 'Bla Bla Bar', isBarLogo: true, status: 'finals', tvMode: 'tables', tablesCount: 5, participants: demoPlayers, groups: demoGroups, matches: demoPlayoffBeforeBronze },
             callout: function() {
-              showCallout('НА СТОЛ ФИНАЛИСТОВ ПРИГЛАШАЮТСЯ', 'Валера Штиль  VS  Евгений Дерябин', { icon: 'trophy', variant: 'score', chime: 'call', duration: 4200 });
+              showCallout('НА СТОЛ ФИНАЛИСТОВ • МАТЧ ЗА 3-Е МЕСТО', 'Алексей Соколов  VS  Александр Холодилин', { icon: 'medal', variant: 'join', chime: 'call', duration: 4200 });
             }
           },
           {
-            label: '7. Пьедестал',
+            label: '7. ГЛАВНЫЙ ФИНАЛ',
+            data: { title: 'Турнир по настольному теннису', desc: 'Bla Bla Bar', isBarLogo: true, status: 'finals', tvMode: 'tables', tablesCount: 5, participants: demoPlayers, groups: demoGroups, matches: demoPlayoffBeforeGold },
+            callout: function() {
+              showCallout('НА СТОЛ ФИНАЛИСТОВ • ГЛАВНЫЙ ФИНАЛ', 'Валера Штиль  VS  Евгений Дерябин', { icon: 'trophy', variant: 'score', chime: 'call', duration: 4200 });
+            }
+          },
+          {
+            label: '8. Пьедестал',
             data: {
               title: 'Турнир по настольному теннису', desc: 'Bla Bla Bar', isBarLogo: true, status: 'completed', tvMode: 'podium', tablesCount: 5,
-              participants: demoPlayers, groups: demoGroups, matches: demoPlayoffMatches,
+              participants: demoPlayers, groups: demoGroups, matches: demoPlayoffBeforeGold,
               results: { gold: { name: 'Валера Штиль' }, silver: { name: 'Евгений Дерябин' }, bronze: { name: 'Алексей Соколов' } }
             }
           }
