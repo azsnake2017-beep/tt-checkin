@@ -826,6 +826,38 @@ body.is-fullscreen .bottom-nav {
   box-shadow: 0 4px 12px rgba(16, 185, 129, 0.32);
 }
 
+/* Фильтр «Мои матчи / Все матчи» в активном турнире */
+.tour-match-filter-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  width: 100%;
+}
+.tour-filter-btn {
+  flex: 1;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: rgba(30, 41, 59, 0.72);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.tour-filter-btn.active {
+  background: linear-gradient(135deg, #10b981, #059669);
+  border-color: #34d399;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+}
+.tour-matches-wrap[data-filter="mine"] .tour-match-row.is-other-match {
+  display: none !important;
+}
+.tour-match-row.is-my-match {
+  border-left: 3px solid #38bdf8 !important;
+}
+
 .roster-header {
   display: flex;
   align-items: center;

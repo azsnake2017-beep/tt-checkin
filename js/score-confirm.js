@@ -240,6 +240,11 @@ window.submitTourMatchScore = function() {
   var s1 = parseInt(document.getElementById('tour-match-s1').value, 10);
   var s2 = parseInt(document.getElementById('tour-match-s2').value, 10);
 
+  if (isNaN(s1) || isNaN(s2) || s1 === s2) {
+      if (typeof customAlert === 'function') customAlert('Выберите корректный счёт матча!');
+      return;
+  }
+
   var p1Name = window.tourMatchP1Name || 'Игрок 1';
   var p2Name = window.tourMatchP2Name || 'Игрок 2';
 
@@ -248,7 +253,15 @@ window.submitTourMatchScore = function() {
       { name: p2Name, score: s2, isWin: s2 > s1 }
   ]);
 
-  openConfirmModal('Проверьте, у кого какой счёт:<br>' + scoreRows + '<span style="font-size: 12px; color: var(--text-muted);">После подтверждения Эло будет пересчитано, а очередь и таблица обновлены.</span>', function() {
+  // Явно оформляем окно подтверждения счёта (чтобы не оставалось красным после ТП/удаления)
+  var cBtn = document.querySelector('#confirm-modal .btn-join');
+  var cTitle = document.querySelector('#confirm-modal h3');
+  var cBox = document.querySelector('#confirm-modal .modal-box');
+  if (cBtn) { cBtn.innerText = '✅ Да, сохранить счёт'; cBtn.style.background = '#059669'; }
+  if (cTitle) { cTitle.innerText = 'Подтверждение счёта'; cTitle.style.color = '#34d399'; }
+  if (cBox) { cBox.style.borderColor = '#10b981'; }
+
+  openConfirmModal('Проверьте, правильно ли указан счёт:<br>' + scoreRows + '<span style="font-size: 12px; color: var(--text-muted);">После подтверждения Эло будет пересчитано, а очередь столов и таблица обновятся автоматически.</span>', function() {
 
       var tourId = document.getElementById('tour-id-val').value;
       var matchId = document.getElementById('tour-match-id-val').value;
@@ -257,6 +270,7 @@ window.submitTourMatchScore = function() {
       closeTourMatchModal();
       var recordedMatch = null;
       var isEditMode = false;
+      var denied = false;
 
       db.runTransaction(function(t) {
           var ref = db.collection('tournaments').doc(tourId);
@@ -265,22 +279,32 @@ window.submitTourMatchScore = function() {
               var mIdx = -1; for (var j = 0; j < matches.length; j++) { if (matches[j].id === matchId) { mIdx = j; break; } }
               if (mIdx === -1) return;
               var match = matches[mIdx];
-              if (!isSuperAdmin() && match.p1Uid !== uid && match.p2Uid !== uid) return;
+              if (!isSuperAdmin() && match.p1Uid !== uid && match.p2Uid !== uid) {
+                  denied = true;
+                  return;
+              }
 
               // === БЛОК РЕДАКТИРОВАНИЯ ===
-              if (match.score1 !== null) {
+              if (match.score1 !== null && match.score1 !== undefined) {
                   isEditMode = true;
                   var oldS1 = match.score1, oldS2 = match.score2;
                   var oldPWin = oldS1 > oldS2, isPWin = s1 > s2;
+                  var oldTech = !!match.techLoss;
                   match.score1 = s1; match.score2 = s2;
+                  match.techLoss = false;
+                  delete match.techLoserUid;
 
-                  if (match.stage === 'group') {
+                  if (match.stage === 'group' && data.groups && data.groups[match.group]) {
                       var groups = data.groups; var grp = groups[match.group];
                       var pl1 = null, pl2 = null;
                       for(var k=0; k<grp.length; k++) { if(grp[k].uid === match.p1Uid) pl1 = grp[k]; if(grp[k].uid === match.p2Uid) pl2 = grp[k]; }
 
-                      if (oldPWin) { pl1.w--; pl1.pts -= 2; pl2.l--; pl2.pts -= 1; } else { pl2.w--; pl2.pts -= 2; pl1.l--; pl1.pts -= 1; }
-                      if (isPWin) { pl1.w++; pl1.pts += 2; pl2.l++; pl2.pts += 1; } else { pl2.w++; pl2.pts += 2; pl1.l++; pl1.pts += 1; }
+                      if (pl1 && pl2) {
+                        if (oldPWin) { pl1.w--; pl1.pts -= 2; pl2.l--; if (!oldTech) pl2.pts -= 1; }
+                        else { pl2.w--; pl2.pts -= 2; pl1.l--; if (!oldTech) pl1.pts -= 1; }
+                        if (isPWin) { pl1.w++; pl1.pts += 2; pl2.l++; pl2.pts += 1; }
+                        else { pl2.w++; pl2.pts += 2; pl1.l++; pl1.pts += 1; }
+                      }
 
                       t.update(ref, { matches: matches, groups: groups });
                   } else {
@@ -296,8 +320,8 @@ window.submitTourMatchScore = function() {
 
               return Promise.all([t.get(p1Ref), t.get(p2Ref)]).then(function(uDocs) {
                   var p1Doc = uDocs[0], p2Doc = uDocs[1];
-                  var p1Data = p1Doc.exists ? p1Doc.data() : { elo: 1000, wins:0, losses:0, matches:0, winStreak:0 };
-                  var p2Data = p2Doc.exists ? p2Doc.data() : { elo: 1000, wins:0, losses:0, matches:0, winStreak:0 };
+                  var p1Data = p1Doc.exists ? p1Doc.data() : { name: match.p1Name || 'Игрок', elo: 1000, wins:0, losses:0, matches:0, winStreak:0 };
+                  var p2Data = p2Doc.exists ? p2Doc.data() : { name: match.p2Name || 'Игрок', elo: 1000, wins:0, losses:0, matches:0, winStreak:0 };
 
                   var isPWin = s1 > s2;
                   var p1Elo = parseInt(p1Data.elo, 10) || 1000;
@@ -316,21 +340,27 @@ window.submitTourMatchScore = function() {
                   var p1S = isPWin ? ((parseInt(p1Data.winStreak, 10) || 0) + 1) : 0;
                   var p2S = isPWin ? 0 : ((parseInt(p2Data.winStreak, 10) || 0) + 1);
 
-                  t.update(p1Ref, {
+                  t.set(p1Ref, {
+                    uid: match.p1Uid,
+                    name: p1Data.name || match.p1Name || 'Игрок',
                     elo: newP1Elo, lastEloDelta: p1Gain, winStreak: p1S,
                     matches: (parseInt(p1Data.matches, 10) || 0) + 1, wins: (parseInt(p1Data.wins, 10) || 0) + (isPWin ? 1 : 0), losses: (parseInt(p1Data.losses, 10) || 0) + (isPWin ? 0 : 1)
-                  });
+                  }, { merge: true });
 
-                  t.update(p2Ref, {
+                  t.set(p2Ref, {
+                    uid: match.p2Uid,
+                    name: p2Data.name || match.p2Name || 'Игрок',
                     elo: newP2Elo, lastEloDelta: p2Gain, winStreak: p2S,
                     matches: (parseInt(p2Data.matches, 10) || 0) + 1, wins: (parseInt(p2Data.wins, 10) || 0) + (isPWin ? 0 : 1), losses: (parseInt(p2Data.losses, 10) || 0) + (isPWin ? 1 : 0)
-                  });
+                  }, { merge: true });
 
-                  if (match.stage === 'group') {
+                  if (match.stage === 'group' && data.groups && data.groups[match.group]) {
                     var groups = data.groups; var grp = groups[match.group];
                     var pl1 = null, pl2 = null;
                     for(var k=0; k<grp.length; k++) { if(grp[k].uid === match.p1Uid) pl1 = grp[k]; if(grp[k].uid === match.p2Uid) pl2 = grp[k]; }
-                    if (isPWin) { pl1.w++; pl1.pts += 2; pl2.l++; pl2.pts += 1; } else { pl2.w++; pl2.pts += 2; pl1.l++; pl1.pts += 1; }
+                    if (pl1 && pl2) {
+                      if (isPWin) { pl1.w++; pl1.pts += 2; pl2.l++; pl2.pts += 1; } else { pl2.w++; pl2.pts += 2; pl1.l++; pl1.pts += 1; }
+                    }
                     t.update(ref, { matches: matches, groups: groups });
                   } else {
                     t.update(ref, { matches: matches });
@@ -338,15 +368,21 @@ window.submitTourMatchScore = function() {
               });
           });
       }).then(function() {
-          if (isEditMode) {
+          if (denied) {
+              if (typeof customAlert === 'function') customAlert('⚠️ Вносить счёт может только участник этого матча или администратор.');
+          } else if (isEditMode) {
               if (typeof customAlert === 'function') customAlert('✏️ <b>Счет успешно изменен!</b><br><br><span style="font-size: 12px; color: var(--text-muted);">Таблица групп обновлена. Эло игроков не пересчитывалось, чтобы не было задвоений.</span>');
           } else if (recordedMatch) {
             db.collection('matches_history').add({
               type: 'singles', p1Uid: recordedMatch.p1Uid, p1Name: recordedMatch.p1Name, p1Score: s1, p2Uid: recordedMatch.p2Uid, p2Name: recordedMatch.p2Name, p2Score: s2, participants: [recordedMatch.p1Uid, recordedMatch.p2Uid], timestamp: Date.now()
             });
+            if (typeof customAlert === 'function') customAlert('✅ <b>Результат сохранён!</b> (' + s1 + ' : ' + s2 + ')');
             if (typeof triggerConfetti === 'function') triggerConfetti();
           }
-      }).catch(function(e){});
+      }).catch(function(e) {
+          console.error('Ошибка сохранения счёта матча:', e);
+          if (typeof customAlert === 'function') customAlert('⚠️ Не удалось сохранить счёт. Проверьте интернет и попробуйте ещё раз.');
+      });
   });
 };
 

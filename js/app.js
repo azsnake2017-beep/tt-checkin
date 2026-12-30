@@ -2642,14 +2642,52 @@ function renderGroupTable(groupPlayers, groupName) {
   return '<div style="font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; margin-top: 12px;">Группа ' + groupName + '</div><table class="tour-group-table"><tr><th>Игрок</th><th width="30">В</th><th width="30">П</th><th width="30">О</th></tr>' + rows + '</table>';
 }
 
+window.setTourMatchFilter = function(tourId, mode) {
+  window.__tourMatchFilterByTour = window.__tourMatchFilterByTour || {};
+  window.__tourMatchFilterByTour[tourId] = mode;
+  var wraps = document.querySelectorAll('.tour-matches-wrap[data-tour-id="' + tourId + '"]');
+  for (var w = 0; w < wraps.length; w++) {
+    wraps[w].setAttribute('data-filter', mode);
+    var btns = wraps[w].querySelectorAll('.tour-filter-btn');
+    for (var b = 0; b < btns.length; b++) {
+      btns[b].classList.toggle('active', btns[b].getAttribute('data-mode') === mode);
+    }
+  }
+};
+
 function renderMatchList(matches, tourId, titleFilter, queueMap) {
   if (!matches || matches.length === 0) return '';
+  var myUid = getVerifiedUserId();
+  var isAdmin = isSuperAdmin();
+  var myCount = 0;
+  for (var c = 0; c < matches.length; c++) {
+    if (myUid && (matches[c].p1Uid === myUid || matches[c].p2Uid === myUid)) myCount++;
+  }
+
+  // На мобильном (и вообще для обычного игрока, который играет в турнире) по умолчанию показываем ТОЛЬКО «Мои матчи»,
+  // чтобы игрок не путался. Админ по умолчанию всегда видит «Все матчи» и может править любые игры.
+  window.__tourMatchFilterByTour = window.__tourMatchFilterByTour || {};
+  var savedMode = window.__tourMatchFilterByTour[tourId];
+  var defaultMode = (!isAdmin && myCount > 0) ? 'mine' : 'all';
+  var activeMode = savedMode || defaultMode;
+  if (myCount === 0) activeMode = 'all';
+
+  var filterBarHtml = '';
+  if (myCount > 0) {
+    filterBarHtml = '<div class="tour-match-filter-bar">' +
+      '<button type="button" class="tour-filter-btn' + (activeMode === 'mine' ? ' active' : '') + '" data-mode="mine" onclick="setTourMatchFilter(\'' + escapeJS(tourId) + '\', \'mine\')">🎯 Мои матчи (' + myCount + ')</button>' +
+      '<button type="button" class="tour-filter-btn' + (activeMode === 'all' ? ' active' : '') + '" data-mode="all" onclick="setTourMatchFilter(\'' + escapeJS(tourId) + '\', \'all\')">📋 Все матчи (' + matches.length + ')</button>' +
+    '</div>';
+  }
+
   var str = '';
   for(var i=0; i<matches.length; i++) {
-    var m = matches[i]; var isDone = m.score1 !== null;
+    var m = matches[i]; var isDone = m.score1 !== null && m.score1 !== undefined;
+    var isMyMatch = !!(myUid && (m.p1Uid === myUid || m.p2Uid === myUid));
+    var canEditScore = isAdmin || isMyMatch;
     var qInfo = (queueMap && queueMap[m.id]) ? queueMap[m.id] : { num: m.orderNum || (i + 1), state: isDone ? 'done' : 'wait', tableNum: null };
     
-    var rowClass = 'tour-match-row';
+    var rowClass = 'tour-match-row' + (isMyMatch ? ' is-my-match' : ' is-other-match');
     if (qInfo.state === 'live') rowClass += ' match-live';
     else if (qInfo.state === 'next') rowClass += ' match-next';
     else if (qInfo.state === 'done') rowClass += ' match-done';
@@ -2671,15 +2709,22 @@ function renderMatchList(matches, tourId, titleFilter, queueMap) {
     var orderBadgeHtml = '<div class="match-order-badge">' + orderLabel + '</div>';
 
     var scoreLabelText = m.score1 + ' : ' + m.score2 + (m.techLoss ? ' (ТП)' : '');
-    var badge = isDone 
-        ? '<span class="tour-score-badge" style="cursor:pointer;" onclick="openTourMatchModal(\''+escapeJS(tourId)+'\', \''+escapeJS(m.id)+'\', \''+escapeJS(cleanHtml(m.p1Name))+'\', \''+escapeJS(cleanHtml(m.p2Name))+'\', \''+escapeJS(m.stage)+'\')" title="Изменить счет">' + scoreLabelText + ' ✏️</span>' 
-        : '<button class="btn-info" style="font-size: 10px; width: auto; padding: 5px 10px; border-radius: 6px; height: auto;" onclick="openTourMatchModal(\''+escapeJS(tourId)+'\', \''+escapeJS(m.id)+'\', \''+escapeJS(cleanHtml(m.p1Name))+'\', \''+escapeJS(cleanHtml(m.p2Name))+'\', \''+escapeJS(m.stage)+'\')">Указать счет</button>';
+    var badge = '';
+    if (isDone) {
+      badge = canEditScore
+        ? '<span class="tour-score-badge" style="cursor:pointer;" onclick="openTourMatchModal(\''+escapeJS(tourId)+'\', \''+escapeJS(m.id)+'\', \''+escapeJS(cleanHtml(m.p1Name))+'\', \''+escapeJS(cleanHtml(m.p2Name))+'\', \''+escapeJS(m.stage)+'\')" title="Изменить счет">' + scoreLabelText + ' ✏️</span>'
+        : '<span class="tour-score-badge" style="opacity:0.85;">' + scoreLabelText + '</span>';
+    } else {
+      badge = canEditScore
+        ? '<button class="btn-info" style="font-size: 11px; width: auto; padding: 7px 12px; border-radius: 8px; height: auto; font-weight: 800;" onclick="openTourMatchModal(\''+escapeJS(tourId)+'\', \''+escapeJS(m.id)+'\', \''+escapeJS(cleanHtml(m.p1Name))+'\', \''+escapeJS(cleanHtml(m.p2Name))+'\', \''+escapeJS(m.stage)+'\')">Указать счет</button>'
+        : '<span style="font-size: 11px; color: var(--text-muted); font-weight: 700; white-space: nowrap;">' + (qInfo.state === 'live' ? 'Идёт игра' : 'Ожидает') + '</span>';
+    }
     
     var n1C = (isDone && m.score1 > m.score2) ? 'tour-badge-winner' : '';
     var n2C = (isDone && m.score2 > m.score1) ? 'tour-badge-winner' : '';
     str += '<div class="' + rowClass + '"><div class="tour-match-names">' + orderBadgeHtml + '<span class="'+n1C+' clickable-name" onclick="showUserInfoModal(\''+escapeJS(m.p1Uid)+'\')">' + cleanHtml(m.p1Name) + '</span><span class="'+n2C+' clickable-name" onclick="showUserInfoModal(\''+escapeJS(m.p2Uid)+'\')">' + cleanHtml(m.p2Name) + '</span></div>' + badge + '</div>';
   }
-  return str;
+  return '<div class="tour-matches-wrap" data-tour-id="' + cleanHtml(tourId) + '" data-filter="' + activeMode + '">' + filterBarHtml + str + '</div>';
 }
 
 function listenTournaments() {

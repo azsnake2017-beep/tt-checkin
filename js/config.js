@@ -512,7 +512,7 @@ function closeAchievementModal() {
     var link = document.createElement('link');
     link.id = 'chmz-desktop-tv-css';
     link.rel = 'stylesheet';
-    link.href = 'css/desktop-tv.css?v=9';
+    link.href = 'css/desktop-tv.css?v=10';
     document.head.appendChild(link);
   }
   if (!isTvPage && !document.getElementById('chmz-bracket-pro-css')) {
