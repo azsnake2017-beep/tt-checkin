@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Турнир по настольному теннису</title>
-  <link rel="icon" type="image/svg+xml" href="logo-chmz.svg">
+  <link rel="icon" type="image/webp" href="assets/blablabar-logo.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Russo+One&display=swap" rel="stylesheet">
@@ -587,10 +587,66 @@
       .tv-podium { grid-template-columns: 1fr; }
       .tv-tables-grid, .tv-groups-grid { grid-template-columns: 1fr; }
     }
+    .tv-denied {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      z-index: 5;
+    }
+    .tv-denied-card {
+      max-width: 440px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 22px;
+      padding: 32px 26px;
+      text-align: center;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .tv-denied-title {
+      font-family: 'Russo One', 'Inter', sans-serif;
+      font-size: 22px;
+      color: #fbbf24;
+    }
+    .tv-denied-text {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #94a3b8;
+    }
+    .tv-denied-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }
   </style>
 </head>
 <body>
   <canvas id="tv-confetti"></canvas>
+
+  <div id="tv-denied" class="tv-denied" style="display:none;">
+    <div class="tv-denied-card">
+      <img src="assets/blablabar-logo.webp" alt="ЧВЧ" class="tv-logo" style="width:88px;height:88px;" onerror="this.style.display='none'">
+      <div class="tv-denied-title">Доступ только для админа</div>
+      <div class="tv-denied-text">Вкладку ТВ-табло может открывать только администратор клуба. Войдите в приложение под аккаунтом администратора и откройте ТВ-экран из карточки турнира.</div>
+      <a href="index.html" class="tv-denied-btn">← Вернуться в приложение</a>
+    </div>
+  </div>
 
   <!-- Всплывающий баннер вызова следующей пары к столу -->
   <div id="tv-callout" class="tv-callout-overlay">
@@ -601,10 +657,10 @@
     </div>
   </div>
 
-  <div class="tv-wrap">
+  <div class="tv-wrap" id="tv-wrap" style="display:none;">
     <header class="tv-header">
       <div class="tv-brand">
-        <img id="tv-tour-logo" src="logo-chmz.svg?v=2" alt="Клуб любителей настольного тенниса ЧМЗ" class="tv-logo" onerror="this.style.display='none'">
+        <img id="tv-tour-logo" src="assets/blablabar-logo.webp" alt="Клуб любителей настольного тенниса ЧВЧ" class="tv-logo" onerror="this.style.display='none'">
         <div class="tv-title-block">
           <div class="tv-kicker"><span class="tv-live-dot"></span> <span id="tv-stage-badge">ТУРНИРНОЕ ТАБЛО ЧМЗ</span></div>
           <div class="tv-title" id="tv-tour-title">Загрузка турнира...</div>
@@ -640,15 +696,43 @@
     </div>
   </div>
 
-  <div class="tv-progress-bar"><div id="tv-progress-fill" class="tv-progress-fill"></div></div>
+  <div class="tv-progress-bar" id="tv-progress-bar" style="display:none;"><div id="tv-progress-fill" class="tv-progress-fill"></div></div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="js/config.js?v=12"></script>
+  <script src="js/config.js?v=13"></script>
   <script src="js/bracket-pro.js?v=1"></script>
   <script>
     (function() {
+      function isTvAdmin() {
+        try {
+          if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
+            var tgUser = window.Telegram.WebApp.initDataUnsafe.user;
+            if (tgUser.username && tgUser.username.toLowerCase() === 'azsnake') return true;
+            if (tgUser.id && typeof ADMIN_UIDS !== 'undefined' && ADMIN_UIDS.indexOf('tg_' + tgUser.id) !== -1) return true;
+          }
+        } catch (e) {}
+        try {
+          var uid = localStorage.getItem('tt_member_id');
+          if (uid && typeof ADMIN_UIDS !== 'undefined' && ADMIN_UIDS.indexOf(uid) !== -1) return true;
+        } catch (e) {}
+        return false;
+      }
+
+      var tvWrapEl = document.getElementById('tv-wrap');
+      var tvDeniedEl = document.getElementById('tv-denied');
+      var tvProgressEl = document.getElementById('tv-progress-bar');
+      if (!isTvAdmin()) {
+        if (tvWrapEl) tvWrapEl.style.display = 'none';
+        if (tvProgressEl) tvProgressEl.style.display = 'none';
+        if (tvDeniedEl) tvDeniedEl.style.display = 'flex';
+        return;
+      }
+      if (tvDeniedEl) tvDeniedEl.style.display = 'none';
+      if (tvWrapEl) tvWrapEl.style.display = 'flex';
+      if (tvProgressEl) tvProgressEl.style.display = '';
+
       var SLIDE_DURATION_MS = 15000;
       var autoRotate = true;
       var soundEnabled = true;
@@ -840,7 +924,7 @@
       }
 
       function getLogoForTour() {
-        return 'logo-chmz.svg?v=2';
+        return 'assets/blablabar-logo.webp';
       }
 
       function buildSlidesList(d) {

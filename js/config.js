@@ -579,6 +579,11 @@ function closeAchievementModal() {
     var base = 'https://azsnake2017-beep.github.io/tt-checkin/';
     var list = document.getElementById('tournaments-list-active');
     if (list) {
+      var tourCard = list.querySelector('[data-tour-id]');
+      if (tourCard) {
+        var tid = tourCard.getAttribute('data-tour-id') || '';
+        if (tid) return base + '?joinTour=' + encodeURIComponent(tid);
+      }
       var tvLink = list.querySelector('a[href*="tv.html?id="]');
       if (tvLink) {
         var href = tvLink.getAttribute('href') || '';
@@ -660,12 +665,12 @@ function closeAchievementModal() {
   }
 
   function applyChmzBranding() {
+    if (isTvPage) return;
+
     var favs = document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]');
     for (var f = 0; f < favs.length; f++) {
       favs[f].href = LOGO_URL;
     }
-
-    if (isTvPage) return;
 
     document.title = 'Клуб любителей настольного тенниса ЧМЗ';
 
