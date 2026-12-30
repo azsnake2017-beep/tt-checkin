@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Демо турнира на телефоне — Клуб ЧВЧ</title>
+  <link rel="icon" type="image/webp" href="assets/blablabar-logo.webp?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Russo+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/bracket-pro.css?v=4">
+  <style>
+    :root {
+      --bg: #070c18;
+      --card-bg: #131c31;
+      --list-bg: rgba(9, 14, 28, 0.7);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-green: #10b981;
+      --accent-amber: #fbbf24;
+      --accent-sky: #38bdf8;
+      --accent-red: #f43f5e;
+      --accent-purple: #a78bfa;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 10%, rgba(16, 185, 129, 0.14), transparent 45%),
+                  radial-gradient(circle at 80% 90%, rgba(56, 189, 248, 0.12), transparent 45%),
+                  #050811;
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .demo-page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+
+    /* Панель шагов справа на ПК / сверху на телефоне */
+    .demo-sidebar {
+      flex: 1 1 320px;
+      max-width: 440px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+    }
+    .demo-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .demo-head img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.3);
+    }
+    .demo-head h1 {
+      font-family: 'Russo One', sans-serif;
+      font-size: 18px;
+      color: #fbbf24;
+      line-height: 1.2;
+    }
+    .demo-head p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .demo-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .demo-step-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: rgba(30, 41, 59, 0.65);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .demo-step-btn:hover { border-color: rgba(56, 189, 248, 0.5); }
+    .demo-step-btn.active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(15, 23, 42, 0.95));
+      border-color: #34d399;
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.2);
+    }
+    .demo-step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      font-size: 12px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .demo-step-btn.active .demo-step-num {
+      background: #10b981;
+      color: #052e16;
+    }
+    .demo-controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .demo-ctrl-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .demo-ctrl-btn.primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: transparent;
+    }
+    .demo-hint {
+      font-size: 12px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    /* Рамка смартфона */
+    .phone-frame {
+      width: 390px;
+      max-width: 100%;
+      height: 780px;
+      background: var(--bg);
+      border-radius: 40px;
+      border: 6px solid #1e293b;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .phone-statusbar {
+      height: 30px;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      color: #cbd5e1;
+      background: rgba(10, 15, 30, 0.95);
+      flex-shrink: 0;
+    }
+    .phone-notch {
+      width: 84px;
+      height: 16px;
+      background: #000;
+      border-radius: 999px;
+    }
+    .phone-header {
+      padding: 10px 14px;
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .phone-header-title {
+      font-family: 'Russo One', sans-serif;
+      font-size: 14px;
+      color: #f8fafc;
+    }
+    .phone-user-pill {
+      font-size: 11px;
+      font-weight: 800;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .phone-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .phone-nav {
+      height: 54px;
+      background: rgba(10, 15, 30, 0.96);
+      border-top: 1px solid var(--card-border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+    .phone-nav .active { color: #34d399; }
+
+    /* Карточка турнира внутри телефона */
+    .m-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--accent-amber);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .m-tour-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .m-tour-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .m-tour-brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+      flex-shrink: 0;
+    }
+    .m-tour-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent-amber);
+      line-height: 1.2;
+    }
+    .m-date { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+    .m-status-box {
+      font-size: 11.5px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .m-status-box.pending {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+    }
+    .m-status-box.ok {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #34d399;
+    }
+    .m-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .m-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .m-btn.green {
+      flex: 1;
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: transparent;
+    }
+    .m-btn.share {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+    .m-btn.leave {
+      flex: 1;
+      background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+    }
+
+    /* Фильтр и матчи */
+    .m-filter-bar {
+      display: flex;
+      gap: 7px;
+    }
+    .m-filter-btn {
+      flex: 1;
+      padding: 7px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: rgba(30, 41, 59, 0.72);
+      color: #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .m-filter-btn.active {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #34d399;
+      color: #fff;
+    }
+    .m-match-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 11px;
+      background: var(--list-bg);
+      border: 1px solid var(--card-border);
+    }
+    .m-match-row.mine { border-left: 3px solid #38bdf8; }
+    .m-match-row.live {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+    .m-match-badge {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #34d399;
+      letter-spacing: 0.04em;
+      margin-bottom: 3px;
+    }
+    .m-match-row.wait .m-match-badge { color: #94a3b8; }
+    .m-match-row.next .m-match-badge { color: #fbbf24; }
+    .m-match-names {
+      display: flex;
+      flex-direction: column;
+      font-size: 13px;
+      font-weight: 700;
+      gap: 2px;
+      min-width: 0;
+    }
+    .m-win { color: #34d399; font-weight: 900; }
+    .m-score-btn {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: none;
+      background: #38bdf8;
+      color: #0b1120;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .m-score-pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+      font-weight: 900;
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+
+    /* Таблица группы */
+    .m-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    .m-table th {
+      text-align: left;
+      font-size: 10px;
+      color: var(--text-muted);
+      padding: 4px 5px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .m-table td {
+      padding: 6px 5px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-weight: 700;
+    }
+    .m-table tr.top2 td:first-child { color: #34d399; }
+
+    /* Модалка внутри экрана телефона */
+    .phone-modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 30;
+    }
+    .phone-modal-overlay.show { display: flex; }
+    .phone-modal-box {
+      width: 100%;
+      background: #131c31;
+      border: 1.5px solid #10b981;
+      border-radius: 20px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .phone-modal-box h3 { font-size: 17px; color: #34d399; }
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .score-opt {
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: rgba(30, 41, 59, 0.9);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .score-opt.active {
+      background: var(--accent-amber);
+      color: #0b1120;
+      border-color: var(--accent-amber);
+    }
+    .confirm-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--card-border);
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .confirm-row.win {
+      border-color: rgba(52, 211, 153, 0.6);
+      color: #34d399;
+    }
+
+    @media (max-width: 520px) {
+      .demo-page { padding: 10px 8px 24px; gap: 14px; }
+      .phone-frame { width: 100%; height: 680px; border-radius: 26px; border-width: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-page">
+    <!-- Экран мобильного телефона игрока -->
+    <div class="phone-frame">
+      <div class="phone-statusbar">
+        <span>19:30</span>
+        <div class="phone-notch"></div>
+        <span>5G • 94%</span>
+      </div>
+      <div class="phone-header">
+        <span class="phone-header-title">🏆 Турниры клуба</span>
+        <span class="phone-user-pill">Артём Смирнов • 1430</span>
+      </div>
+      <div id="phone-body" class="phone-body"></div>
+      <div class="phone-nav">
+        <div>Профиль</div>
+        <div>Радар</div>
+        <div>Рейтинг</div>
+        <div class="active">🏆 Турниры</div>
+        <div>Задания</div>
+      </div>
+
+      <!-- Внутреннее всплывающее окно телефона (подтверждение QR / ввод счёта / проверка счёта) -->
+      <div id="phone-modal" class="phone-modal-overlay">
+        <div id="phone-modal-box" class="phone-modal-box"></div>
+      </div>
+    </div>
+
+    <!-- Панель навигации по этапам пути игрока -->
+    <aside class="demo-sidebar">
+      <div class="demo-head">
+        <img src="assets/blablabar-logo.webp?v=2" alt="ЧВЧ">
+        <div>
+          <h1>Турнир глазами игрока</h1>
+          <p>Интерактивная демка мобильной версии от записи до финала</p>
+        </div>
+      </div>
+
+      <div id="demo-steps" class="demo-steps"></div>
+
+      <div class="demo-controls">
+        <button type="button" class="demo-ctrl-btn" onclick="prevStep()">← Назад</button>
+        <button type="button" class="demo-ctrl-btn primary" onclick="nextStep()">Далее →</button>
+      </div>
+
+      <div id="demo-hint" class="demo-hint"></div>
+    </aside>
+  </div>
+
+  <script src="js/bracket-pro.js?v=2"></script>
+  <script>
+    (function() {
+      var curStep = 0;
+      var matchFilter = 'mine';
+      var selectedScore = [2, 1];
+      var match1Saved = false;
+
+      var steps = [
+        {
+          title: '1. Предварительная запись по ссылке',
+          hint: 'Игрок открыл ссылку-приглашение заранее (из чата). Он записывается со статусом ⏳ и видит напоминание: в день турнира нужно отсканировать QR-код на ТВ в зале. QR-код на телефоне скрыт, вместо него кнопка «📤 Пригласить».'
+        },
+        {
+          title: '2. Подтверждение на месте (QR с ТВ)',
+          hint: 'В день турнира игрок приходит в Bla Bla Bar и сканирует QR-код на ТВ-экране. Всплывает окно «Подтверждение на месте» — после нажатия у него загорается зелёная галочка ✅, и он точно попадёт в жеребьёвку.'
+        },
+        {
+          title: '3. Старт групп — режим «🎯 Мои матчи»',
+          hint: 'Чтобы игрок не путался среди 40–80 матчей, на телефоне по умолчанию открыты только его игры («Мои матчи»). На чужих матчах в «Всех матчах» кнопки «Указать счёт» нет — случайно чужой матч не испортить.'
+        },
+        {
+          title: '4. Ввод счёта + окно проверки',
+          hint: 'Игрок нажимает «Указать счёт» на своём матче, выбирает счёт (напр. 2:1) — и перед фиксацией обязательно всплывает окно «Подтверждение счёта» с именами и цифрами, чтобы проверить всё до сохранения.'
+        },
+        {
+          title: '5. Группы и защита счёта',
+          hint: 'После сохранения счёт зафиксирован (без карандаша ✏️ — править уже внесённый счёт может только админ до перехода к следующему этапу). В таблице Группы A игрок видит своё 2-е место и выход в плей-офф.'
+        },
+        {
+          title: '6. Плей-офф (мобильная сетка)',
+          hint: 'На телефоне турнирная сетка автоматически переключается в удобный режим вкладок по раундам (1/4, 1/2, Финал) — без мелкого горизонтального скролла. Все цифры счёта (включая 0 и 0 ТП) чётко видны.'
+        },
+        {
+          title: '7. Итоги турнира и пьедестал',
+          hint: 'После финала турнир переходит в завершённый статус: игроки видят пьедестал 🥇🥈🥉, обновлённый рейтинг Эло и историю всех своих матчей.'
+        }
+      ];
+
+      function hideModal() {
+        var m = document.getElementById('phone-modal');
+        if (m) m.classList.remove('show');
+      }
+
+      function showModal(html, borderColor) {
+        var m = document.getElementById('phone-modal');
+        var box = document.getElementById('phone-modal-box');
+        if (!m || !box) return;
+        box.style.borderColor = borderColor || '#10b981';
+        box.innerHTML = html;
+        m.classList.add('show');
+      }
+
+      window.setDemoFilter = function(mode) {
+        matchFilter = mode;
+        renderStep();
+      };
+
+      window.openDemoScorePicker = function() {
+        showModal(
+          '<h3 style="color:#fbbf24;">Внести счет матча</h3>' +
+          '<div style="font-size:12px; color:#cbd5e1; text-align:left; display:flex; flex-direction:column; gap:4px;">' +
+            '<div><span style="background:#fbbf24;color:#0b1120;padding:1px 6px;border-radius:5px;font-weight:900;font-size:10px;">1-я цифра</span> <b>Артём Смирнов</b></div>' +
+            '<div><span style="background:#64748b;color:#fff;padding:1px 6px;border-radius:5px;font-weight:900;font-size:10px;">2-я цифра</span> <b>Максим Петров</b></div>' +
+          '</div>' +
+          '<div class="score-grid">' +
+            [[2,0],[2,1],[1,2],[0,2]].map(function(pair) {
+              var act = (selectedScore[0] === pair[0] && selectedScore[1] === pair[1]) ? ' active' : '';
+              return '<button type="button" class="score-opt' + act + '" onclick="pickDemoScore(' + pair[0] + ',' + pair[1] + ')">' + pair[0] + ' : ' + pair[1] + '</button>';
+            }).join('') +
+          '</div>' +
+          '<button type="button" class="m-btn green" style="background:#fbbf24;color:#0b1120;" onclick="openDemoScoreConfirm()">Сохранить результат</button>' +
+          '<button type="button" class="m-btn" onclick="closeDemoModal()">Отмена</button>',
+          '#fbbf24'
+        );
+      };
+
+      window.pickDemoScore = function(s1, s2) {
+        selectedScore = [s1, s2];
+        openDemoScorePicker();
+      };
+
+      window.openDemoScoreConfirm = function() {
+        var s1 = selectedScore[0], s2 = selectedScore[1];
+        showModal(
+          '<h3>Подтверждение счёта</h3>' +
+          '<div style="font-size:12px;color:#cbd5e1;">Проверьте, правильно ли указан счёт:</div>' +
+          '<div class="confirm-row ' + (s1 > s2 ? 'win' : '') + '"><span>Артём Смирнов</span><span>' + s1 + '</span></div>' +
+          '<div class="confirm-row ' + (s2 > s1 ? 'win' : '') + '"><span>Максим Петров</span><span>' + s2 + '</span></div>' +
+          '<div style="font-size:11px;color:#94a3b8;">После подтверждения Эло будет пересчитано, а таблица и ТВ-табло обновятся автоматически.</div>' +
+          '<button type="button" class="m-btn green" onclick="confirmDemoScoreSave()">✅ Да, сохранить счёт</button>' +
+          '<button type="button" class="m-btn" onclick="closeDemoModal()">Отмена</button>',
+          '#10b981'
+        );
+      };
+
+      window.confirmDemoScoreSave = function() {
+        match1Saved = true;
+        hideModal();
+        curStep = 4;
+        renderStep();
+      };
+
+      window.confirmDemoCheckin = function() {
+        hideModal();
+        renderStep();
+      };
+
+      window.closeDemoModal = hideModal;
+
+      function renderStep() {
+        var stepsEl = document.getElementById('demo-steps');
+        stepsEl.innerHTML = steps.map(function(st, idx) {
+          return '<button type="button" class="demo-step-btn' + (idx === curStep ? ' active' : '') + '" onclick="goStep(' + idx + ')">' +
+            '<span class="demo-step-num">' + (idx + 1) + '</span>' +
+            '<span>' + st.title.replace(/^\d+\.\s*/, '') + '</span>' +
+          '</button>';
+        }).join('');
+        document.getElementById('demo-hint').textContent = steps[curStep].hint;
+
+        var body = document.getElementById('phone-body');
+        hideModal();
+
+        var tourHeader = '<div class="m-tour-head">' +
+          '<div class="m-tour-brand">' +
+            '<img src="assets/blablabar-logo.webp?v=2" alt="ЧВЧ">' +
+            '<div class="m-tour-title">Турнир в Bla Bla Bar</div>' +
+          '</div>' +
+          '<div class="m-date">Пт, 19:00</div>' +
+        '</div>';
+
+        if (curStep === 0) {
+          body.innerHTML = '<div class="m-card">' + tourHeader +
+            '<div style="font-size:12px;color:#cbd5e1;line-height:1.45;">5 столов • Группы + Плей-офф • Призы от бара</div>' +
+            '<div style="font-size:11.5px;color:#94a3b8;line-height:1.6;"><b>Участники (✅ на месте: 8 из 12):</b> ✅ Валера Штиль, ✅ Евгений Дерябин, ✅ Алексей Соколов, ⏳ <b>Артём Смирнов</b>, ⏳ Максим Петров...</div>' +
+            '<div class="m-status-box pending">⏳ Предварительная запись — в день турнира отсканируйте QR-код на ТВ в зале для подтверждения</div>' +
+            '<div class="m-actions-row">' +
+              '<button type="button" class="m-btn">👍 14</button>' +
+              '<button type="button" class="m-btn share" onclick="alert(\'Откроется системное меню Поделиться ссылкой на турнир!\')">📤 Пригласить</button>' +
+              '<button type="button" class="m-btn leave">Отказаться</button>' +
+            '</div>' +
+          '</div>';
+          return;
+        }
+
+        if (curStep === 1) {
+          body.innerHTML = '<div class="m-card">' + tourHeader +
+            '<div style="font-size:11.5px;color:#94a3b8;line-height:1.6;"><b>Участники (✅ на месте: 12 из 12):</b> ✅ Валера Штиль, ✅ Евгений Дерябин, ✅ <b style="color:#fff;">Артём Смирнов</b>, ✅ Максим Петров...</div>' +
+            '<div class="m-status-box ok">✅ Ваше участие подтверждено на месте! Вы попадёте в жеребьёвку и группы.</div>' +
+            '<div class="m-actions-row">' +
+              '<button type="button" class="m-btn">👍 16</button>' +
+              '<button type="button" class="m-btn share">📤 Пригласить</button>' +
+              '<button type="button" class="m-btn leave">Отказаться</button>' +
+            '</div>' +
+          '</div>';
+          showModal(
+            '<h3>Подтверждение на месте</h3>' +
+            '<div style="font-size:13px;color:#e2e8f0;line-height:1.45;">Вы уже в списке турнира <b>«Турнир в Bla Bla Bar»</b>.<br><br>Подтвердите, что вы на месте, чтобы попасть в жеребьёвку и группы!</div>' +
+            '<button type="button" class="m-btn green" onclick="confirmDemoCheckin()">✅ Я на месте, подтвердить</button>' +
+            '<button type="button" class="m-btn" onclick="closeDemoModal()">Отмена</button>',
+            '#10b981'
+          );
+          return;
+        }
+
+        if (curStep === 2 || curStep === 3) {
+          var myMatchesHtml =
+            '<div class="m-match-row mine live">' +
+              '<div class="m-match-names">' +
+                '<div class="m-match-badge">🟢 К СТОЛУ #2 • МАТЧ #1 • ГР. A</div>' +
+                '<div>Артём Смирнов</div><div>Максим Петров</div>' +
+              '</div>' +
+              '<button type="button" class="m-score-btn" onclick="openDemoScorePicker()">Указать счет</button>' +
+            '</div>' +
+            '<div class="m-match-row mine next">' +
+              '<div class="m-match-names">' +
+                '<div class="m-match-badge">⏳ ГОТОВЯТСЯ • МАТЧ #5 • ГР. A</div>' +
+                '<div>Валера Штиль</div><div>Артём Смирнов</div>' +
+              '</div>' +
+              '<button type="button" class="m-score-btn" onclick="openDemoScorePicker()">Указать счет</button>' +
+            '</div>' +
+            '<div class="m-match-row mine wait">' +
+              '<div class="m-match-names">' +
+                '<div class="m-match-badge">🕒 В ОЧЕРЕДИ • МАТЧ #9 • ГР. A</div>' +
+                '<div>Артём Смирнов</div><div>Сергей Морозов</div>' +
+              '</div>' +
+              '<button type="button" class="m-score-btn" onclick="openDemoScorePicker()">Указать счет</button>' +
+            '</div>';
+
+          var otherMatchesHtml =
+            '<div class="m-match-row live">' +
+              '<div class="m-match-names">' +
+                '<div class="m-match-badge">🟢 К СТОЛУ #1 • МАТЧ #2 • ГР. B</div>' +
+                '<div>Евгений Дерябин</div><div>Иван Кузнецов</div>' +
+              '</div>' +
+              '<span style="font-size:11px;color:#94a3b8;font-weight:700;">Идёт игра</span>' +
+            '</div>' +
+            '<div class="m-match-row wait">' +
+              '<div class="m-match-names">' +
+                '<div class="m-match-badge">🕒 В ОЧЕРЕДИ • МАТЧ #3 • ГР. B</div>' +
+                '<div>Алексей Соколов</div><div>Дмитрий Волков</div>' +
+              '</div>' +
+              '<span style="font-size:11px;color:#94a3b8;font-weight:700;">Ожидает</span>' +
+            '</div>';
+
+          body.innerHTML = '<div class="m-card">' + tourHeader +
+            '<div style="font-size:12px;font-weight:800;color:#34d399;display:flex;justify-content:space-between;"><span>⚡ Очередь матчей (До 2 побед)</span><span style="color:#94a3b8;font-size:10px;">5 СТОЛОВ</span></div>' +
+            '<div class="m-filter-bar">' +
+              '<button type="button" class="m-filter-btn' + (matchFilter === 'mine' ? ' active' : '') + '" onclick="setDemoFilter(\'mine\')">🎯 Мои матчи (3)</button>' +
+              '<button type="button" class="m-filter-btn' + (matchFilter === 'all' ? ' active' : '') + '" onclick="setDemoFilter(\'all\')">📋 Все матчи (12)</button>' +
+            '</div>' +
+            myMatchesHtml +
+            (matchFilter === 'all' ? otherMatchesHtml : '') +
+          '</div>';
+
+          if (curStep === 3) {
+            openDemoScoreConfirm();
+          }
+          return;
+        }
+
+        if (curStep === 4) {
+          var s1 = selectedScore[0], s2 = selectedScore[1];
+          body.innerHTML = '<div class="m-card">' + tourHeader +
+            '<div style="font-size:12px;font-weight:800;color:#34d399;">✅ Матч сыгран — результат зафиксирован</div>' +
+            '<div class="m-match-row mine">' +
+              '<div class="m-match-names">' +
+                '<div class="m-match-badge">✅ ЗАВЕРШЕН • МАТЧ #1 • ГР. A</div>' +
+                '<div class="' + (s1 > s2 ? 'm-win' : '') + '">Артём Смирнов</div>' +
+                '<div class="' + (s2 > s1 ? 'm-win' : '') + '">Максим Петров</div>' +
+              '</div>' +
+              '<span class="m-score-pill">' + s1 + ' : ' + s2 + '</span>' +
+            '</div>' +
+            '<div style="font-size:12px;font-weight:800;color:#fbbf24;margin-top:4px;">Группа A (Топ-2 выходят в плей-офф)</div>' +
+            '<table class="m-table"><thead><tr><th>Игрок</th><th>В</th><th>П</th><th>О</th></tr></thead><tbody>' +
+              '<tr class="top2"><td>1. Валера Штиль</td><td>3</td><td>0</td><td>6</td></tr>' +
+              '<tr class="top2"><td>2. <b>Артём Смирнов</b></td><td>2</td><td>1</td><td>5</td></tr>' +
+              '<tr><td>3. Сергей Морозов</td><td>1</td><td>2</td><td>4</td></tr>' +
+              '<tr><td>4. Максим Петров</td><td>0</td><td>3</td><td>3</td></tr>' +
+            '</tbody></table>' +
+          '</div>';
+          return;
+        }
+
+        if (curStep === 5) {
+          var poMatches = [
+            { id: 'r1m1', olympicRound: 1, stage: 'quarter', title: '1/4 финала • Пара 1', p1Name: 'Валера Штиль', p2Name: 'Максим Петров', score1: 2, score2: 0 },
+            { id: 'r1m2', olympicRound: 1, stage: 'quarter', title: '1/4 финала • Пара 2', p1Name: 'Артём Смирнов', p2Name: 'Дмитрий Волков', score1: 2, score2: 1 },
+            { id: 'r1m3', olympicRound: 1, stage: 'quarter', title: '1/4 финала • Пара 3', p1Name: 'Евгений Дерябин', p2Name: 'Иван Кузнецов', score1: 2, score2: 0, techLoss: true },
+            { id: 'r1m4', olympicRound: 1, stage: 'quarter', title: '1/4 финала • Пара 4', p1Name: 'Алексей Соколов', p2Name: 'Сергей Морозов', score1: 2, score2: 0 },
+            { id: 'r2m1', olympicRound: 2, stage: 'semi', title: '1/2 финала • Матч 1', p1Name: 'Валера Штиль', p2Name: 'Артём Смирнов', score1: 3, score2: 1 },
+            { id: 'r2m2', olympicRound: 2, stage: 'semi', title: '1/2 финала • Матч 2', p1Name: 'Евгений Дерябин', p2Name: 'Алексей Соколов', score1: 3, score2: 2 },
+            { id: 'third', olympicRound: 3, stage: 'final', title: 'Матч за 3 место', p1Name: 'Артём Смирнов', p2Name: 'Алексей Соколов', score1: 3, score2: 1 },
+            { id: 'first', olympicRound: 3, stage: 'final', title: 'Финал (за 1 место)', p1Name: 'Валера Штиль', p2Name: 'Евгений Дерябин', score1: 3, score2: 2 }
+          ];
+          var brHtml = window.TTBracketPro ? window.TTBracketPro.renderHtml(poMatches, { mobileTabs: true }) : '';
+          body.innerHTML = '<div class="m-card">' + tourHeader +
+            '<div style="font-size:12px;font-weight:800;color:#38bdf8;">⚔️ Плей-офф (переключайте раунды вкладками)</div>' +
+            brHtml +
+          '</div>';
+          if (window.TTBracketPro) {
+            setTimeout(function() { window.TTBracketPro.hydrateAll(body); }, 30);
+          }
+          return;
+        }
+
+        if (curStep === 6) {
+          body.innerHTML = '<div class="m-card" style="border-color:#34d399;">' + tourHeader +
+            '<div style="font-size:12px;font-weight:800;color:#34d399;">🏆 Турнир завершён!</div>' +
+            '<div style="display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:800;padding:6px 0;">' +
+              '<div style="padding:10px 12px;border-radius:12px;background:rgba(251,191,36,0.14);border:1px solid rgba(251,191,36,0.45);color:#fbbf24;">🥇 1 место — Валера Штиль</div>' +
+              '<div style="padding:10px 12px;border-radius:12px;background:rgba(148,163,184,0.12);border:1px solid rgba(148,163,184,0.3);color:#e2e8f0;">🥈 2 место — Евгений Дерябин</div>' +
+              '<div style="padding:10px 12px;border-radius:12px;background:rgba(217,119,6,0.14);border:1px solid rgba(217,119,6,0.45);color:#fdba74;">🥉 3 место — Артём Смирнов (Вы!)</div>' +
+            '</div>' +
+            '<div class="m-status-box ok">📈 Ваш рейтинг Эло обновлён: 1430 → <b>1468 (+38)</b></div>' +
+          '</div>';
+        }
+      }
+
+      window.goStep = function(idx) {
+        curStep = idx;
+        renderStep();
+      };
+      window.nextStep = function() {
+        curStep = (curStep + 1) % steps.length;
+        renderStep();
+      };
+      window.prevStep = function() {
+        curStep = (curStep - 1 + steps.length) % steps.length;
+        renderStep();
+      };
+
+      renderStep();
+    })();
+  </script>
+</body>
+</html>
