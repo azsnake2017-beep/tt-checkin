@@ -7,8 +7,8 @@
   <link rel="icon" type="image/webp" href="assets/blablabar-logo.webp?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Russo+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/bracket-pro.css?v=2">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Unbounded:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/bracket-pro.css?v=3">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -18,7 +18,9 @@
                   radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.16), transparent 44%),
                   #070b14;
       color: #f8fafc;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
       overflow-x: clip;
     }
     .tv-wrap {
@@ -192,10 +194,12 @@
       100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
     }
     .tv-title {
-      font-family: 'Russo One', 'Inter', sans-serif;
+      font-family: 'Unbounded', 'Manrope', sans-serif;
       font-size: clamp(16px, 1.75vw, 27px);
+      font-weight: 800;
+      letter-spacing: -0.01em;
       color: #fbbf24;
-      line-height: 1.15;
+      line-height: 1.18;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -215,8 +219,10 @@
       display: none;
     }
     .tv-header.is-reg-splash .tv-kicker {
-      font-size: clamp(20px, 2.2vw, 32px);
-      letter-spacing: 0.06em;
+      font-family: 'Unbounded', 'Manrope', sans-serif;
+      font-size: clamp(20px, 2.1vw, 31px);
+      font-weight: 800;
+      letter-spacing: 0.04em;
       margin-bottom: 0;
       gap: 12px;
     }
@@ -534,25 +540,30 @@
       50% { transform: translateY(-6px) scale(1.02); }
     }
     .tv-splash-title {
-      font-family: 'Russo One', 'Inter', sans-serif;
-      font-size: clamp(28px, 3.6vw, 54px);
+      font-family: 'Unbounded', 'Manrope', sans-serif;
+      font-size: clamp(24px, 2.9vw, 46px);
+      font-weight: 900;
+      letter-spacing: 0.01em;
       color: #ffffff;
       line-height: 1.15;
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
     }
     .tv-splash-sub {
-      font-size: clamp(18px, 1.9vw, 28px);
+      font-family: 'Manrope', sans-serif;
+      font-size: clamp(18px, 1.85vw, 28px);
       font-weight: 800;
+      letter-spacing: 0.02em;
       color: #fbbf24;
     }
 
     /* Заголовок секции */
     .tv-section-title {
-      font-size: clamp(15px, 1.3vw, 19px);
-      font-weight: 900;
+      font-family: 'Unbounded', 'Manrope', sans-serif;
+      font-size: clamp(15px, 1.3vw, 20px);
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #e2e8f0;
+      letter-spacing: 0.05em;
+      color: #f1f5f9;
       margin-bottom: 12px;
       display: flex;
       align-items: center;
@@ -591,10 +602,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 15px;
-      font-weight: 900;
+      font-family: 'Unbounded', 'Manrope', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.04em;
       color: #34d399;
     }
     .tv-table-card.empty .tv-table-head { color: #64748b; }
@@ -608,11 +620,12 @@
     }
     .tv-versus { display: flex; flex-direction: column; gap: 8px; }
     .tv-player-big {
-      font-size: clamp(26px, 2.7vw, 42px);
-      font-weight: 900;
+      font-family: 'Manrope', sans-serif;
+      font-size: clamp(26px, 2.75vw, 44px);
+      font-weight: 800;
       line-height: 1.12;
       color: #ffffff;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
       overflow-wrap: anywhere;
     }
     .tv-vs-sep { font-size: 13px; font-weight: 900; color: #fbbf24; letter-spacing: 0.16em; }
@@ -759,14 +772,15 @@
       overflow-x: auto;
     }
     .tv-group-title {
-      font-size: 16px;
-      font-weight: 900;
+      font-family: 'Unbounded', 'Manrope', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
       color: #fbbf24;
       margin-bottom: 10px;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.04em;
     }
-    .tv-table { width: 100%; border-collapse: collapse; font-size: clamp(16px, 1.35vw, 21px); }
+    .tv-table { width: 100%; border-collapse: collapse; font-size: clamp(17px, 1.45vw, 23px); }
     .tv-table th { text-align: left; font-size: 12px; color: #94a3b8; padding: 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
     .tv-table td { padding: 9px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-weight: 700; }
     .tv-table tr.top2 td:first-child { color: #34d399; font-weight: 900; }
@@ -783,7 +797,7 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
     .tv-podium-card .medal { font-size: 54px; margin-bottom: 8px; }
-    .tv-podium-card .pname { font-size: clamp(24px, 2.4vw, 38px); font-weight: 900; color: #fff; overflow-wrap: anywhere; }
+    .tv-podium-card .pname { font-family: 'Unbounded', 'Manrope', sans-serif; font-size: clamp(22px, 2.2vw, 36px); font-weight: 800; color: #fff; overflow-wrap: anywhere; }
 
     /* Всплывающий баннер «ВЫЗОВ К СТОЛУ» */
     .tv-callout-overlay {
@@ -833,18 +847,20 @@
       font-weight: 900;
     }
     .tv-callout-kicker {
-      font-size: 14px;
-      font-weight: 900;
-      letter-spacing: 0.1em;
+      font-family: 'Unbounded', 'Manrope', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: #fde68a;
       margin-bottom: 4px;
     }
     .tv-callout-players {
-      font-family: 'Russo One', 'Inter', sans-serif;
-      font-size: clamp(22px, 2.6vw, 38px);
+      font-family: 'Unbounded', 'Manrope', sans-serif;
+      font-size: clamp(20px, 2.3vw, 34px);
+      font-weight: 800;
       color: #ffffff;
-      line-height: 1.15;
+      line-height: 1.18;
     }
 
     /* Полоска прогресса автосмены слайдов внизу экрана */
@@ -1007,8 +1023,9 @@
       gap: 14px;
     }
     .tv-denied-title {
-      font-family: 'Russo One', 'Inter', sans-serif;
-      font-size: 22px;
+      font-family: 'Unbounded', 'Manrope', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
       color: #fbbf24;
     }
     .tv-denied-text {

@@ -377,12 +377,18 @@
   width: 320px;
 }
 .bp-root.bp-tv-mode .bp-name {
-  font-size: clamp(19px, 1.65vw, 26px);
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(19px, 1.7vw, 27px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 .bp-root.bp-tv-mode .bp-score {
-  min-width: 42px;
-  height: 36px;
-  font-size: clamp(20px, 1.7vw, 26px);
+  font-family: 'Unbounded', 'Manrope', sans-serif;
+  font-variant-numeric: tabular-nums;
+  min-width: 44px;
+  height: 38px;
+  font-size: clamp(19px, 1.65vw, 26px);
+  font-weight: 800;
 }
 
 /* Мобильный режим (< 768px): по умолчанию удобные вкладки раундов без скролла дерева */
