@@ -284,8 +284,12 @@ window.submitTourMatchScore = function() {
                   return;
               }
 
-              // === БЛОК РЕДАКТИРОВАНИЯ ===
+              // === БЛОК РЕДАКТИРОВАНИЯ (ТОЛЬКО АДМИН, ДО ПЕРЕХОДА НА СЛЕДУЮЩИЙ ЭТАП) ===
               if (match.score1 !== null && match.score1 !== undefined) {
+                  if (!isSuperAdmin()) {
+                      denied = true;
+                      return;
+                  }
                   isEditMode = true;
                   var oldS1 = match.score1, oldS2 = match.score2;
                   var oldPWin = oldS1 > oldS2, isPWin = s1 > s2;

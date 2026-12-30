@@ -2711,9 +2711,10 @@ function renderMatchList(matches, tourId, titleFilter, queueMap) {
     var scoreLabelText = m.score1 + ' : ' + m.score2 + (m.techLoss ? ' (ТП)' : '');
     var badge = '';
     if (isDone) {
-      badge = canEditScore
-        ? '<span class="tour-score-badge" style="cursor:pointer;" onclick="openTourMatchModal(\''+escapeJS(tourId)+'\', \''+escapeJS(m.id)+'\', \''+escapeJS(cleanHtml(m.p1Name))+'\', \''+escapeJS(cleanHtml(m.p2Name))+'\', \''+escapeJS(m.stage)+'\')" title="Изменить счет">' + scoreLabelText + ' ✏️</span>'
-        : '<span class="tour-score-badge" style="opacity:0.85;">' + scoreLabelText + '</span>';
+      // Редактировать уже внесённый счёт до перехода на следующий этап может только админ
+      badge = isAdmin
+        ? '<span class="tour-score-badge" style="cursor:pointer;" onclick="openTourMatchModal(\''+escapeJS(tourId)+'\', \''+escapeJS(m.id)+'\', \''+escapeJS(cleanHtml(m.p1Name))+'\', \''+escapeJS(cleanHtml(m.p2Name))+'\', \''+escapeJS(m.stage)+'\')" title="Изменить счет (админ)">' + scoreLabelText + ' ✏️</span>'
+        : '<span class="tour-score-badge" style="opacity:0.9;">' + scoreLabelText + '</span>';
     } else {
       badge = canEditScore
         ? '<button class="btn-info" style="font-size: 11px; width: auto; padding: 7px 12px; border-radius: 8px; height: auto; font-weight: 800;" onclick="openTourMatchModal(\''+escapeJS(tourId)+'\', \''+escapeJS(m.id)+'\', \''+escapeJS(cleanHtml(m.p1Name))+'\', \''+escapeJS(cleanHtml(m.p2Name))+'\', \''+escapeJS(m.stage)+'\')">Указать счет</button>'
