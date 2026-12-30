@@ -875,12 +875,13 @@
 <div class="modal-overlay" id="tour-players-modal">
   <div class="modal-box" style="border-color: #ec4899;">
     <div class="roster-header">
-      <div style="display:flex; align-items:center; gap:8px;">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <h3 style="font-size: 18px; color: #ec4899; margin:0;">👥 Состав турнира</h3>
-        <span id="tour-players-count" class="tour-admin-count-pill">0 чел.</span>
+        <span id="tour-players-count" class="tour-admin-count-pill">✅ 0 / 0</span>
       </div>
       <button type="button" class="btn-cancel-modal" style="margin:0; width:auto; padding:6px 10px;" onclick="closeTourPlayersModal()">✕</button>
     </div>
+    <button type="button" class="btn btn-plan" style="width:100%; padding:8px 12px; font-size:12px; border-color:rgba(16,185,129,0.45); color:#34d399; margin:0;" onclick="confirmAllTourPlayers()">✅ Подтвердить участие всех в списке</button>
 
     <div style="text-align: left; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: -4px; padding-left: 2px; text-transform: uppercase;">Добавить игрока клуба:</div>
     <input type="text" id="tour-club-search" class="input-name" placeholder="🔍 Поиск по имени..." style="margin: 0; font-size: 13px;" oninput="if(typeof filterTourClubSelect==='function') filterTourClubSelect();" />
@@ -987,8 +988,8 @@
   <script defer src="js/radar.js?v=17"></script>
   <script defer src="js/quests.js?v=8"></script>
   <script defer src="js/news.js?v=17"></script>
-  <script defer src="js/app.js?v=151"></script>
-  <script defer src="js/tour-roster.js?v=2"></script>
+  <script defer src="js/app.js?v=152"></script>
+  <script defer src="js/tour-roster.js?v=3"></script>
   <script defer src="js/score-confirm.js?v=2"></script>
    <!-- Генератор конфетти -->
   <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>

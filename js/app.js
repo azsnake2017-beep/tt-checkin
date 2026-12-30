@@ -303,14 +303,18 @@ window.closeGuestTourModal = function() {
 window.completePendingTourJoin = function(uid, name) {
   var tourId = window.__pendingJoinTourId;
   if (!tourId || !uid) return;
+  var isCheckin = !!window.__pendingJoinCheckin;
   window.__pendingJoinTourId = '';
+  window.__pendingJoinCheckin = false;
   var tourTitle = window.__pendingJoinTourTitle || 'Турнир';
   window.__pendingJoinTourTitle = '';
   if (typeof switchNavTab === 'function') switchNavTab('tournaments');
   if (typeof joinTournament === 'function') {
-    joinTournament(tourId, tourTitle);
+    joinTournament(tourId, tourTitle, isCheckin);
     if (typeof customAlert === 'function') {
-      customAlert('✅ Готово, <b>' + cleanHtml(name || 'Игрок') + '</b>! Вы записаны на турнир «' + cleanHtml(tourTitle) + '». Ваш рейтинг Эло и статистика сохраняются по вашему ID.');
+      customAlert(isCheckin
+        ? ('✅ Готово, <b>' + cleanHtml(name || 'Игрок') + '</b>! Вы записаны и подтвердили участие на месте в турнире «' + cleanHtml(tourTitle) + '».')
+        : ('✅ Готово, <b>' + cleanHtml(name || 'Игрок') + '</b>! Вы записаны на турнир «' + cleanHtml(tourTitle) + '». В день турнира отсканируйте QR-код на ТВ, чтобы подтвердить присутствие.'));
     }
   }
 };
@@ -1500,17 +1504,35 @@ window.applySingleMatchTechLoss = function(tourId, matchId, loserSide) {
   );
 };
 
-function joinTournament(id, title) {
+function joinTournament(id, title, isCheckin) {
   var uid = getVerifiedUserId(); if (!uid) return typeof customAlert==='function'?customAlert('Авторизуйтесь!'):null;
   var ref = db.collection('tournaments').doc(id); var joined = false;
   db.runTransaction(function(t) {
       return t.get(ref).then(function(doc) {
           if (!doc.exists || doc.data().status !== 'registration') return;
-          var parts = doc.data().participants || []; var isInList = false;
-          for(var i=0; i<parts.length; i++) { if (parts[i].uid === uid) isInList = true; }
-          if (!isInList) { parts.push({uid: uid, name: currentUserProfile.name, elo: parseInt(currentUserProfile.elo, 10) || 1000}); t.update(ref, { participants: parts }); joined = true; }
+          var parts = doc.data().participants || []; var foundIdx = -1;
+          for(var i=0; i<parts.length; i++) { if (parts[i].uid === uid) { foundIdx = i; break; } }
+          if (foundIdx === -1) {
+            parts.push({
+              uid: uid,
+              name: currentUserProfile.name,
+              elo: parseInt(currentUserProfile.elo, 10) || 1000,
+              checkedIn: !!isCheckin,
+              checkedInAt: isCheckin ? Date.now() : null
+            });
+            t.update(ref, { participants: parts });
+            joined = true;
+          } else if (isCheckin && !parts[foundIdx].checkedIn) {
+            parts[foundIdx].checkedIn = true;
+            parts[foundIdx].checkedInAt = Date.now();
+            t.update(ref, { participants: parts });
+          }
       });
-  }).then(function() { if (joined && typeof canSendTgAlert === 'function' && canSendTgAlert('tour_join_' + uid + '_' + id)) { if(typeof sendTelegramAlert === 'function') sendTelegramAlert("🏆 Игрок <b>" + cleanHtml(currentUserProfile.name) + "</b> зарегистрировался на турнир <b>" + title + "</b>!\n\nЗаходите в приложение, чтобы тоже принять участие!"); } }).catch(function(e) {});
+  }).then(function() {
+    if (joined && typeof canSendTgAlert === 'function' && canSendTgAlert('tour_join_' + uid + '_' + id)) {
+      if(typeof sendTelegramAlert === 'function') sendTelegramAlert("🏆 Игрок <b>" + cleanHtml(currentUserProfile.name) + "</b> зарегистрировался на турнир <b>" + title + "</b>" + (isCheckin ? " (✅ на месте)" : "") + "!\n\nЗаходите в приложение, чтобы тоже принять участие!");
+    }
+  }).catch(function(e) {});
 }
 
 function leaveTournament(id) {
@@ -1592,7 +1614,7 @@ window.addPlayerToTour = function() {
         return t.get(ref).then(function(doc) {
             if (!doc.exists) return;
             var parts = doc.data().participants || [];
-            parts.push({ uid: fakeUid, name: name, elo: 1000 });
+            parts.push({ uid: fakeUid, name: name, elo: 1000, checkedIn: true, checkedInAt: Date.now() });
             t.update(ref, { participants: parts });
         });
     }).then(function() {
@@ -1944,8 +1966,13 @@ function buildOlympicSeedOrder(size) {
 function startTournament(id, type) {
   if (!isSuperAdmin()) return; var ref = db.collection('tournaments').doc(id);
   ref.get().then(function(doc) {
-    if (!doc.exists) return; var data = doc.data(); var parts = data.participants || [];
-    if (parts.length < 4) { if(typeof customAlert === 'function') customAlert('Для турнира нужно минимум 4 участника!'); return; }
+    if (!doc.exists) return; var data = doc.data(); var allParts = data.participants || [];
+    var parts = allParts.filter(function(p) { return !!(p && p.checkedIn); });
+    var noShowParts = allParts.filter(function(p) { return !(p && p.checkedIn); });
+    if (parts.length < 4) {
+      if(typeof customAlert === 'function') customAlert('Для запуска нужно минимум 4 подтверждённых на месте участника (сейчас подтверждено: <b>' + parts.length + '</b> из ' + allParts.length + ').<br><br><span style="font-size:12px; color:var(--text-muted);">Попросите игроков отсканировать QR-код на ТВ или отметьте их в «Составе» (есть кнопка «Подтвердить всех»).</span>');
+      return;
+    }
 
     if (type === 'olympic') {
       var seeded = parts.slice().sort(function(a, b) {
@@ -1959,6 +1986,8 @@ function startTournament(id, type) {
       ref.update({
         format: 'olympic',
         status: nextStatus,
+        participants: parts,
+        noShowParticipants: noShowParts,
         olympicRound: 1,
         olympicPools: gen.pools,
         olympicStandings: gen.autoPlaced,
@@ -1971,7 +2000,7 @@ function startTournament(id, type) {
     if (type === 'groups4' || type === 'groups8') {
       var numGroups = type === 'groups8' ? 8 : 4;
       if (parts.length < numGroups * 2) {
-        if (typeof customAlert === 'function') customAlert('Для ' + numGroups + ' групп нужно минимум ' + (numGroups * 2) + ' участников!');
+        if (typeof customAlert === 'function') customAlert('Для ' + numGroups + ' групп нужно минимум ' + (numGroups * 2) + ' подтверждённых на месте участников (сейчас подтверждено: <b>' + parts.length + '</b> из ' + allParts.length + ').');
         return;
       }
       var groupNames = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].slice(0, numGroups);
@@ -2016,7 +2045,7 @@ function startTournament(id, type) {
           });
         }
       }
-      ref.update({ status: 'active', format: type, groups: groupsObj, matches: matchesN });
+      ref.update({ status: 'active', format: type, participants: parts, noShowParticipants: noShowParts, groups: groupsObj, matches: matchesN });
       return;
     }
 
@@ -2052,7 +2081,7 @@ function startTournament(id, type) {
       }
     }
 
-    ref.update({ status: 'active', groups: { A: grpA, B: grpB }, matches: matches });
+    ref.update({ status: 'active', participants: parts, noShowParticipants: noShowParts, groups: { A: grpA, B: grpB }, matches: matches });
   }).catch(function(e) {});
 }
 
@@ -2820,28 +2849,38 @@ function listenTournaments() {
           var queueMap = getTournamentQueueMap(d.matches || [], tablesCnt);
 
           if (d.status === 'registration') {
-            var pListItems = []; for(var j=0; j<parts.length; j++) { pListItems.push('<span class="clickable-name" onclick="showUserInfoModal(\''+escapeJS(parts[j].uid)+'\')">' + cleanHtml(parts[j].name) + '</span>'); }
+            var checkedInCount = parts.filter(function(p) { return !!(p && p.checkedIn); }).length;
+            var myPartObj = myUid ? parts.find(function(p) { return p && p.uid === myUid; }) : null;
+            var pListItems = [];
+            for(var j=0; j<parts.length; j++) {
+              var pj = parts[j];
+              var mark = pj.checkedIn
+                ? '<span title="Подтверждён на месте" style="color:#34d399; font-weight:900;">✅</span> '
+                : '<span title="Предварительная запись" style="opacity:0.65;">⏳</span> ';
+              pListItems.push(mark + '<span class="clickable-name" style="' + (pj.checkedIn ? 'color:#f8fafc;' : 'opacity:0.75;') + '" onclick="showUserInfoModal(\''+escapeJS(pj.uid)+'\')">' + cleanHtml(pj.name) + '</span>');
+            }
             var pList = pListItems.length > 0 ? pListItems.join(', ') : 'Пока никто не записался';
             var isBarReg = !!(d.isBarLogo || (d.tablesCount >= 5) || /(bla\s*bla|бла\s*бла|бар|чвч)/i.test((d.title || '') + ' ' + (d.desc || '')));
-            content = '<div style="font-size: 12px; color: var(--text-muted); margin-top: 8px; line-height: 1.6;"><b>Участники (' + parts.length + '):</b> ' + pList + '</div>';
+            content = '<div style="font-size: 12px; color: var(--text-muted); margin-top: 8px; line-height: 1.6;"><b>Участники (✅ на месте: ' + checkedInCount + ' из ' + parts.length + '):</b> ' + pList + '</div>' +
+              (myPartObj ? ('<div style="font-size: 11px; margin-top: 6px; padding: 6px 10px; border-radius: 8px; font-weight: 700; ' + (myPartObj.checkedIn ? 'background:rgba(16,185,129,0.14); border:1px solid rgba(52,211,153,0.4); color:#34d399;">✅ Ваше участие подтверждено на месте!' : 'background:rgba(245,158,11,0.12); border:1px solid rgba(251,191,36,0.35); color:#fde68a;">⏳ Предварительная запись — в день турнира отсканируйте QR-код на ТВ в зале для подтверждения') + '</div>') : '');
             if (myUid) {
               buttonsHtml += isPart
                 ? '<button class="btn btn-leave" style="flex: 1; padding: 8px 12px; font-size: 12px;" onclick="leaveTournament(\''+escapeJS(id)+'\')">Отказаться</button>'
-                : '<button class="btn btn-join" style="flex: 1; padding: 8px 12px; font-size: 12px;" onclick="joinTournament(\''+escapeJS(id)+'\', \''+escapeJS(cleanHtml(d.title))+'\')">Участвовать</button>';
+                : '<button class="btn btn-join" style="flex: 1; padding: 8px 12px; font-size: 12px;" onclick="joinTournament(\''+escapeJS(id)+'\', \''+escapeJS(cleanHtml(d.title))+'\', false)">Участвовать</button>';
             } else {
               buttonsHtml += '<button class="btn btn-join" style="flex: 1; padding: 8px 12px; font-size: 12px;" onclick="openGuestTourModal(\''+escapeJS(id)+'\', \''+escapeJS(cleanHtml(d.title))+'\', ' + (isBarReg ? 'true' : 'false') + ')">Участвовать (Гость / Вход)</button>';
             }
             if (isAdmin) {
               var pCnt = parts.length;
-              var recFormat = pCnt >= 41 ? 'olympic' : (pCnt >= 29 ? 'groups8' : (pCnt >= 15 ? 'groups4' : (pCnt >= 4 ? 'smart' : '')));
+              var recFormat = checkedInCount >= 41 ? 'olympic' : (checkedInCount >= 29 ? 'groups8' : (checkedInCount >= 15 ? 'groups4' : (checkedInCount >= 4 ? 'smart' : '')));
               var recBadge = '<span class="tour-format-rec-badge">Оптимально</span>';
               buttonsHtml += '</div><div class="tour-admin-panel">' +
-                '<div class="tour-admin-head"><span>⚙️ Управление турниром</span><span class="tour-admin-count-pill">Участников: ' + pCnt + '</span></div>' +
+                '<div class="tour-admin-head"><span>⚙️ Управление турниром</span><span class="tour-admin-count-pill">✅ На месте: ' + checkedInCount + ' / ' + pCnt + '</span></div>' +
                 '<div class="tour-admin-quick">' +
-                  '<button type="button" class="btn btn-plan" onclick="openTourPlayersModal(\''+escapeJS(id)+'\')">' + ico('icon-users') + ' Состав (' + pCnt + ')</button>' +
+                  '<button type="button" class="btn btn-plan" onclick="openTourPlayersModal(\''+escapeJS(id)+'\')">' + ico('icon-users') + ' Состав (' + checkedInCount + '/' + pCnt + ')</button>' +
                   '<button type="button" class="btn btn-plan" onclick="copyTourJoinLink(\''+escapeJS(id)+'\')">🔗 Ссылка на запись</button>' +
                 '</div>' +
-                '<div style="font-size:11px; font-weight:700; color:var(--text-muted); margin-top:2px;">Запуск сетки (ориентир на ~2–3 часа при 5 столах):</div>' +
+                '<div style="font-size:11px; font-weight:700; color:var(--text-muted); margin-top:2px;">Запуск сетки (берутся только ✅ подтверждённые на месте):</div>' +
                 '<div class="tour-format-grid">' +
                   '<button type="button" class="tour-format-btn" onclick="startTournament(\''+escapeJS(id)+'\', \'random\')">' +
                     '<div class="tour-format-title"><span>🎲 2 группы (случайно)</span></div>' +
@@ -2989,44 +3028,74 @@ function listenTournaments() {
             if (window.history && window.history.replaceState) {
               var cleanUrl = new URL(window.location.href);
               cleanUrl.searchParams.delete('joinTour');
+              cleanUrl.searchParams.delete('checkin');
               window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
             }
           } catch (e) {}
           var td = targetTourDoc.data() || {};
           var isBarT = !!(td.isBarLogo || (td.tablesCount >= 5) || /(bla\s*bla|бла\s*бла|бар|чвч)/i.test((td.title || '') + ' ' + (td.desc || '')));
+          var isCheckinScan = !!window.__pendingJoinCheckin;
           if (td.status === 'registration') {
             if (myUid) {
-              var alreadyIn = (td.participants || []).some(function(p) { return p.uid === myUid; });
+              var existingPart = (td.participants || []).find(function(p) { return p && p.uid === myUid; });
               window.__pendingJoinTourId = '';
-              if (!alreadyIn) {
-                var safeTourTitle = cleanHtml(td.title || 'Турнир');
-                var safeTourDate = td.dateStr ? ('<div style="font-size:12px; color:var(--text-muted); margin-top:4px;">📅 ' + cleanHtml(td.dateStr) + '</div>') : '';
+              window.__pendingJoinCheckin = false;
+              var safeTourTitle = cleanHtml(td.title || 'Турнир');
+              var safeTourDate = td.dateStr ? ('<div style="font-size:12px; color:var(--text-muted); margin-top:4px;">📅 ' + cleanHtml(td.dateStr) + '</div>') : '';
+
+              if (existingPart && existingPart.checkedIn) {
+                if (typeof customAlert === 'function') customAlert('✅ Ваше участие в турнире «' + safeTourTitle + '» уже подтверждено! Вы отмечены на месте.');
+              } else if (existingPart && isCheckinScan) {
                 if (typeof openConfirmModal === 'function') {
                   var cBtn = document.querySelector('#confirm-modal .btn-join');
                   var cTitle = document.querySelector('#confirm-modal h3');
                   var cBox = document.querySelector('#confirm-modal .modal-box');
-                  if (cBtn) { cBtn.innerText = 'Записаться на турнир'; cBtn.style.background = '#059669'; }
-                  if (cTitle) { cTitle.innerText = 'Подтверждение записи'; cTitle.style.color = '#34d399'; }
+                  if (cBtn) { cBtn.innerText = '✅ Я на месте, подтвердить'; cBtn.style.background = '#059669'; }
+                  if (cTitle) { cTitle.innerText = 'Подтверждение на месте'; cTitle.style.color = '#34d399'; }
                   if (cBox) { cBox.style.borderColor = '#10b981'; }
                   openConfirmModal(
-                    'Вы хотите зарегистрироваться на турнир <b>«' + safeTourTitle + '»</b>?' + safeTourDate,
+                    'Вы уже в списке турнира <b>«' + safeTourTitle + '»</b>.<br><br>Подтвердите, что вы на месте, чтобы попасть в жеребьёвку и группы!' + safeTourDate,
                     function() {
-                      joinTournament(targetTourDoc.id, safeTourTitle);
-                      if (typeof customAlert === 'function') customAlert('✅ Вы записаны на турнир «' + safeTourTitle + '»!');
+                      joinTournament(targetTourDoc.id, safeTourTitle, true);
+                      if (typeof customAlert === 'function') customAlert('✅ Участие подтверждено! Вы в основном списке на месте.');
                     }
                   );
                 } else {
-                  joinTournament(targetTourDoc.id, safeTourTitle);
-                  if (typeof customAlert === 'function') customAlert('✅ Вы записаны на турнир «' + safeTourTitle + '»!');
+                  joinTournament(targetTourDoc.id, safeTourTitle, true);
                 }
+              } else if (existingPart) {
+                if (typeof customAlert === 'function') customAlert('Вы уже предварительно записаны на турнир «' + safeTourTitle + '».<br><br><span style="font-size:12px; color:var(--text-muted);">В день турнира отсканируйте QR-код на ТВ-экране в зале, чтобы подтвердить участие.</span>');
               } else {
-                if (typeof customAlert === 'function') customAlert('Вы уже в списке участников турнира «' + cleanHtml(td.title || 'Турнир') + '»!');
+                if (typeof openConfirmModal === 'function') {
+                  var cBtn2 = document.querySelector('#confirm-modal .btn-join');
+                  var cTitle2 = document.querySelector('#confirm-modal h3');
+                  var cBox2 = document.querySelector('#confirm-modal .modal-box');
+                  if (cBtn2) { cBtn2.innerText = isCheckinScan ? '✅ Записаться (я на месте)' : 'Записаться на турнир'; cBtn2.style.background = '#059669'; }
+                  if (cTitle2) { cTitle2.innerText = isCheckinScan ? 'Регистрация на месте' : 'Предварительная запись'; cTitle2.style.color = '#34d399'; }
+                  if (cBox2) { cBox2.style.borderColor = '#10b981'; }
+                  openConfirmModal(
+                    (isCheckinScan
+                      ? 'Записаться и сразу подтвердить участие на месте в турнире <b>«' + safeTourTitle + '»</b>?'
+                      : 'Записаться на турнир <b>«' + safeTourTitle + '»</b>?<br><span style="font-size:11px; color:var(--text-muted);">В день турнира нужно будет подтвердить присутствие по QR-коду на ТВ.</span>') + safeTourDate,
+                    function() {
+                      joinTournament(targetTourDoc.id, safeTourTitle, isCheckinScan);
+                      if (typeof customAlert === 'function') {
+                        customAlert(isCheckinScan
+                          ? ('✅ Вы записаны и подтвердили участие на месте в турнире «' + safeTourTitle + '»!')
+                          : ('✅ Вы записаны на турнир «' + safeTourTitle + '»! Не забудьте подтвердить присутствие по QR на ТВ в день турнира.'));
+                      }
+                    }
+                  );
+                } else {
+                  joinTournament(targetTourDoc.id, safeTourTitle, isCheckinScan);
+                }
               }
             } else {
               openGuestTourModal(targetTourDoc.id, td.title || 'Турнир', isBarT);
             }
           } else {
             window.__pendingJoinTourId = '';
+            window.__pendingJoinCheckin = false;
           }
         }
       }
@@ -3347,9 +3416,11 @@ document.addEventListener('DOMContentLoaded', function() {
   try { initTheme(); } catch(e) {}
   try { initNavTab(); } catch(e) {}
   try {
-    var qrJoinId = new URLSearchParams(window.location.search).get('joinTour');
+    var urlP = new URLSearchParams(window.location.search);
+    var qrJoinId = urlP.get('joinTour');
     if (qrJoinId) {
       window.__pendingJoinTourId = qrJoinId;
+      window.__pendingJoinCheckin = (urlP.get('checkin') === '1');
       if (typeof switchNavTab === 'function') switchNavTab('tournaments');
     }
   } catch (e) {}

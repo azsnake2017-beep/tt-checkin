@@ -47,8 +47,9 @@ window.openTourPlayersModal = function(tourId) {
         if (!doc.exists) return;
         var parts = doc.data().participants || [];
         window.tourCurrentPartsCache = parts;
+        var checkedCnt = parts.filter(function(p) { return !!(p && p.checkedIn); }).length;
         var countEl = document.getElementById('tour-players-count');
-        if (countEl) countEl.textContent = parts.length + ' чел.';
+        if (countEl) countEl.textContent = '✅ ' + checkedCnt + ' / ' + parts.length;
 
         var listEl = document.getElementById('tour-players-list');
         if (!listEl) return;
@@ -56,14 +57,18 @@ window.openTourPlayersModal = function(tourId) {
         var html = '';
         parts.forEach(function(p, idx) {
             var isGuest = (p.uid && p.uid.indexOf('guest_') === 0);
-            html += '<div class="roster-player-row">' +
+            var isConfirmed = !!p.checkedIn;
+            html += '<div class="roster-player-row" style="' + (isConfirmed ? 'border-color:rgba(16,185,129,0.45);' : 'opacity:0.82;') + '">' +
                     '<div class="roster-player-info">' +
                       '<span class="roster-player-num">' + (idx + 1) + '.</span>' +
                       '<span class="roster-player-name">' + cleanHtml(p.name) + '</span>' +
                       '<span class="roster-player-elo">' + (parseInt(p.elo, 10) || 1000) + '</span>' +
                       (isGuest ? '<span class="roster-player-guest">Гость</span>' : '') +
                     '</div>' +
-                    '<button type="button" class="roster-del-btn" onclick="removePlayerFromTour(\''+escapeJS(tourId)+'\', \''+escapeJS(p.uid)+'\')">Удалить</button>' +
+                    '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
+                      '<button type="button" class="roster-checkin-btn' + (isConfirmed ? ' is-confirmed' : '') + '" onclick="togglePlayerCheckIn(\''+escapeJS(tourId)+'\', \''+escapeJS(p.uid)+'\')">' + (isConfirmed ? '✅ На месте' : '⏳ Ждём') + '</button>' +
+                      '<button type="button" class="roster-del-btn" onclick="removePlayerFromTour(\''+escapeJS(tourId)+'\', \''+escapeJS(p.uid)+'\')" title="Удалить">✕</button>' +
+                    '</div>' +
                     '</div>';
         });
         listEl.innerHTML = html || '<span class="empty-note">Пока никто не записался</span>';
@@ -137,8 +142,50 @@ window.addClubPlayerToTour = function() {
             for (var j = 0; j < parts.length; j++) {
                 if (parts[j].uid === uid) return; // Уже в составе
             }
-            parts.push({ uid: player.uid, name: player.name, elo: player.elo });
+            parts.push({ uid: player.uid, name: player.name, elo: player.elo, checkedIn: true, checkedInAt: Date.now() });
             t.update(ref, { participants: parts });
         });
     }).catch(function(e) { console.error("Ошибка добавления игрока клуба", e); });
+};
+
+window.togglePlayerCheckIn = function(tourId, playerUid) {
+    if (!isSuperAdmin() || !tourId || !playerUid) return;
+    if (typeof vibrate === 'function') vibrate('light');
+    var ref = db.collection('tournaments').doc(tourId);
+    db.runTransaction(function(t) {
+        return t.get(ref).then(function(doc) {
+            if (!doc.exists) return;
+            var parts = doc.data().participants || [];
+            for (var i = 0; i < parts.length; i++) {
+                if (parts[i].uid === playerUid) {
+                    parts[i].checkedIn = !parts[i].checkedIn;
+                    parts[i].checkedInAt = parts[i].checkedIn ? Date.now() : null;
+                    break;
+                }
+            }
+            t.update(ref, { participants: parts });
+        });
+    }).catch(function(e) { console.error("Ошибка смены статуса подтверждения", e); });
+};
+
+window.confirmAllTourPlayers = function() {
+    if (!isSuperAdmin()) return;
+    var tourId = document.getElementById('manage-tour-id').value;
+    if (!tourId) return;
+    if (typeof vibrate === 'function') vibrate('light');
+    var ref = db.collection('tournaments').doc(tourId);
+    db.runTransaction(function(t) {
+        return t.get(ref).then(function(doc) {
+            if (!doc.exists) return;
+            var parts = doc.data().participants || [];
+            var now = Date.now();
+            for (var i = 0; i < parts.length; i++) {
+                if (!parts[i].checkedIn) {
+                    parts[i].checkedIn = true;
+                    parts[i].checkedInAt = now;
+                }
+            }
+            t.update(ref, { participants: parts });
+        });
+    }).catch(function(e) { console.error("Ошибка массового подтверждения", e); });
 };
