@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Russo+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/bracket-pro.css?v=1">
+  <link rel="stylesheet" href="css/bracket-pro.css?v=2">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -802,8 +802,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="js/config.js?v=13"></script>
-  <script src="js/bracket-pro.js?v=1"></script>
+  <script src="js/config.js?v=16"></script>
+  <script src="js/bracket-pro.js?v=2"></script>
   <script>
     (function() {
       function isTvAdmin() {
@@ -981,7 +981,7 @@
       });
 
       function esc(s) {
-        return String(s || '').replace(/[&<>"']/g, function(c) {
+        return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function(c) {
           return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
         });
       }

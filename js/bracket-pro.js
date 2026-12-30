@@ -4,7 +4,7 @@
   var bpSeq = 0;
 
   function esc(s) {
-    return String(s || '').replace(/[&<>"']/g, function(c) {
+    return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function(c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
@@ -90,11 +90,11 @@
             '</div>' +
             '<div class="bp-player ' + (p1Win ? 'is-winner' : (p2Win ? 'is-loser' : '')) + '" data-player="' + esc(p1Key) + '">' +
               '<span class="bp-name">' + esc(pm.p1Name || 'Ожидание...') + '</span>' +
-              '<span class="bp-score">' + (done ? esc(pm.score1) : '–') + '</span>' +
+              '<span class="bp-score">' + (done ? esc(pm.score1) + (pm.techLoss && p2Win ? ' ТП' : '') : '–') + '</span>' +
             '</div>' +
             '<div class="bp-player ' + (p2Win ? 'is-winner' : (p1Win ? 'is-loser' : '')) + '" data-player="' + esc(p2Key) + '">' +
               '<span class="bp-name">' + esc(pm.p2Name || 'Ожидание...') + '</span>' +
-              '<span class="bp-score">' + (done ? esc(pm.score2) : '–') + '</span>' +
+              '<span class="bp-score">' + (done ? esc(pm.score2) + (pm.techLoss && p1Win ? ' ТП' : '') : '–') + '</span>' +
             '</div>' +
           '</div>';
       }

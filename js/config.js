@@ -28,7 +28,7 @@ function parseTime(val) {
 }
 
 function cleanHtml(str) {
-  return str ? String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : '';
+  return (str === null || str === undefined) ? '' : String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function formatTime(ts) {
@@ -519,13 +519,13 @@ function closeAchievementModal() {
     var bpCss = document.createElement('link');
     bpCss.id = 'chmz-bracket-pro-css';
     bpCss.rel = 'stylesheet';
-    bpCss.href = 'css/bracket-pro.css?v=1';
+    bpCss.href = 'css/bracket-pro.css?v=2';
     document.head.appendChild(bpCss);
   }
   if (!isTvPage && !document.getElementById('chmz-bracket-pro-js')) {
     var bpJs = document.createElement('script');
     bpJs.id = 'chmz-bracket-pro-js';
-    bpJs.src = 'js/bracket-pro.js?v=1';
+    bpJs.src = 'js/bracket-pro.js?v=2';
     bpJs.defer = true;
     document.head.appendChild(bpJs);
   }

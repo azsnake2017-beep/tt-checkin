@@ -294,7 +294,10 @@
   background: rgba(251, 191, 36, 0.14);
 }
 .bp-player.is-loser {
-  opacity: 0.62;
+  opacity: 1;
+}
+.bp-player.is-loser .bp-name {
+  color: #94a3b8;
 }
 .bp-player.is-hl-player {
   background: rgba(251, 191, 36, 0.2) !important;
@@ -317,18 +320,18 @@
 }
 .bp-score {
   flex-shrink: 0;
-  min-width: 30px;
+  min-width: 32px;
   height: 28px;
   padding: 0 8px;
   border-radius: 8px;
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(30, 41, 59, 0.96);
+  border: 1px solid rgba(148, 163, 184, 0.38);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 15px;
   font-weight: 900;
-  color: #cbd5e1;
+  color: #f8fafc;
 }
 .bp-player.is-winner .bp-score {
   background: #10b981;
