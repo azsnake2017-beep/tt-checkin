@@ -292,7 +292,29 @@
       gap: 6px;
       flex-wrap: wrap;
     }
+    .tv-ico {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.15em;
+      height: 1.15em;
+      flex-shrink: 0;
+      vertical-align: -0.18em;
+    }
+    .tv-ico svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .tv-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
     .tv-slide-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(30, 41, 59, 0.75);
       color: #cbd5e1;
@@ -627,23 +649,49 @@
     .tv-lobby-cols {
       display: grid;
       grid-auto-flow: column;
-      gap: 8px 12px;
+      gap: 8px 14px;
       width: 100%;
+      justify-content: start;
+      align-content: start;
     }
     .tv-lobby-pill {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       min-width: 0;
-      background: rgba(30, 41, 59, 0.94);
-      border: 1.5px solid rgba(52, 211, 153, 0.42);
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96));
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-left: 3.5px solid #10b981;
       border-radius: 12px;
-      padding: 10px 14px;
-      font-size: clamp(18px, 2vh, 25px);
+      padding: 9px 12px;
+      font-size: clamp(16px, 1.85vh, 22px);
       font-weight: 800;
-      color: #ffffff;
+      color: #f8fafc;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
       animation: tvPopIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .tv-lobby-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+    .tv-lobby-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.75em;
+      height: 1.65em;
+      padding: 0 0.35em;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #34d399;
+      font-size: 0.72em;
+      font-weight: 900;
+      flex-shrink: 0;
     }
     .tv-lobby-pill-name {
       min-width: 0;
@@ -652,28 +700,32 @@
       white-space: nowrap;
     }
     .tv-lobby-pill-elo {
-      color: #94a3b8;
-      font-size: 0.76em;
-      font-weight: 700;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.68em;
+      font-weight: 800;
       flex-shrink: 0;
     }
     .tv-lobby-cols.density-2 .tv-lobby-pill {
-      padding: 8px 12px;
-      font-size: clamp(16px, 1.8vh, 22px);
+      padding: 7px 11px;
+      font-size: clamp(15px, 1.65vh, 19.5px);
     }
     .tv-lobby-cols.density-3 .tv-lobby-pill {
       padding: 6px 10px;
-      font-size: clamp(14px, 1.5vh, 18px);
+      font-size: clamp(13.5px, 1.45vh, 17px);
       border-radius: 10px;
     }
     .tv-lobby-cols.density-4 .tv-lobby-pill {
-      padding: 5px 9px;
-      font-size: clamp(12.5px, 1.3vh, 15.5px);
+      padding: 5px 8px;
+      font-size: clamp(12px, 1.25vh, 14.5px);
       border-radius: 9px;
     }
     .tv-lobby-cols.density-5 .tv-lobby-pill {
-      padding: 4px 8px;
-      font-size: clamp(11.5px, 1.15vh, 14px);
+      padding: 4px 7px;
+      font-size: clamp(11px, 1.1vh, 13.5px);
       border-radius: 8px;
     }
     @media (max-width: 900px) {
@@ -994,7 +1046,7 @@
 
   <!-- Всплывающий баннер событий ТВ-табло -->
   <div id="tv-callout" class="tv-callout-overlay">
-    <div id="tv-callout-icon" style="font-size:44px;line-height:1;flex-shrink:0;">🏓</div>
+    <div id="tv-callout-icon" style="width:46px;height:46px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#34d399;"></div>
     <div>
       <div id="tv-callout-kicker" class="tv-callout-kicker">ПРИГЛАШАЮТСЯ К СТОЛУ</div>
       <div id="tv-callout-players" class="tv-callout-players">Игрок 1 vs Игрок 2</div>
@@ -1012,9 +1064,9 @@
       </div>
       <div class="tv-controls">
         <select id="tv-tour-select" class="tv-select" title="Выбрать турнир"></select>
-        <button type="button" id="tv-auto-btn" class="tv-btn is-on" onclick="toggleTvAuto()" title="Автопереключение слайдов">▶ Авто</button>
-        <button type="button" id="tv-sound-btn" class="tv-btn is-on" onclick="toggleTvSound()" title="Звуковой сигнал вызова к столу">🔊 Звук</button>
-        <button type="button" class="tv-btn tv-btn-fs" onclick="toggleTvFullscreen()">⛶ Весь экран</button>
+        <button type="button" id="tv-auto-btn" class="tv-btn is-on" onclick="toggleTvAuto()" title="Автопереключение слайдов"><span class="tv-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span>Авто</span></button>
+        <button type="button" id="tv-sound-btn" class="tv-btn is-on" onclick="toggleTvSound()" title="Звуковой сигнал вызова к столу"><span class="tv-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></span><span>Звук</span></button>
+        <button type="button" class="tv-btn tv-btn-fs" onclick="toggleTvFullscreen()"><span class="tv-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></span><span>Весь экран</span></button>
       </div>
     </header>
 
@@ -1029,7 +1081,7 @@
         <div class="tv-qr-badge">ЗАПИСЬ НА ТУРНИР</div>
         <div id="tv-qr-box"></div>
         <div class="tv-qr-info">
-          <div class="tv-qr-heading" style="font-size:14px; color:#6ee7b7;">📱 Сканируй QR-код</div>
+          <div class="tv-qr-heading" style="font-size:14px; color:#6ee7b7; display:inline-flex; align-items:center; gap:6px;"><span class="tv-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM19 19h2v2h-2zM19 14h2v2h-2zM14 19h2v2h-2z"/></svg></span><span>Сканируй QR-код</span></div>
         </div>
       </aside>
     </div>
@@ -1115,6 +1167,27 @@
         } catch (e) {}
       }
 
+      var TV_ICONS = {
+        qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM19 19h2v2h-2zM19 14h2v2h-2zM14 19h2v2h-2z"/></svg>',
+        users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+        paddle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="10" r="6.5"/><path d="M6.4 14.6l-3.4 3.4 2.8 2.8 3.4-3.4"/><circle cx="19" cy="6" r="2.2" fill="currentColor" stroke="none"/></svg>',
+        bracket: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h5v5H3M3 14h5v5H3M8 7.5h4v9H8M12 12h9"/></svg>',
+        groups: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18M3 15h18M9 9v12"/></svg>',
+        medal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="6"/><path d="M8.5 8.5L6 3h12l-2.5 5.5"/><path d="M12 11.5l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3z" fill="currentColor" stroke="none"/></svg>',
+        trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+        clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+        userPlus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>',
+        ban: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>',
+        play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+        pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+        sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+        mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>'
+      };
+      function tvIcon(name, color) {
+        var svg = TV_ICONS[name] || TV_ICONS.paddle;
+        return '<span class="tv-ico"' + (color ? (' style="color:' + color + ';"') : '') + '>' + svg + '</span>';
+      }
+
       function processCalloutQueue() {
         if (calloutBusy || calloutQueue.length === 0) return;
         calloutBusy = true;
@@ -1126,7 +1199,11 @@
         if (!el || !kEl || !pEl) { calloutBusy = false; return; }
         el.classList.remove('is-join', 'is-score', 'is-techloss');
         if (item.variant) el.classList.add('is-' + item.variant);
-        if (iEl) iEl.textContent = item.icon || '🏓';
+        if (iEl) {
+          var iColor = item.variant === 'join' ? '#38bdf8' : (item.variant === 'score' ? '#fbbf24' : (item.variant === 'techloss' ? '#fb7185' : '#34d399'));
+          iEl.style.color = iColor;
+          iEl.innerHTML = TV_ICONS[item.icon] || TV_ICONS.paddle;
+        }
         kEl.textContent = item.kicker || '';
         if (item.isHtml) pEl.innerHTML = item.text || '';
         else pEl.textContent = item.text || '';
@@ -1147,7 +1224,7 @@
         calloutQueue.push({
           kicker: kicker,
           text: text,
-          icon: opts.icon || '🏓',
+          icon: opts.icon || 'paddle',
           variant: opts.variant || '',
           chime: opts.chime || 'call',
           isHtml: !!opts.isHtml,
@@ -1204,7 +1281,7 @@
         var btn = document.getElementById('tv-auto-btn');
         if (btn) {
           btn.classList.toggle('is-on', autoRotate);
-          btn.textContent = autoRotate ? '▶ Авто' : '⏸ Пауза';
+          btn.innerHTML = autoRotate ? (tvIcon('play') + '<span>Авто</span>') : (tvIcon('pause') + '<span>Пауза</span>');
         }
       };
 
@@ -1213,7 +1290,7 @@
         var btn = document.getElementById('tv-sound-btn');
         if (btn) {
           btn.classList.toggle('is-on', soundEnabled);
-          btn.textContent = soundEnabled ? '🔊 Звук' : '🔇 Тихо';
+          btn.innerHTML = soundEnabled ? (tvIcon('sound') + '<span>Звук</span>') : (tvIcon('mute') + '<span>Тихо</span>');
         }
         if (soundEnabled) playChime('join');
       };
@@ -1303,29 +1380,29 @@
       function buildSlidesList(d) {
         var slides = [];
         if (!d) {
-          slides.push({ id: 'logo', label: '🏅 Заставка клуба' });
+          slides.push({ id: 'logo', label: tvIcon('medal') + '<span>Заставка клуба</span>' });
           return slides;
         }
         if (d.status === 'registration') {
-          slides.push({ id: 'logo', label: '📱 Запись (QR)' });
-          slides.push({ id: 'lobby', label: '👥 Участники' });
+          slides.push({ id: 'logo', label: tvIcon('qr') + '<span>Запись (QR)</span>' });
+          slides.push({ id: 'lobby', label: tvIcon('users') + '<span>Участники</span>' });
           return slides;
         }
         if (d.status !== 'completed') {
-          slides.push({ id: 'tables', label: '🏓 Столы' });
+          slides.push({ id: 'tables', label: tvIcon('paddle') + '<span>Столы</span>' });
         }
         if (d.status === 'completed' && d.results) {
-          slides.push({ id: 'podium', label: '🏆 Пьедестал' });
+          slides.push({ id: 'podium', label: tvIcon('trophy') + '<span>Пьедестал</span>' });
         }
         var hasBracket = (d.matches || []).some(function(m) { return m && m.stage !== 'group'; });
         if (hasBracket) {
-          slides.push({ id: 'bracket', label: '🌳 Сетка' });
+          slides.push({ id: 'bracket', label: tvIcon('bracket') + '<span>Сетка</span>' });
         }
         var hasGroups = d.groups && Object.keys(d.groups).some(function(k) { return (d.groups[k] || []).length > 0; });
         if (hasGroups) {
-          slides.push({ id: 'groups', label: '📊 Группы' });
+          slides.push({ id: 'groups', label: tvIcon('groups') + '<span>Группы</span>' });
         }
-        slides.push({ id: 'logo', label: '🏅 Заставка клуба' });
+        slides.push({ id: 'logo', label: tvIcon('medal') + '<span>Заставка клуба</span>' });
         return slides;
       }
 
@@ -1388,7 +1465,7 @@
                 ? '<div class="tv-splash-qr-wrap">' +
                     '<div class="tv-qr-badge">ЗАПИСЬ НА ТУРНИР</div>' +
                     '<div id="tv-splash-qr-box"></div>' +
-                    '<div class="tv-splash-qr-label">📱 Сканируй QR-код</div>' +
+                    '<div class="tv-splash-qr-label" style="display:inline-flex;align-items:center;gap:8px;">' + tvIcon('qr', '#6ee7b7') + '<span>Сканируй QR-код</span></div>' +
                   '</div>'
                 : '') +
             '</div>' +
@@ -1420,18 +1497,25 @@
           var cols = pCount <= 8 ? 1 : (pCount <= 18 ? 2 : (pCount <= 30 ? 3 : (pCount <= 44 ? 4 : 5)));
           var rowsPerCol = pCount > 0 ? Math.ceil(pCount / cols) : 1;
           var densityCls = cols >= 5 ? 'density-5' : (cols === 4 ? 'density-4' : (cols === 3 ? 'density-3' : (cols === 2 ? 'density-2' : '')));
+          var colTemplate = cols === 1
+            ? 'minmax(280px, 440px)'
+            : (cols === 2 ? 'repeat(2, minmax(250px, 390px))' : ('repeat(' + cols + ', minmax(0, 1fr))'));
           html += '<div class="tv-slide-enter">' +
             '<div class="tv-lobby-hero">' +
               '<div><div style="font-size:13px;font-weight:900;color:#fbbf24;letter-spacing:0.08em;text-transform:uppercase;">ОТКРЫТА РЕГИСТРАЦИЯ</div>' +
               '<div style="font-size:clamp(18px,1.8vw,28px);font-weight:900;margin-top:4px;">Сканируй QR-код для участия в турнире!</div></div>' +
               '<div class="tv-lobby-counter">' + pCount + ' ' + (pCount === 1 ? 'игрок' : (pCount >= 2 && pCount <= 4 ? 'игрока' : 'игроков')) + '</div>' +
             '</div>' +
-            secHead('👥 Участники в лобби', '') +
+            secHead(tvIcon('users', '#34d399') + '<span>Участники в лобби</span>', '') +
             (pCount
-              ? '<div class="tv-lobby-cols ' + densityCls + '" style="grid-template-columns: repeat(' + cols + ', minmax(0, 1fr)); grid-template-rows: repeat(' + rowsPerCol + ', auto);">' +
+              ? '<div class="tv-lobby-cols ' + densityCls + '" style="grid-template-columns: ' + colTemplate + '; grid-template-rows: repeat(' + rowsPerCol + ', auto);">' +
                   parts.map(function(p, idx) {
+                    var numStr = (idx + 1) < 10 ? ('0' + (idx + 1)) : String(idx + 1);
                     return '<div class="tv-lobby-pill">' +
-                      '<span class="tv-lobby-pill-name">' + (idx + 1) + '. ' + esc(p.name) + '</span>' +
+                      '<div class="tv-lobby-left">' +
+                        '<span class="tv-lobby-num">' + numStr + '</span>' +
+                        '<span class="tv-lobby-pill-name">' + esc(p.name) + '</span>' +
+                      '</div>' +
                       '<span class="tv-lobby-pill-elo">' + (p.elo || 1000) + '</span>' +
                     '</div>';
                   }).join('') +
@@ -1444,11 +1528,11 @@
 
         if (currentSlide === 'podium' && d.results) {
           var r = d.results;
-          html += '<div class="tv-slide-enter">' + secHead('🏆 Победители турнира', '') +
+          html += '<div class="tv-slide-enter">' + secHead(tvIcon('trophy', '#fbbf24') + '<span>Победители турнира</span>', '') +
             '<div class="tv-podium">' +
-              '<div class="tv-podium-card"><div class="medal">🥈</div><div style="color:#94a3b8;font-size:14px;font-weight:800;">2 МЕСТО</div><div class="pname">' + esc(r.silver && r.silver.name || '—') + '</div></div>' +
-              '<div class="tv-podium-card" style="border-color:#fbbf24; background:linear-gradient(160deg, rgba(251,191,36,0.22), rgba(15,23,42,0.95));"><div class="medal">🥇</div><div style="color:#fbbf24;font-size:15px;font-weight:900;">ЧЕМПИОН</div><div class="pname" style="color:#fbbf24;">' + esc(r.gold && r.gold.name || '—') + '</div></div>' +
-              '<div class="tv-podium-card"><div class="medal">🥉</div><div style="color:#d97706;font-size:14px;font-weight:800;">3 МЕСТО</div><div class="pname">' + esc(r.bronze && r.bronze.name || '—') + '</div></div>' +
+              '<div class="tv-podium-card"><div class="medal" style="color:#cbd5e1;display:flex;justify-content:center;">' + tvIcon('medal', '#cbd5e1') + '</div><div style="color:#94a3b8;font-size:14px;font-weight:800;">2 МЕСТО</div><div class="pname">' + esc(r.silver && r.silver.name || '—') + '</div></div>' +
+              '<div class="tv-podium-card" style="border-color:#fbbf24; background:linear-gradient(160deg, rgba(251,191,36,0.22), rgba(15,23,42,0.95));"><div class="medal" style="color:#fbbf24;display:flex;justify-content:center;">' + tvIcon('trophy', '#fbbf24') + '</div><div style="color:#fbbf24;font-size:15px;font-weight:900;">ЧЕМПИОН</div><div class="pname" style="color:#fbbf24;">' + esc(r.gold && r.gold.name || '—') + '</div></div>' +
+              '<div class="tv-podium-card"><div class="medal" style="color:#d97706;display:flex;justify-content:center;">' + tvIcon('medal', '#d97706') + '</div><div style="color:#d97706;font-size:14px;font-weight:800;">3 МЕСТО</div><div class="pname">' + esc(r.bronze && r.bronze.name || '—') + '</div></div>' +
             '</div></div>';
           bodyEl.innerHTML = html;
           runConfettiOnce();
@@ -1457,7 +1541,7 @@
 
         if (currentSlide === 'tables') {
           html += '<div class="tv-slide-enter">' +
-            secHead('🏓 Сейчас играют за столами', '<span style="color:#34d399; font-size:14px;">' + q.liveList.length + ' из ' + tablesCnt + ' столов занято</span>') +
+            secHead(tvIcon('paddle', '#34d399') + '<span>Сейчас играют за столами</span>', '<span style="color:#34d399; font-size:14px;">' + q.liveList.length + ' из ' + tablesCnt + ' столов занято</span>') +
             '<div class="tv-tables-grid">';
           for (var tNum = 1; tNum <= tablesCnt; tNum++) {
             var item = q.liveList.find(function(x) { return x.tableNum === tNum; });
@@ -1482,7 +1566,7 @@
           html += '</div>';
 
           if (q.nextList.length > 0) {
-            html += '<div style="margin-top:18px;">' + secHead('⏳ Готовятся следующие', '') + '<div class="tv-next-strip">' +
+            html += '<div style="margin-top:18px;">' + secHead(tvIcon('clock', '#fbbf24') + '<span>Готовятся следующие</span>', '') + '<div class="tv-next-strip">' +
               q.nextList.map(function(nx) {
                 var stN = nx.match.group ? ('Гр. ' + nx.match.group) : (nx.match.title || '');
                 return '<div class="tv-next-pill">#' + nx.num + ' (' + esc(stN) + '): <b>' + esc(nx.match.p1Name) + '</b> vs <b>' + esc(nx.match.p2Name) + '</b></div>';
@@ -1502,7 +1586,7 @@
             liveMap[k] = item.tableNum;
           });
           var brHtml = window.TTBracketPro ? window.TTBracketPro.renderHtml(allMatches, { tvMode: true, liveTableMap: liveMap }) : '';
-          bodyEl.innerHTML = '<div class="tv-slide-enter">' + secHead('🌳 Турнирная сетка', '') + brHtml + '</div>';
+          bodyEl.innerHTML = '<div class="tv-slide-enter">' + secHead(tvIcon('bracket', '#38bdf8') + '<span>Турнирная сетка</span>', '') + brHtml + '</div>';
           if (window.TTBracketPro) {
             setTimeout(function() {
               window.TTBracketPro.hydrateAll(bodyEl);
@@ -1517,7 +1601,7 @@
 
         if (currentSlide === 'groups' && d.groups) {
           var gKeys = Object.keys(d.groups).sort().filter(function(k) { return (d.groups[k] || []).length > 0; });
-          html += '<div class="tv-slide-enter">' + secHead('📊 Положение в группах (Топ-2 выходят в плей-офф)', '') + '<div class="tv-groups-grid">';
+          html += '<div class="tv-slide-enter">' + secHead(tvIcon('groups', '#fbbf24') + '<span>Положение в группах (Топ-2 выходят в плей-офф)</span>', '') + '<div class="tv-groups-grid">';
           gKeys.forEach(function(gk) {
             var sorted = d.groups[gk].slice().sort(function(a, b) {
               return (b.w || 0) - (a.w || 0) || (b.pts || 0) - (a.pts || 0);
@@ -1600,7 +1684,7 @@
         if (!isNewTour && prevParticipantKeys !== null) {
           Object.keys(curPartKeys).forEach(function(k) {
             if (!prevParticipantKeys[k]) {
-              showCallout('🎉 НОВЫЙ УЧАСТНИК ТУРНИРА', curPartKeys[k], { icon: '👋', variant: 'join', chime: 'join', duration: 4800 });
+              showCallout('НОВЫЙ УЧАСТНИК ТУРНИРА', curPartKeys[k], { icon: 'userPlus', variant: 'join', chime: 'join', duration: 4800 });
             }
           });
         }
@@ -1615,7 +1699,7 @@
               newlyWithdrawnMap[wUid] = true;
               var wPlayer = curParts.find(function(p) { return p && p.uid === wUid; });
               var wName = (wPlayer && wPlayer.name) ? wPlayer.name : 'Участник';
-              showCallout('🚫 ИГРОК ВЫБЫЛ ИЗ ТУРНИРА (ТП)', wName + ' — техническое поражение', { icon: '🚫', variant: 'techloss', chime: 'call', duration: 5500 });
+              showCallout('ИГРОК ВЫБЫЛ ИЗ ТУРНИРА (ТП)', wName + ' — техническое поражение', { icon: 'ban', variant: 'techloss', chime: 'call', duration: 5500 });
             }
           });
         }
@@ -1636,16 +1720,16 @@
                   var loserName = (m.techLoserUid === m.p1Uid || m.score1 < m.score2) ? m.p1Name : m.p2Name;
                   var winnerName = (loserName === m.p1Name) ? m.p2Name : m.p1Name;
                   showCallout(
-                    '🚫 ТЕХНИЧЕСКОЕ ПОРАЖЕНИЕ • ' + stLabel,
+                    'ТЕХНИЧЕСКОЕ ПОРАЖЕНИЕ • ' + stLabel,
                     esc(loserName) + ' выбыл • победа: <b>' + esc(winnerName) + '</b> <span class="tv-callout-score-pill">' + esc(m.score1) + ' : ' + esc(m.score2) + '</span>',
-                    { icon: '🚫', variant: 'techloss', chime: 'call', isHtml: true, duration: 5500 }
+                    { icon: 'ban', variant: 'techloss', chime: 'call', isHtml: true, duration: 5500 }
                   );
                 }
               } else {
                 showCallout(
-                  '🏆 МАТЧ ЗАВЕРШЁН • ' + stLabel,
+                  'МАТЧ ЗАВЕРШЁН • ' + stLabel,
                   esc(m.p1Name) + '<span class="tv-callout-score-pill">' + esc(m.score1) + ' : ' + esc(m.score2) + '</span>' + esc(m.p2Name),
-                  { icon: '🏆', variant: 'score', chime: 'join', isHtml: true, duration: 5500 }
+                  { icon: 'trophy', variant: 'score', chime: 'join', isHtml: true, duration: 5500 }
                 );
               }
             }
@@ -1660,7 +1744,7 @@
             var sig = (item.match.p1Name || '') + ' vs ' + (item.match.p2Name || '');
             nextMap[item.tableNum] = sig;
             if (!isNewTour && prevTablePairs[item.tableNum] && prevTablePairs[item.tableNum] !== sig) {
-              showCallout('🏓 НА СТОЛ №' + item.tableNum + ' ПРИГЛАШАЮТСЯ', sig);
+              showCallout('НА СТОЛ №' + item.tableNum + ' ПРИГЛАШАЮТСЯ', sig, { icon: 'paddle' });
             }
           });
           prevTablePairs = nextMap;
@@ -1731,16 +1815,16 @@
         selectEl.innerHTML = '<option value="demo-blabla">ДЕМО: Bla Bla Bar (5 столов)</option>';
         renderTv(demoTour, 'demo-blabla');
         setTimeout(function() {
-          showCallout('🎉 НОВЫЙ УЧАСТНИК ТУРНИРА', 'Артём Смирнов', { icon: '👋', variant: 'join', chime: 'join', duration: 4200 });
+          showCallout('НОВЫЙ УЧАСТНИК ТУРНИРА', 'Артём Смирнов', { icon: 'userPlus', variant: 'join', chime: 'join', duration: 4200 });
           showCallout(
-            '🏆 МАТЧ ЗАВЕРШЁН • 1/4 ФИНАЛА',
+            'МАТЧ ЗАВЕРШЁН • 1/4 ФИНАЛА',
             'Валера Штиль<span class="tv-callout-score-pill">2 : 0</span>Максим Петров',
-            { icon: '🏆', variant: 'score', chime: 'join', isHtml: true, duration: 4500 }
+            { icon: 'trophy', variant: 'score', chime: 'join', isHtml: true, duration: 4500 }
           );
           showCallout(
-            '🚫 ТЕХНИЧЕСКОЕ ПОРАЖЕНИЕ • 1/4 ФИНАЛА',
+            'ТЕХНИЧЕСКОЕ ПОРАЖЕНИЕ • 1/4 ФИНАЛА',
             'Иван Кузнецов выбыл • победа: <b>Евгений Дерябин</b> <span class="tv-callout-score-pill">2 : 0</span>',
-            { icon: '🚫', variant: 'techloss', chime: 'call', isHtml: true, duration: 4500 }
+            { icon: 'ban', variant: 'techloss', chime: 'call', isHtml: true, duration: 4500 }
           );
         }, 1800);
       } else if (typeof db !== 'undefined') {
