@@ -1,0 +1,34 @@
+name: ttchmz-bot Cron
+
+on:
+  schedule:
+    # 09:32, 12:32, 14:32, 16:32, 19:32 Asia/Yekaterinburg (UTC+5)
+    - cron: "32 4,7,9,11,14 * * *"
+    # 11:02 по понедельникам Asia/Yekaterinburg (UTC+5)
+    - cron: "2 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  trigger-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger ttchmz-bot /api/cron/publish
+        env:
+          CRON_SECRET: ${{ secrets.BOT_CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "BOT_CRON_SECRET is not set"
+            exit 1
+          fi
+          response=$(curl -sS -w "\n%{http_code}" -X POST \
+            -H "Content-Type: application/json" \
+            -H "x-cron-secret: $CRON_SECRET" \
+            -d '{}' \
+            "https://ttchmz-bot-720754980798.europe-west3.run.app/api/cron/publish")
+          http_code=$(echo "$response" | tail -n1)
+          body=$(echo "$response" | sed '$d')
+          echo "HTTP Status: $http_code"
+          echo "Response: $body"
+          if [ "$http_code" != "200" ]; then
+            exit 1
+          fi
