@@ -193,17 +193,36 @@
     }
     .tv-title {
       font-family: 'Russo One', 'Inter', sans-serif;
-      font-size: clamp(20px, 2.2vw, 32px);
+      font-size: clamp(16px, 1.75vw, 27px);
       color: #fbbf24;
       line-height: 1.15;
-      overflow-wrap: break-word;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .tv-rules {
-      font-size: 12.5px;
+      font-size: 12px;
       color: #94a3b8;
       margin-top: 3px;
       font-weight: 600;
       line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tv-header.is-reg-splash .tv-title,
+    .tv-header.is-reg-splash .tv-rules {
+      display: none;
+    }
+    .tv-header.is-reg-splash .tv-kicker {
+      font-size: clamp(20px, 2.2vw, 32px);
+      letter-spacing: 0.06em;
+      margin-bottom: 0;
+      gap: 12px;
+    }
+    .tv-header.is-reg-splash .tv-live-dot {
+      width: 13px;
+      height: 13px;
     }
 
     .tv-controls {
@@ -743,6 +762,86 @@
       z-index: 50;
     }
 
+    /* На ПК и ТВ (1024px+): всё чётко в 100vh без прокрутки */
+    @media (min-width: 1024px) {
+      html, body {
+        height: 100vh;
+        overflow: hidden;
+      }
+      .tv-wrap {
+        height: 100vh;
+        padding: 10px 18px 14px;
+        gap: 10px;
+        overflow: hidden;
+      }
+      .tv-header {
+        flex-wrap: nowrap;
+        padding: 10px 16px;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+      .tv-brand {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .tv-controls {
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+      }
+      .tv-menu-bar {
+        padding: 6px 12px;
+        flex-shrink: 0;
+      }
+      .tv-layout {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+        align-items: stretch;
+      }
+      .tv-main {
+        height: 100%;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: none;
+      }
+      .tv-main::-webkit-scrollbar {
+        display: none;
+      }
+      .tv-logo-splash {
+        height: 100%;
+        min-height: 0;
+        padding: 16px 24px;
+        gap: clamp(10px, 1.8vh, 20px);
+      }
+      .tv-coin-stage.is-splash {
+        width: clamp(190px, 34vh, 340px);
+        height: clamp(190px, 34vh, 340px);
+      }
+      #tv-splash-qr-box {
+        width: clamp(175px, 28vh, 270px);
+        height: clamp(175px, 28vh, 270px);
+        padding: 10px;
+      }
+      .tv-splash-qr-wrap {
+        padding: 16px 18px;
+        gap: 10px;
+      }
+      .tv-splash-title {
+        font-size: clamp(24px, 3.1vw, 46px);
+      }
+      .tv-splash-sub {
+        font-size: clamp(16px, 1.6vw, 24px);
+      }
+      .tv-tables-grid {
+        gap: 12px;
+      }
+      .tv-table-card {
+        padding: 14px 16px;
+        gap: 8px;
+      }
+    }
+
     /* Адаптив для планшетов и телефонов */
     @media (max-width: 1023px) {
       .tv-wrap { padding: 12px 14px 28px; gap: 14px; }
@@ -1210,6 +1309,11 @@
         var allMatches = (d && d.matches) || [];
         var q = computeQueue(allMatches, tablesCnt);
 
+        // На слайде заставки с QR при регистрации убираем дублирующее название турнира из шапки и укрупняем «РЕГИСТРАЦИЯ УЧАСТНИКОВ»
+        var headerEl = document.querySelector('.tv-header');
+        var isRegSplash = (currentSlide === 'logo' || !d) && (!d || d.status === 'registration');
+        if (headerEl) headerEl.classList.toggle('is-reg-splash', isRegSplash);
+
         // Боковой QR показываем только в лобби до старта турнира; во время игр QR убран, а на заставке — огромный QR рядом с логотипом
         var qrAside = document.getElementById('tv-qr-aside');
         if (qrAside) {
@@ -1337,7 +1441,13 @@
           var brHtml = window.TTBracketPro ? window.TTBracketPro.renderHtml(allMatches, { tvMode: true, liveTableMap: liveMap }) : '';
           bodyEl.innerHTML = '<div class="tv-slide-enter">' + secHead('🌳 Турнирная сетка', '') + brHtml + '</div>';
           if (window.TTBracketPro) {
-            setTimeout(function() { window.TTBracketPro.hydrateAll(bodyEl); }, 30);
+            setTimeout(function() {
+              window.TTBracketPro.hydrateAll(bodyEl);
+              var bpRoots = bodyEl.querySelectorAll('.bp-root');
+              for (var br = 0; br < bpRoots.length; br++) {
+                window.TTBracketPro.fitToViewport(bpRoots[br]);
+              }
+            }, 40);
           }
           return;
         }
