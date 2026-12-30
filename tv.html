@@ -385,16 +385,68 @@
       flex-shrink: 0;
     }
     .tv-splash-qr-wrap {
+      position: relative;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 14px;
-      padding: 20px 22px;
+      padding: 22px 24px;
       border-radius: 26px;
-      background: linear-gradient(160deg, rgba(16, 185, 129, 0.22), rgba(15, 23, 42, 0.96));
-      border: 2.5px solid rgba(52, 211, 153, 0.78);
-      box-shadow: 0 0 46px rgba(16, 185, 129, 0.24), 0 16px 38px rgba(0, 0, 0, 0.5);
+      background: #0f172a;
+      border: none;
+      box-shadow: 0 0 46px rgba(56, 189, 248, 0.25), 0 0 24px rgba(16, 185, 129, 0.22), 0 16px 38px rgba(0, 0, 0, 0.55);
       flex-shrink: 0;
+    }
+    .tv-splash-qr-wrap::before,
+    .tv-qr-aside::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 240%;
+      height: 240%;
+      transform: translate(-50%, -50%);
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg 235deg,
+        rgba(16, 185, 129, 0.35) 265deg,
+        #34d399 295deg,
+        #38bdf8 325deg,
+        #ffffff 346deg,
+        #34d399 356deg,
+        transparent 360deg
+      );
+      animation: tvQrNeonRun 3.2s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .tv-splash-qr-wrap::after,
+    .tv-qr-aside::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 23px;
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.2), rgba(15, 23, 42, 0.97) 65%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .tv-qr-aside {
+      position: relative;
+      overflow: hidden;
+      border: none !important;
+    }
+    .tv-qr-aside::after {
+      border-radius: 19px;
+    }
+    .tv-splash-qr-wrap > *,
+    .tv-qr-aside > * {
+      position: relative;
+      z-index: 1;
+    }
+    @keyframes tvQrNeonRun {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to   { transform: translate(-50%, -50%) rotate(360deg); }
     }
     #tv-splash-qr-box {
       width: clamp(210px, 31vh, 310px);
@@ -614,6 +666,31 @@
     .tv-callout-overlay.show {
       transform: translateX(-50%) translateY(0);
     }
+    .tv-callout-overlay.is-join {
+      background: linear-gradient(135deg, #0284c7, #0f172a 85%);
+      border-color: #38bdf8;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 44px rgba(56, 189, 248, 0.42);
+    }
+    .tv-callout-overlay.is-score {
+      background: linear-gradient(135deg, #b45309, #0f172a 85%);
+      border-color: #fbbf24;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 44px rgba(251, 191, 36, 0.42);
+    }
+    .tv-callout-overlay.is-techloss {
+      background: linear-gradient(135deg, #be123c, #0f172a 85%);
+      border-color: #fb7185;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 44px rgba(244, 63, 94, 0.42);
+    }
+    .tv-callout-score-pill {
+      display: inline-block;
+      margin: 0 10px;
+      padding: 2px 14px;
+      border-radius: 10px;
+      background: rgba(251, 191, 36, 0.22);
+      border: 1.5px solid rgba(251, 191, 36, 0.75);
+      color: #fde68a;
+      font-weight: 900;
+    }
     .tv-callout-kicker {
       font-size: 14px;
       font-weight: 900;
@@ -738,9 +815,9 @@
     </div>
   </div>
 
-  <!-- Всплывающий баннер вызова следующей пары к столу -->
+  <!-- Всплывающий баннер событий ТВ-табло -->
   <div id="tv-callout" class="tv-callout-overlay">
-    <div style="font-size:44px;line-height:1;flex-shrink:0;">🏓</div>
+    <div id="tv-callout-icon" style="font-size:44px;line-height:1;flex-shrink:0;">🏓</div>
     <div>
       <div id="tv-callout-kicker" class="tv-callout-kicker">ПРИГЛАШАЮТСЯ К СТОЛУ</div>
       <div id="tv-callout-players" class="tv-callout-players">Игрок 1 vs Игрок 2</div>
@@ -821,10 +898,12 @@
         return false;
       }
 
+      var urlParamsInit = new URLSearchParams(window.location.search);
+      var isDemoParam = (urlParamsInit.get('demo') || '').toLowerCase() === 'blabla';
       var tvWrapEl = document.getElementById('tv-wrap');
       var tvDeniedEl = document.getElementById('tv-denied');
       var tvProgressEl = document.getElementById('tv-progress-bar');
-      if (!isTvAdmin()) {
+      if (!isTvAdmin() && !isDemoParam) {
         if (tvWrapEl) tvWrapEl.style.display = 'none';
         if (tvProgressEl) tvProgressEl.style.display = 'none';
         if (tvDeniedEl) tvDeniedEl.style.display = 'flex';
@@ -843,7 +922,11 @@
       var currentTour = null;
       var currentTourId = '';
       var prevTablePairs = {};
-      var prevParticipantsCount = -1;
+      var prevParticipantKeys = null;
+      var prevMatchDone = null;
+      var prevWithdrawnUids = null;
+      var calloutQueue = [];
+      var calloutBusy = false;
       var calloutTimer = null;
       var confettiActive = false;
 
@@ -871,17 +954,45 @@
         } catch (e) {}
       }
 
-      function showCallout(kicker, text) {
+      function processCalloutQueue() {
+        if (calloutBusy || calloutQueue.length === 0) return;
+        calloutBusy = true;
+        var item = calloutQueue.shift();
         var el = document.getElementById('tv-callout');
+        var iEl = document.getElementById('tv-callout-icon');
         var kEl = document.getElementById('tv-callout-kicker');
         var pEl = document.getElementById('tv-callout-players');
-        if (!el || !kEl || !pEl) return;
-        kEl.textContent = kicker;
-        pEl.textContent = text;
+        if (!el || !kEl || !pEl) { calloutBusy = false; return; }
+        el.classList.remove('is-join', 'is-score', 'is-techloss');
+        if (item.variant) el.classList.add('is-' + item.variant);
+        if (iEl) iEl.textContent = item.icon || '🏓';
+        kEl.textContent = item.kicker || '';
+        if (item.isHtml) pEl.innerHTML = item.text || '';
+        else pEl.textContent = item.text || '';
         el.classList.add('show');
-        playChime('call');
+        playChime(item.chime || 'call');
         if (calloutTimer) clearTimeout(calloutTimer);
-        calloutTimer = setTimeout(function() { el.classList.remove('show'); }, 6500);
+        calloutTimer = setTimeout(function() {
+          el.classList.remove('show');
+          setTimeout(function() {
+            calloutBusy = false;
+            processCalloutQueue();
+          }, 550);
+        }, item.duration || 5200);
+      }
+
+      function showCallout(kicker, text, opts) {
+        opts = opts || {};
+        calloutQueue.push({
+          kicker: kicker,
+          text: text,
+          icon: opts.icon || '🏓',
+          variant: opts.variant || '',
+          chime: opts.chime || 'call',
+          isHtml: !!opts.isHtml,
+          duration: opts.duration || 5200
+        });
+        processCalloutQueue();
       }
 
       function runConfettiOnce() {
@@ -1298,16 +1409,68 @@
         var tablesCnt = d.tablesCount || 2;
         badgeEl.textContent = (stageLabels[d.status] || 'LIVE') + ' • ' + tablesCnt + ' ' + (tablesCnt >= 5 ? 'СТОЛОВ' : 'СТОЛА');
 
-        if (d.status === 'registration') {
-          var cnt = (d.participants || []).length;
-          if (!isNewTour && prevParticipantsCount >= 0 && cnt > prevParticipantsCount) {
-            var lastP = d.participants[cnt - 1];
-            if (lastP && lastP.name) showCallout('👋 НОВЫЙ УЧАСТНИК В ТУРНИРЕ', lastP.name);
-          }
-          prevParticipantsCount = cnt;
-        } else {
-          prevParticipantsCount = -1;
+        // 1. Отслеживание вновь зарегистрированных участников
+        var curParts = d.participants || [];
+        var curPartKeys = {};
+        curParts.forEach(function(p) {
+          var key = (p && (p.uid || p.name)) ? String(p.uid || p.name) : '';
+          if (key) curPartKeys[key] = p.name || 'Участник';
+        });
+        if (!isNewTour && prevParticipantKeys !== null) {
+          Object.keys(curPartKeys).forEach(function(k) {
+            if (!prevParticipantKeys[k]) {
+              showCallout('🎉 НОВЫЙ УЧАСТНИК ТУРНИРА', curPartKeys[k], { icon: '👋', variant: 'join', chime: 'join', duration: 4800 });
+            }
+          });
         }
+        prevParticipantKeys = curPartKeys;
+
+        // 2. Отслеживание выбывших игроков (ТП)
+        var curWithdrawn = Array.isArray(d.withdrawnUids) ? d.withdrawnUids : [];
+        var newlyWithdrawnMap = {};
+        if (!isNewTour && prevWithdrawnUids !== null) {
+          curWithdrawn.forEach(function(wUid) {
+            if (prevWithdrawnUids.indexOf(wUid) === -1) {
+              newlyWithdrawnMap[wUid] = true;
+              var wPlayer = curParts.find(function(p) { return p && p.uid === wUid; });
+              var wName = (wPlayer && wPlayer.name) ? wPlayer.name : 'Участник';
+              showCallout('🚫 ИГРОК ВЫБЫЛ ИЗ ТУРНИРА (ТП)', wName + ' — техническое поражение', { icon: '🚫', variant: 'techloss', chime: 'call', duration: 5500 });
+            }
+          });
+        }
+        prevWithdrawnUids = curWithdrawn.slice();
+
+        // 3. Отслеживание завершённых матчей (счёт по партиям / одиночное ТП)
+        var curMatchesList = d.matches || [];
+        var curMatchDone = {};
+        curMatchesList.forEach(function(m) {
+          if (!m || !m.id) return;
+          if (m.score1 !== null && m.score1 !== undefined && m.score2 !== null && m.score2 !== undefined) {
+            var sigM = m.score1 + ':' + m.score2 + (m.techLoss ? ':tp' : '');
+            curMatchDone[m.id] = sigM;
+            if (!isNewTour && prevMatchDone !== null && prevMatchDone[m.id] !== sigM) {
+              var stLabel = m.group ? ('ГРУППА ' + m.group) : (m.title ? m.title.toUpperCase() : 'ТУРНИР');
+              if (m.techLoss) {
+                if (!m.techLoserUid || !newlyWithdrawnMap[m.techLoserUid]) {
+                  var loserName = (m.techLoserUid === m.p1Uid || m.score1 < m.score2) ? m.p1Name : m.p2Name;
+                  var winnerName = (loserName === m.p1Name) ? m.p2Name : m.p1Name;
+                  showCallout(
+                    '🚫 ТЕХНИЧЕСКОЕ ПОРАЖЕНИЕ • ' + stLabel,
+                    esc(loserName) + ' выбыл • победа: <b>' + esc(winnerName) + '</b> <span class="tv-callout-score-pill">' + esc(m.score1) + ' : ' + esc(m.score2) + '</span>',
+                    { icon: '🚫', variant: 'techloss', chime: 'call', isHtml: true, duration: 5500 }
+                  );
+                }
+              } else {
+                showCallout(
+                  '🏆 МАТЧ ЗАВЕРШЁН • ' + stLabel,
+                  esc(m.p1Name) + '<span class="tv-callout-score-pill">' + esc(m.score1) + ' : ' + esc(m.score2) + '</span>' + esc(m.p2Name),
+                  { icon: '🏆', variant: 'score', chime: 'join', isHtml: true, duration: 5500 }
+                );
+              }
+            }
+          }
+        });
+        prevMatchDone = curMatchDone;
 
         var q = computeQueue(d.matches || [], tablesCnt);
         if (d.status !== 'completed' && d.status !== 'registration') {
@@ -1387,8 +1550,18 @@
         selectEl.innerHTML = '<option value="demo-blabla">ДЕМО: Bla Bla Bar (5 столов)</option>';
         renderTv(demoTour, 'demo-blabla');
         setTimeout(function() {
-          showCallout('🏓 НА СТОЛ №1 ПРИГЛАШАЮТСЯ (1/2 ФИНАЛА)', 'Валера Штиль  vs  Алексей Соколов');
-        }, 2500);
+          showCallout('🎉 НОВЫЙ УЧАСТНИК ТУРНИРА', 'Артём Смирнов', { icon: '👋', variant: 'join', chime: 'join', duration: 4200 });
+          showCallout(
+            '🏆 МАТЧ ЗАВЕРШЁН • 1/4 ФИНАЛА',
+            'Валера Штиль<span class="tv-callout-score-pill">2 : 0</span>Максим Петров',
+            { icon: '🏆', variant: 'score', chime: 'join', isHtml: true, duration: 4500 }
+          );
+          showCallout(
+            '🚫 ТЕХНИЧЕСКОЕ ПОРАЖЕНИЕ • 1/4 ФИНАЛА',
+            'Иван Кузнецов выбыл • победа: <b>Евгений Дерябин</b> <span class="tv-callout-score-pill">2 : 0</span>',
+            { icon: '🚫', variant: 'techloss', chime: 'call', isHtml: true, duration: 4500 }
+          );
+        }, 1800);
       } else if (typeof db !== 'undefined') {
         db.collection('tournaments').orderBy('createdAt', 'desc').limit(15).onSnapshot(function(snap) {
           toursById = {};
